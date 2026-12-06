@@ -11,13 +11,30 @@
 | Paket | Ergebnis | Abhängigkeit |
 | --- | --- | --- |
 | [AP01](Bauplan.md) | Inventar, ein Startpunkt und Gratis-Modellumschaltung | — |
-| [AP02](../AP02/Bauplan.md) | Begrenzter Werkzeugzugriff, Aufträge und Wiederherstellung | AP01 für den integrierten Test. Lesende Vorarbeiten sind vorher möglich. |
-| [AP03](../AP03/Bauplan.md) | Agenten, Wissen, Sprache und Qualitätsprüfung | AP02 vor ausführenden Agenten |
+| [AP02](../AP02/Bauplan.md) | Begrenzter Werkzeugzugriff, Aufträge und Wiederherstellung | AP01-Basisstart für den Chat-Test. Lokale Vorarbeiten laufen unabhängig. |
+| [AP03](../AP03/Bauplan.md) | Agenten, Wissen, Sprache und Qualitätsprüfung | AP02-Auftragsvertrag und Sicherheitsfreigabe für ausführende Agenten. |
 | [AP04](../AP04/Bauplan.md) | WAV, Blender-Export, Unreal-Import und Build | AP02. AP03 für Coding-Delegation. |
 | [AP05](../AP05/Bauplan.md) | ComfyUI-Medien und geprüfter Schnitt | AP02. AP04 für Medien mit Audio- oder 3D-Zulieferung. |
 | [AP06](../AP06/Bauplan.md) | Pakete und Entwürfe, Handelssimulation, Freigaben und Gesamtabnahme | AP01–AP05 für die Kernabnahme. Externe Fachbereiche haben eigene Abnahmen. |
 
 Die Ordner heißen wie vereinbart AP01–AP06. In Router, Wissenssammlungen und Auftragsprotokoll bezeichnet `NEXUS-AP01` dieses Paket eindeutig. Damit bleiben gleich nummerierte APORIA-Aufgaben unterscheidbar. Jedes Paket führt Bauplan, Abschlussbericht und Fixbericht. Die Berichte trennen vorhandene Nachweise von der späteren Projektabnahme.
+
+## Zuständigkeiten für gemeinsam genutzte Bausteine
+
+Ein gemeinsamer Baustein wird in seinem zuständigen Paket gebaut und korrigiert. Nachfolgende Pakete verlinken seinen Nachweis und testen nur die Nutzung für ihren eigenen Auftrag.
+
+| Arbeit | Zuständiges Paket | Übergabe an andere Pakete |
+| --- | --- | --- |
+| Inventar, Starter, Dienste, Ressourcenmessung und Prozessbesitz | AP01.01–AP01.02 | AP02 plant Jobs nach gemessener Kapazität. Fachadapter melden Bedarf an den vorhandenen Starter. AP06 zeigt den Betriebsstatus. |
+| Pipe „Automatisch“, Modellkatalog, Gratis-Kontingente und Fallback | AP01.03–AP01.04 | AP02 liefert die Datenklassifizierung für den Cloud-Schutz. AP03 nutzt die Modellentscheidung bei der Agentenzuweisung. |
+| Projektregister, Zugriffsgrenzen, Freigaben, Not-Aus und OpenAPI-Gateway | AP02.01–AP02.03 | Agenten, Fachadapter und Freigabeoberfläche verwenden dieselbe Richtlinie und Schnittstelle. |
+| Lesender Musikstatus und Pfadreparatur des bestehenden Executors | AP02.04 | AP04 verwendet den Musikstatus. AP05 verwendet den reparierten Executor. |
+| Jobstatus, Warteschlange, Wiederanlauf und gemeinsamer Artefaktvertrag | AP02.05–AP02.06 | AP03 meldet Test und Korrekturentscheidung. AP04/AP05 ergänzen fachliche Prüfwerte. AP06 liest daraus Status und Nachweise. |
+| Agentendelegation, Themen-Router, Skills, Wissensabgleich und Sprachdialog | AP03.01–AP03.05 | AP01 startet die vorhandene Wissensschleife. AP04 kann Spieleaufträge an die registrierten Agenten delegieren. |
+| Unabhängige Prüfung und Entscheidung über einen Korrekturversuch | AP03.02 und AP03.06 | AP02 zählt und speichert Versuche. AP06 übernimmt Prüfberichte für die Gesamtfreigabe. |
+| Audioerzeugung, Blender-Export, Unreal-Import und Build | AP04.01–AP04.04 | AP05 übernimmt WAV- und 3D-Artefakte. AP06 bündelt geprüfte Modelle und Vorschaubilder. |
+| ComfyUI-Workflows, Bild-/Videogenerierung und FFmpeg-/Resolve-Schnitt | AP05.01–AP05.05 | AP06 verwendet die erzeugten Medien für Entwürfe. |
+| Verkaufspakete, Social-Media-Entwürfe, Handelssimulation, Betriebsansicht, Releases und Gesamtabnahme | AP06.01–AP06.06 | AP06 verbindet die vorhandenen Funktionen und führt die zusätzlichen Ende-zu-Ende-Tests durch. |
 
 ## Ausgangslage
 
@@ -38,10 +55,14 @@ Der Port ist eine Konfigurationsangabe. Einen laufenden Dienst belegt seine jewe
 
 ## Aufgaben
 
-1. **Inventar wiederholbar machen.** Hardware, Programme und Pfade, Dienste und Schnittstellen, Modelle und Provider sowie Projekt- und Wissensstand erfassen. Belege enthalten Datum und Prüfmethode. Installations- und Laufzeitordner, Protokollaufbewahrung, verfügbare Ressourcen und Providerliste dokumentieren. Geänderte Werte beim Folgelauf begründen. OmniRoute bleibt eine offene Bestandsfrage. Routingbasis ist die vorhandene Pipe.
-2. **Bestehenden Starter erweitern.** Profile registrieren und ihre Abhängigkeiten in Reihenfolge starten. Open WebUI und Ollama gehören zur Basis. FreeLLMAPI gehört zum aktiven Gratis-Cloud-Profil. Der lesende Musikpilot nutzt zusätzlich die Musik-API und später den AP02-Adapter. Editorfenster und schwere Renderprozesse starten über konkrete Aufträge. Dienste an Prozess und Statusantwort erkennen, bereits laufende Instanzen wiederverwenden und den Browser erst bei HTTP-Bereitschaft öffnen. Fremdprozesse bleiben in ihrer Verantwortung.
-3. **„Automatisch“ im Chat abnehmen.** Bestehenden Modellkatalog, Themen-Router und Baustein 10 übernehmen. Geeignete lokale Modelle und freigegebene kostenlose Modelle nach Fähigkeiten, Kontext- und Ausgabelimit sortieren. Drei Ausgänge prüfen: nächstes passendes Gratis-Modell, lokales Modell und sichtbarer Wartezustand. Projektbezogene Inhalte lokal halten. Die Positivliste ist eine Pflichtprüfung vor jeder Cloud-Anfrage. Unklarer Preis sperrt den Kandidaten.
-4. **Kontingente und Dienstzustände anzeigen.** Bei 429 die gemeldete Wartezeit berücksichtigen, vorübergehende Sperren über einen Neustart erhalten und den Wechsel kenntlich machen. Providerfehler wie 403, 410 und 503 getrennt melden. Gemini-Kontextfehler und Groq-Limits reproduzieren, bevor Adapter oder Grenzen geändert werden. Lokalvorhaltung, Leerlauf, VRAM, RAM und freie Kapazität begrenzen die Parallelität. Der Starter kontrolliert nur Prozesse, die er selbst gestartet hat.
+1. **AP01.01 · Inventar wiederholbar machen.** Hardware, Programme und Pfade, Dienste und Schnittstellen, Modelle und Provider sowie Projekt- und Wissensbestand erfassen. Belege enthalten Datum und Prüfmethode. Installations- und Laufzeitordner, Protokollaufbewahrung, verfügbare Ressourcen und Providerliste dokumentieren. Geänderte Werte beim Folgelauf begründen. OmniRoute bleibt eine offene Bestandsfrage. Routingbasis ist die vorhandene Pipe.
+2. **AP01.02 · Bestehenden Starter erweitern.** Open WebUI und Ollama bilden die unabhängig testbare Basis. FreeLLMAPI gehört zum Gratis-Cloud-Profil. Den Musikstatus-Adapter nach AP02.04 und weitere Dienste über ihre Profile aufnehmen. Die vorhandene Wissensschleife wird mitgestartet, wenn ihr Profil aktiv ist. Prozesse und Statusantworten prüfen, vorhandene Instanzen wiederverwenden und den Browser nach HTTP-Bereitschaft öffnen. RAM, VRAM, freier Speicher und Dienstzustand werden hier gemessen. Der Starter beendet ausschließlich selbst verwaltete Prozesse.
+3. **AP01.03 · „Automatisch“ im Chat einrichten.** Bestehenden Modellkatalog und die Pipe aus Baustein 10 übernehmen. Geeignete lokale und freigegebene Gratis-Modelle nach Fähigkeiten, Kontext- und Ausgabelimit sortieren. Die Pipe verwendet die vorhandenen Themensignale und die Datenklassifizierung aus AP02, sobald sie bereitsteht. Fehlende oder unklare Einstufung führt zur lokalen Auswahl. Projektinhalte bleiben lokal. Unklarer Preis sperrt den Kandidaten.
+4. **AP01.04 · Kontingentwechsel und Status liefern.** Bei 429 Wartezeiten berücksichtigen und vorübergehende Sperren pro Modell über Neustart erhalten. Gleiche Fehlerfälle über die bestehende Auswahl behandeln. Providerfehler wie 403, 410 und 503 getrennt melden, Gemini-Kontextfehler und Groq-Limits reproduzieren. Modellwechsel, lokales Ausweichen oder Wartezustand im Chat sichtbar machen. Den kombinierten Betriebsbildschirm erstellt AP06.
+
+## Übergabe
+
+AP02 bekommt den geprüften Basisstart, die Profilkonfiguration und die Statuswerte für Dienste und Ressourcen. AP03 bekommt die Modellentscheidung und ihr Format. AP06 übernimmt die vorhandenen Statusquellen in seine Betriebsansicht.
 
 ## Abnahme
 

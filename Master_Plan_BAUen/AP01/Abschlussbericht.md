@@ -202,3 +202,18 @@ Nachweisstufe: **Implementiert, getestet (Fehlerinjektion)**.
 | Live `ap0309a_live.py` | 5/5, Protokoll „R2 bootstrap“ |
 
 Nicht-Router-Simulationsfälle (3, 8–13, 15, 18–20, 22, 25) sind ihren Paketen zugeordnet (siehe Testausgabe). Router v2 entscheidet erst nach mehr Benchmarkfällen (n ≥ 10 je Klasse) anders als der Bootstrap.
+
+## Gesamtstand 06.12.2026, 15:30 · Bau-Reihenfolge 0–13 umgesetzt
+
+| Schritt | Pakete | Stand |
+| --- | --- | --- |
+| 0–9 | AP01.01–04, AP02.01–03, AP03.01/01b, AP03.09a, AP03.10, AP01.03b/d | getestet (Berichte in AP01–AP03) |
+| 10 | AP02.05a, AP02.06a | getestet, eingespielt |
+| 11 | AP03.06a–c, AP01.03c | getestet, Router v2 live |
+| 12 | AP03.03b, AP03.04b, AP03.09b | getestet, eingespielt |
+| 13 | AP04.06, AP05.07, AP06.04, AP06.05 | getestet |
+
+Der Code liegt in `E:\AI Programms\VERwaltungs_Zentrale\KI_Daten` (nicht in diesem Repository); dieses Repository enthält Pläne und Berichte. Übergabe: `KI_Daten\Agenten\NEXUS_Uebergabe_2026-12-06.md`.
+
+Offen beim Nutzer: Claude Code und Codex im Container `kiz-open-terminal` anmelden (Nachweis AP03.01, Lehrer AP03.06b), Dialogtest AP02-T08 im eigenen Browser, `datenregel_v2` schalten, alle Abnahmen.
+Offen im Plan: Fachpakete AP04.01–05, AP05.01–06, AP06.01–03, AP06.06, AP06.07.

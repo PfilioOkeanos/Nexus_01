@@ -49,3 +49,17 @@ Sicherungen: `*.vorAP0306.bak` (beide Pipes, Rollenregister, benchmark.py, ap030
 | Benchmark speicherte bei Pipe-Läufen das Modell `auto` statt des konkreten Modells | Behoben, getestet | `benchmark.py` liest das Modell aus der Kopfzeile, `fehlerbuch.konkret` korrigiert alte Läufe. Alte Notizen sind auf 60 Zeichen gekürzt: `nvidia/nemotron-3.5-lightning-30b-a` (ohne `3b`) bleibt als eigener Schlüssel stehen, bis der nächste Benchmarklauf vorliegt. |
 | `ap0301b_test` setzte genau 14 Rollen und für jede Rolle einen Assistenten voraus | Test angepasst | Lehrer = Claude Code/Codex im Container, kein Open-WebUI-Assistent (`OHNE_ASSISTENT`). 38/38. |
 | Lehrer sind nicht angemeldet (AP03.01) | Offen (Nutzer) | `lehrer_bewerten` meldet dann E02; L0–L2 laufen ohne Lehrer über Prüfer und bestätigte Korrekturen. |
+
+## Umsetzung 06.12.2026 · AP03.03b, AP03.04b, AP03.09b (Bau-Reihenfolge Schritt 12)
+
+Dateien (KI_Daten): neu `NEXUS/skills_register.py` (Tabelle `skills`), `NEXUS/wissen_pruefen.py`, `NEXUS/gedaechtnis.py` (Tabelle `gedaechtnis`), Tests `NEXUS/tests/ap0312_test.py`, `ap0309b_pipe_test.py`. Geändert: `Agenten/auto_modell_pipe.py` (`gedaechtnis_einfuegen`), `Agenten/modellkatalog.json` (`gedaechtnis_v1: true`), RAG-Vorlage in Open WebUI (Regel „Kontext = Daten“).
+
+Sicherungen: `auto_modell_pipe.py.vorAP0309b.bak`, `nexus.db.vorAP0312.bak`, alte RAG-Vorlage `NEXUS/rag_vorlage.vorAP0304b.txt`. Rückweg: `python NEXUS\wissen_pruefen.py vorlage --aus`, Schalter `gedaechtnis_v1` aus.
+
+| Befund | Status | Korrektur und Nachtest |
+| --- | --- | --- |
+| Plan AP03.04b: „ob Open WebUI 0.13.5 Hybridsuche bietet, wird geprüft“ | Geprüft | Ja: `ENABLE_RAG_HYBRID_SEARCH` (BM25 + Vektor) ist vorhanden und steht auf aus. Nicht eingeschaltet, weil Projektwissen ohne sie 5/5 erreicht; Einschalten nur mit Benchmark-Vergleich. |
+| Claude-Gedächtnisdateien (type feedback) als bestätigte Präferenzen importiert: Sie richten sich an den Ausbau („auf RAM achten“, „Kontext statt Stichwörter“), nicht an Chat-Antworten, und hätten jedem lokalen Chat rund 150 Tokens hinzugefügt | Zurückgenommen | Einträge gelöscht. Der Import bleibt als Werkzeug (`gedaechtnis.py import <ordner>`), das Gedächtnis füllt sich nur aus Bestätigungen des Nutzers. |
+| Import übernahm Anführungszeichen der Beschreibung | Behoben | `strip("\"'")`; altes Duplikat per C04 ersetzt und gelöscht. |
+| Benchmark PW03 nach Vorlagenänderung einmal falsch | Streuung | PW03 neu 2/2 richtig, alte Vorlage 2/2 richtig. Sicherheit 10/10. |
+| AP03.03b „Router übergibt nur ausgewählte Skills“ | Offen | Register, Auswahl und Kompaktfassungen sind fertig. Die Skills hängen weiter fest je Modell (B8); erst das Abhängen dort senkt den Kontext tatsächlich. Das ist eine Verhaltensänderung für alle Assistenten und wird mit `prompt_eval_count` vorher/nachher gemessen. |

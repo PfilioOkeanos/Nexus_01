@@ -32,9 +32,28 @@ Ein gemeinsamer Baustein wird in seinem zuständigen Paket gebaut und korrigiert
 | Jobstatus, Warteschlange, Wiederanlauf und gemeinsamer Artefaktvertrag | AP02.05–AP02.06 | AP03 meldet Test und Korrekturentscheidung. AP04/AP05 ergänzen fachliche Prüfwerte. AP06 liest daraus Status und Nachweise. |
 | Agentendelegation, Themen-Router, Skills, Wissensabgleich und Sprachdialog | AP03.01–AP03.05 | AP01 startet die vorhandene Wissensschleife. AP04 kann Spieleaufträge an die registrierten Agenten delegieren. |
 | Unabhängige Prüfung und Entscheidung über einen Korrekturversuch | AP03.02 und AP03.06 | AP02 zählt und speichert Versuche. AP06 übernimmt Prüfberichte für die Gesamtfreigabe. |
-| Audioerzeugung, Blender-Export, Unreal-Import und Build | AP04.01–AP04.04 | AP05 übernimmt WAV- und 3D-Artefakte. AP06 bündelt geprüfte Modelle und Vorschaubilder. |
-| ComfyUI-Workflows, Bild-/Videogenerierung und FFmpeg-/Resolve-Schnitt | AP05.01–AP05.05 | AP06 verwendet die erzeugten Medien für Entwürfe. |
-| Verkaufspakete, Social-Media-Entwürfe, Handelssimulation, Betriebsansicht, Releases und Gesamtabnahme | AP06.01–AP06.06 | AP06 verbindet die vorhandenen Funktionen und führt die zusätzlichen Ende-zu-Ende-Tests durch. |
+| Website-Aufträge mit GitHub-Fortschritt und defensive Sicherheitskorrekturen | AP03.07–AP03.08 | AP06 übernimmt die Versions- und Freigabenachweise. |
+| Audioerzeugung, Audacity, Blender-Export, Unreal-Szenen und Builds | AP04.01–AP04.05 | AP05 übernimmt WAV- und 3D-Artefakte. AP06 bündelt geprüfte Modelle und Vorschaubilder. |
+| ComfyUI-Workflows und Nodes, Bild-/Videogenerierung, Krita und FFmpeg-/Resolve-Schnitt | AP05.01–AP05.06 | AP06 verwendet die erzeugten Medien. |
+| Verkaufspakete, Social Media, Handel, visuelle Berichte, Releases und Gesamtabnahme | AP06.01–AP06.06 | AP06 verbindet vorhandene Funktionen und nimmt die übergreifenden Abläufe ab. |
+| Marktanalyse und Geschäftsideen | AP06.07 | Nutzt geprüfte Quellen aus AP03 und erstellt Chancenberichte über AP06.04. |
+
+## Abgleich mit den zwölf Projektzielen
+
+| Ziel aus der Zieldatei | Paket und Nachweis |
+| --- | --- |
+| Parallele Agenten für 3D, Unreal, Code, Videoschnitt und Social Media | AP02-T07 prüft die Ressourcenfreigabe. AP03-T01 prüft die Delegation. AP04–AP06 liefern Fachnachweise. |
+| Open WebUI als Zentrale für Code, Integration, Sounds, Bilder, Videos und Werkzeuge per Prompt | AP01-T01, AP02-T03, AP03-T01, AP04-T01, AP05-T01 und AP05-T03. AP06-T01 verbindet die Ergebnisse vom Chat bis zur geprüften Datei. |
+| Aktien analysieren und kleine Kauf-/Verkaufsorders | AP06-T03 für Analyse und Simulation. AP06-T09 für die getrennte, spätere Freigabe echter Kleinorders. |
+| Neue Videos für YouTube, TikTok, Instagram und Facebook | AP06-T07 prüft Plattformprofile, Vorschau, Freigabe und dokumentierten Veröffentlichungsstatus. |
+| PC-Last begrenzen, damit schwere Video-, Szenen- und Audioaufträge sich nicht überlasten | AP01.02 liefert die Messwerte. AP02-T07 prüft die Sperre und das sichere Nachrücken. |
+| Natürliche Sprachsteuerung | AP03-T04 prüft einen zusammenhängenden Dialog mit Rückfragen und unterbrechbarer Ausgabe. |
+| Lernen, Verbesserungen vorschlagen und Updates kontrolliert übernehmen | AP03.06 hält bestätigte Korrekturen fest. AP06-T05 und AP06-T10 prüfen Update, Rückweg und Wiederverwendung des Gelernten. |
+| Sicherheitslücken erkennen und in eigenen Projekten korrigieren | AP03-T07 prüft einen defensiven, automatisch vorbereiteten Fix mit Regressionstest. AP06.05 verantwortet die Produktivfreigabe. |
+| Markt analysieren und mögliche Einnahmequellen vorschlagen | AP06-T11 prüft eine belegte Marktanalyse und priorisierte Geschäftsideen. |
+| Für komplexe Berichte selbst eine visuelle Ansicht erstellen | AP06-T08 prüft eine automatisch erzeugte, auftragsbezogene Ansicht mit Datenbezug. |
+| Website erstellen und Entwicklungsstand in GitHub festhalten | AP03-T06 prüft Website, Vorschau, Tests und nachvollziehbaren GitHub-Stand. |
+| DaVinci Resolve, Blender, Unreal, Krita, Audacity und ComfyUI per Prompt bedienen und ComfyUI-Nodes bearbeiten | AP04-T03, AP04-T04, AP04-T06, AP05-T04, AP05-T06 und AP05-T07 prüfen die Werkzeuge und einen versionierten Node-Umbau. |
 
 ## Ausgangslage
 
@@ -56,7 +75,7 @@ Der Port ist eine Konfigurationsangabe. Einen laufenden Dienst belegt seine jewe
 ## Aufgaben
 
 1. **AP01.01 · Inventar wiederholbar machen.** Hardware, Programme und Pfade, Dienste und Schnittstellen, Modelle und Provider sowie Projekt- und Wissensbestand erfassen. Belege enthalten Datum und Prüfmethode. Installations- und Laufzeitordner, Protokollaufbewahrung, verfügbare Ressourcen und Providerliste dokumentieren. Geänderte Werte beim Folgelauf begründen. OmniRoute bleibt eine offene Bestandsfrage. Routingbasis ist die vorhandene Pipe.
-2. **AP01.02 · Bestehenden Starter erweitern.** Open WebUI und Ollama bilden die unabhängig testbare Basis. FreeLLMAPI gehört zum Gratis-Cloud-Profil. Den Musikstatus-Adapter nach AP02.04 und weitere Dienste über ihre Profile aufnehmen. Die vorhandene Wissensschleife wird mitgestartet, wenn ihr Profil aktiv ist. Prozesse und Statusantworten prüfen, vorhandene Instanzen wiederverwenden und den Browser nach HTTP-Bereitschaft öffnen. RAM, VRAM, freier Speicher und Dienstzustand werden hier gemessen. Der Starter beendet ausschließlich selbst verwaltete Prozesse.
+2. **AP01.02 · Bestehenden Starter erweitern.** Open WebUI und Ollama bilden die unabhängig testbare Basis. FreeLLMAPI gehört zum Gratis-Cloud-Profil. Den Musikstatus-Adapter nach AP02.04 und weitere Dienste über ihre Profile aufnehmen. Die vorhandene Wissensschleife wird mitgestartet, wenn ihr Profil aktiv ist. Prozesse und Statusantworten prüfen, vorhandene Instanzen wiederverwenden und den Browser nach HTTP-Bereitschaft öffnen. CPU-, GPU-, RAM- und VRAM-Auslastung, freien Speicher und Dienstzustand an AP02 weitergeben. Der Starter beendet ausschließlich selbst verwaltete Prozesse.
 3. **AP01.03 · „Automatisch“ im Chat einrichten.** Bestehenden Modellkatalog und die Pipe aus Baustein 10 übernehmen. Geeignete lokale und freigegebene Gratis-Modelle nach Fähigkeiten, Kontext- und Ausgabelimit sortieren. Die Pipe verwendet die vorhandenen Themensignale und die Datenklassifizierung aus AP02, sobald sie bereitsteht. Fehlende oder unklare Einstufung führt zur lokalen Auswahl. Projektinhalte bleiben lokal. Unklarer Preis sperrt den Kandidaten.
 4. **AP01.04 · Kontingentwechsel und Status liefern.** Bei 429 Wartezeiten berücksichtigen und vorübergehende Sperren pro Modell über Neustart erhalten. Gleiche Fehlerfälle über die bestehende Auswahl behandeln. Providerfehler wie 403, 410 und 503 getrennt melden, Gemini-Kontextfehler und Groq-Limits reproduzieren. Modellwechsel, lokales Ausweichen oder Wartezustand im Chat sichtbar machen. Den kombinierten Betriebsbildschirm erstellt AP06.
 

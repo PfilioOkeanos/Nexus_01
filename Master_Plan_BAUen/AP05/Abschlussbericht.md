@@ -8,6 +8,6 @@
 
 ## Zur späteren Abnahme
 
-- [ ] AP05-T01 bis AP05-T05 mit Workflow-Version, Hardwaremessung, Testdatei und Auftrags-ID erfassen.
+- [ ] Alle Abnahmetests aus dem [Bauplan](Bauplan.md) mit Workflow-Version, Hardwaremessung, Testdatei und Auftrags-ID erfassen.
 - [ ] Unterstützte Formate und belegte Grenzen aufführen.
 - [ ] Verwendbare Medienartefakte für AP06 referenzieren.

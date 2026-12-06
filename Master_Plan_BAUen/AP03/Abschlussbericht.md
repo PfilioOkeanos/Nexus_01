@@ -8,6 +8,6 @@
 
 ## Zur späteren Abnahme
 
-- [ ] AP03-T01 bis AP03-T05 mit Auftrags-IDs, Referenzen, Testergebnis und Qualitätsstufe belegen.
+- [ ] Alle Abnahmetests aus dem [Bauplan](Bauplan.md) mit Auftrags-IDs, Referenzen, Testergebnis und Qualitätsstufe belegen.
 - [ ] Übernommene Skills, Pilotquellen und Aufbewahrung des letzten gültigen Wissensstands nennen.
 - [ ] Freigabe für Agentendelegation und die Fachadapter festhalten.

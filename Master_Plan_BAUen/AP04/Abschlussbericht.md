@@ -10,6 +10,6 @@
 
 ## Zur späteren Abnahme
 
-- [ ] AP04-T01 bis AP04-T05 mit Datei-, Job- oder Build-Nachweisen eintragen.
+- [ ] Alle Abnahmetests aus dem [Bauplan](Bauplan.md) mit Datei-, Job- oder Build-Nachweisen eintragen.
 - [ ] Qualitätsprofile und Lizenzstatus der übergebenen Artefakte dokumentieren.
 - [ ] Abgenommene Ausgaben für AP05 und AP06 referenzieren.

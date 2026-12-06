@@ -8,6 +8,6 @@
 
 ## Zur späteren Abnahme
 
-- [ ] AP06-T01 bis AP06-T06 samt Referenzen auf AP01–AP05 erfassen.
+- [ ] Alle Abnahmetests aus dem [Bauplan](Bauplan.md) samt Referenzen auf AP01–AP05 erfassen.
 - [ ] Kernfreigabe, optionale Fachfreigaben und aktive Versionen dokumentieren.
 - [ ] Wiederherstellungsweg und Ergebnis der Produktionsfreigabe angeben.

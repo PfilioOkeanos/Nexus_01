@@ -8,6 +8,6 @@
 
 ## Zur späteren Abnahme
 
-- [ ] AP02-T01 bis AP02-T06 mit Status, Beleg und Fehlerursache festhalten.
+- [ ] Alle Abnahmetests aus dem [Bauplan](Bauplan.md) mit Status, Beleg und Fehlerursache festhalten.
 - [ ] Gate für schreibende oder delegierte Aufträge freigeben lassen.
 - [ ] Auftrags- und Artefaktvertrag für AP03–AP06 dokumentieren.

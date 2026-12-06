@@ -88,3 +88,19 @@ Offen zur Abnahme (Nutzer, im eigenen Browser):
 Ebenfalls offen:
 - Modell ohne Werkzeugfähigkeit meldet das sichtbar: folgt mit AP01.03d unter „Automatisch“.
 - Der NIGHT-Betrieb selbst gehört zu AP06.06.
+
+## AP02.05a und AP02.06a · Auftragsvertrag v1 und Warteschlange (06.12.2026, Nachweisstufe: getestet)
+
+- **Vertrag:** `NEXUS/vertraege/auftrag.schema.json`, Tabelle `auftraege`. Pflichtfelder, Aufzählungen (R0–R5, Status), Geheimnisprüfung über den Datenfilter (AP02.01b). Fehler J01 (Schema/Geheimnis/unerlaubter Übergang), J04 (gleicher Schlüssel → vorhandener Auftrag). Lesbare Ausgabe `python NEXUS\auftraege.py zeige <id>`.
+- **Warteschlange:** `NEXUS/warteschlange.py`. DAG mit Zyklusprüfung (J02), Arbeitsbereich-Sperre (J03), Wiederholungsbudget (J05), Ressourcen RAM-zuerst mit 6 GB Reserve und exklusivem GPU-Platz (J06), Not-Aus/LOCKDOWN sperren jeden Start (G01/G02, defekte Richtlinie G05). Wiederaufnahme nach Neustart: Ergebnis vorhanden → erledigt, Prozess lebt → läuft weiter, sonst zurück auf wartend.
+- **Team-Pipe:** jeder Teamlauf = Auftrag v1 (`quelle aporia_team`, R1, Projekt aus dem Themen-Router, Profil `llm32b` nur bei gründlichem Prüfer) über die Warteschlange; Ergebnis-Referenz = Auftragsbuch-Datei. Eingespielt, aktiv.
+
+| Test | Ergebnis |
+| --- | --- |
+| `ap0205_0206_test.py` (AP02-T05/T07/T11 ohne Modell) | 32/32 |
+| `ap0205_team_test.py` (Team-Pipe mit ersetzten Agenten: Erfolg, Abbruch, defekte NEXUS-DB) | 6/6 |
+| Einspielen `pipe_installieren.py` | Pipe aktualisiert, aktiv |
+
+Offen:
+- Echter Teamlauf im Chat des Nutzers (schreibt Auftrag in `NEXUS/nexus.db`) – Prüfung: `python NEXUS\auftraege.py liste`.
+- Gemessene Parallelität (Schritt 5) mit dem ersten Adapter in AP03.06.

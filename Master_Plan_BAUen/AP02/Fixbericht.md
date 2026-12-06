@@ -47,3 +47,19 @@ Sicherungen: `*.vorAP0203.bak`. Rückweg: Sicherungen zurückkopieren, beide Ins
 | Grundmodelle ohne `function_calling`: `qwen2.5-coder:14b` gab den Werkzeugaufruf als Text aus, `qwen3:14b` antwortete leer | Behoben, getestet | Für Grundmodelle mit Werkzeugen wird `legacy` gesetzt (wie bei den Assistenten). Nachtest: Alle drei Modelle rufen das Werkzeug auf. |
 | Plan AP02.03 sah Werkzeuge an „allen“ Modellen vor, B11 erlaubte sie nur lokal | Plan präzisiert | Cloud-Modelle bekommen Werkzeuge erst nach der Abnahme von `datenregel_v2`, weil Werkzeugausgaben (Dateilisten, Inhalte) sonst Projektdaten am Projektschutz vorbei in die Cloud brächten. `llama3.2:3b` und Hintergrund-Agenten ohne Dialog bleiben ausgenommen. |
 | Bei abgelaufener und zugleich aufgebrauchter Vorabfreigabe meldet die Richtlinie F03 statt F01 | Hinweis | Der Status „bestätigen“ ist richtig, der Code nennt den letzten geprüften Grund. |
+
+## Umsetzung 06.12.2026 · AP02.05a und AP02.06a (Bau-Reihenfolge Schritt 10)
+
+Dateien:
+- neu `KI_Daten/NEXUS/vertraege/auftrag.schema.json`, `KI_Daten/NEXUS/auftraege.py` (Tabelle `auftraege`)
+- neu `KI_Daten/NEXUS/warteschlange.py` (Tabellen `warteschlange`, `abhaengigkeiten`, `reservierungen`, `sperren_arbeitsbereich`)
+- geändert `KI_Daten/Agenten/aporia_team_pipe.py`: jeder Teamlauf legt einen Auftrag v1 an, reiht ihn ein, startet ihn und meldet Erfolg/Abbruch. NEXUS-Fehler blockieren den Teamlauf nie (try/except, Test T6).
+- neu Tests `NEXUS/tests/ap0205_0206_test.py`, `NEXUS/tests/ap0205_team_test.py`
+
+Sicherung: `aporia_team_pipe.py.vorAP0205.bak`. Rückweg: Sicherung zurückkopieren, `python Agenten\pipe_installieren.py`.
+
+| Befund | Status | Korrektur und Nachtest |
+| --- | --- | --- |
+| Plan AP02.05a: „Router schreibt Aufträge v1“ | Plan präzisiert | Die Pipe „Automatisch“ beantwortet einzelne Chatnachrichten; ein Auftrag je Nachricht würde die Tabelle mit Einzelfragen füllen. Aufträge v1 schreiben Team-Pipe (jetzt) und Adapter (AP03.06). Der Router bleibt beim Sperr-/Verbrauchsbuch (AP01.04a). |
+| Teamlauf hat keinen Wiederholungsweg | Festgelegt | Team-Aufträge mit `wiederholungsbudget` 0: Abbruch → `fehlgeschlagen` statt erneutem Start ohne Nutzer. |
+| Ressourcenprofile sind Startwerte | Offen | Schritt 5 (gemessene Parallelität) folgt mit dem ersten Adapter (AP03.06); bis dahin konservativ: 6 GB RAM-Reserve, 32b und GPU-Aufträge exklusiv. |

@@ -14,3 +14,20 @@
 | W5 Nachtbetrieb gegen Bestätigung ab R2 | AP02.03, AP06.06 | Bestätigung je Aktion ab R2, Nachtbetrieb mit vorab erlaubten R0–R2 | Auftragsgebundene Vorabfreigabe durch den Nutzer (AP02.03b), nur R0–R2, begrenzt, widerrufbar | Widerspruch auflösen ohne Abschwächung | AP06.06 nutzt nur Vorabfreigaben |
 | Auftragsvertrag ohne Felder für Rolle, Modell, Skills, Prüfung | AP02.05 | allgemeine Feldliste | Vertrag v1 mit Mindestfeldern (AP02.05a) | Agenten- und Modellarchitektur braucht sie | AP03.06, AP06.04 lesen daraus |
 | Parallelität pauschal | AP02.06 | Reserven aus Messwerten, ohne Messverfahren | Messung mit Lastprofilen, exklusiver GPU-Platz, DAG, Schreibsperren (AP02.06a) | Überlastung vermeiden | AP04/AP05 melden Ressourcenprofile |
+
+## Umsetzung 06.12.2026 · AP02.01b Datenfilter
+
+Dateien:
+- neu `KI_Daten/NEXUS/datenfilter.py`
+- geändert `KI_Daten/Agenten/auto_modell_pipe.py` (Funktion `datenfilter_anwenden`, Valve `FILTER_DATEI`, Aufruf vor jedem Cloud-Versand, auch bei `#cloud`)
+- geändert `KI_Daten/Agenten/modellkatalog.json` (eine Zeile `"datenregel_v2": false`)
+- geändert Skill `ki-zentrale-pflege`
+
+Sicherungen: `*.vorAP0201b.bak`. Rückweg: Schalter `false` (M05 gilt), notfalls die Sicherungen zurückkopieren und `auto_einrichten.py --kein-standard` ausführen.
+
+| Befund | Status | Korrektur und Nachtest |
+| --- | --- | --- |
+| Telefonnummer am Satzende („030/12345678.“) nicht erkannt | Behoben, getestet | Der abschließende Punkt sperrte die Erkennung. Jetzt sperrt ein Punkt nur noch, wenn eine Ziffer folgt (Versionen bleiben ausgenommen). Nachtest 22/22, Falsch-positiv weiterhin 0/20. |
+| Erster Katalog-Schreibversuch formatierte die ganze Datei neu (645 Zeilen Diff) | Behoben | Aus der Sicherung wiederhergestellt und nur die eine Zeile eingefügt (Diff: 1 Zeile). |
+| Pipe-Testfälle 1, 2 und 7 schlugen zuerst fehl | Testaufbau korrigiert | Die Stichwortregeln wählten bei APORIA-Fragen lokal (`planer`/`coder`), bevor Cloud überhaupt in Frage kam. Die Cloud-Rolle wird jetzt mit `@cloud-denken` erzwungen. Ergebnis 9/9. |
+| Bilder werden vom Filter nicht geprüft | Offen (Einschränkung) | Nur Text und Textanhänge werden geprüft. Ein Bild mit persönlichen Daten ginge bei aktivem Schalter in die Cloud-Bildrolle. Entscheidung des Nutzers nötig: Bilder ohne Prüfung zulassen oder nur lokal verarbeiten. |

@@ -40,3 +40,27 @@ Nur Planung, keine Implementierung und keine Abnahme. Planabnahme durch den Nutz
 - Unterarbeitspakete AP01.03a–e und AP01.04a–b geplant, Vertragsverzeichnis und zyklenfreie Bau-Reihenfolge ergänzt.
 - AP01-T04 an die neue Datenregel angepasst, AP01-T09 ergänzt.
 - Zusätzlich technisch belegt (Baustein-11-Zwischenstand): Leerlauf-Abschaltung und STOP-Starter mit fremden Prozessen bestanden. Der Ein-Klick-Test mit dem Browser des Nutzers steht aus.
+
+## Umsetzungsstand 06.12.2026 · B11 abgeschlossen, AP01.02 getestet
+
+Nachweisstufe **Getestet**. Die Abnahme durch den Nutzer steht aus.
+
+**B11** (Lokaler PC im Container, Leistung nur bei Nutzung) ist abgeschlossen: Bericht `KI_Daten/Agenten/Baustein11_Abschlussbericht.md`. Der Nutzer hat Start und Beenden mit dem eigenen Browser am 06.12. bestätigt (11:50–12:05). Docker Desktop startet nicht mehr mit Windows (Sicherung `Launcher/HKCU_Run_DockerDesktop.vorB11.reg`); die Prüfung nach dem nächsten Neustart steht aus. Nicht gelaufen: G4, FR7, R3 (Musik-API aus), R4.
+
+**AP01.02 · Starter erweitert.** Neu `KI_Daten/Launcher/kiz_dienste.py`:
+- `pruefen DIENST`: Exit 0 frei, 10 läuft bereits, 20 Port fremd belegt (S01).
+- `warten DIENST SEK`: Exit 0 bereit, 1 nicht bereit (S02).
+- `ressourcen`: JSON für AP02 mit CPU, RAM, GPU/VRAM, WSL-Speicher, freiem Speicher C:/E: und Dienstzustand; eine fehlende Messquelle ergibt null und S03.
+
+`START_KI_ZENTRALE_SAFE.bat` nutzt diese Prüfungen vor jedem Start und vor dem Öffnen des Browsers.
+
+| Test | Datum | Beobachtung | Ergebnis |
+| --- | --- | --- | --- |
+| AP01-T01 Kaltstart | 06.12. 12:40 | Alles aus, Start über eine Testkopie des Launchers (nur Browserbefehl und `pause` ersetzt). Browser-Schritt erst nach `/health` = true. Wiederholung 13:26 aus dem Kaltzustand: 66 s bis zum Browser-Schritt. | bestanden |
+| AP01-T01 Zweiter Start | 06.12. 12:43 | Starterkonsolen vorher = nachher (je 1), alle Dienste melden „läuft bereits“, zweiter Wächter beendet sich, Dauer 1 s | bestanden |
+| AP01-T01 Portkonflikt | 06.12. 12:44 | Fremder HTTP-Server auf 3001: `S01 Port 3001 … python.exe (PID 16936)`, FreeLLMAPI nicht gestartet, übrige Dienste unberührt | bestanden |
+| AP01-T01 Teil-Nachstart | 06.12. 12:51 | Der erneute Start startet nur das fehlende FreeLLMAPI | bestanden |
+| AP01-T02 Optionaler Dienst fehlt | 06.12. 12:48 | FreeLLMAPI aus: Projektfrage lokal über `planer`; die Cloud-Rolle zeigt „Rückfall nach: cloud.auto:smart: HTTP 500“ und antwortet über die direkte NVIDIA-Verbindung | bestanden (Einschränkung: Modellliste zeigt das Glied weiter an) |
+| Ressourcenwerte | 06.12. 12:56 / 13:27 | RAM und Platten stimmen mit Windows überein. Bei laufendem Stack: RAM frei 10,9 GB, VRAM frei 18,4 GB, WSL 1,5 GB. Ausfall von nvidia-smi bzw. PowerShell simuliert: null und S03, übrige Werte gültig. Falsche Eingabe: Exit 2. | bestanden |
+
+Offen in AP01: Ein-Klick-Lauf mit dem echten Launcher und dem Browser des Nutzers nach dem AP01.02-Umbau, AP01-T03 (dauerhafte Kontingentsperren), AP01.03a ff. laut Bau-Reihenfolge. Testskripte lagen im Sitzungs-Scratchpad und sind nicht dauerhaft gesichert. Übergabe an AP02: `kiz_dienste.py ressourcen` ist die Messquelle für AP02.06a.

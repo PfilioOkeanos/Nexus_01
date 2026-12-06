@@ -31,3 +31,19 @@ Sicherungen: `*.vorAP0201b.bak`. Rückweg: Schalter `false` (M05 gilt), notfalls
 | Erster Katalog-Schreibversuch formatierte die ganze Datei neu (645 Zeilen Diff) | Behoben | Aus der Sicherung wiederhergestellt und nur die eine Zeile eingefügt (Diff: 1 Zeile). |
 | Pipe-Testfälle 1, 2 und 7 schlugen zuerst fehl | Testaufbau korrigiert | Die Stichwortregeln wählten bei APORIA-Fragen lokal (`planer`/`coder`), bevor Cloud überhaupt in Frage kam. Die Cloud-Rolle wird jetzt mit `@cloud-denken` erzwungen. Ergebnis 9/9. |
 | Bilder werden vom Filter nicht geprüft | Offen (Einschränkung) | Nur Text und Textanhänge werden geprüft. Ein Bild mit persönlichen Daten ginge bei aktivem Schalter in die Cloud-Bildrolle. Entscheidung des Nutzers nötig: Bilder ohne Prüfung zulassen oder nur lokal verarbeiten. |
+
+## Umsetzung 06.12.2026 · AP02.03 und AP02.03b (Bau-Reihenfolge Schritt 3)
+
+Dateien:
+- neu `KI_Daten/NEXUS/richtlinie.py` (eine Richtlinie, Ablage `NEXUS/nexus.db`, Tabellen `betrieb`, `vorabfreigaben`, `freigabe_log`)
+- neu `KI_Daten/Agenten/nexus_steuerung_tool.py` mit Installer `nexus_steuerung_installieren.py`
+- geändert `ordnerfreigaben_tool.py` (v1.1.0, Prüfung als R3 über die Richtlinie)
+- geändert `Assistenten/assistenten_einrichten.py` (Werkzeuge an die lokalen Chat-Modelle, `function_calling: legacy` für Grundmodelle mit Werkzeugen)
+
+Sicherungen: `*.vorAP0203.bak`. Rückweg: Sicherungen zurückkopieren, beide Installer und `assistenten_einrichten.py` erneut ausführen.
+
+| Befund | Status | Korrektur und Nachtest |
+| --- | --- | --- |
+| Grundmodelle ohne `function_calling`: `qwen2.5-coder:14b` gab den Werkzeugaufruf als Text aus, `qwen3:14b` antwortete leer | Behoben, getestet | Für Grundmodelle mit Werkzeugen wird `legacy` gesetzt (wie bei den Assistenten). Nachtest: Alle drei Modelle rufen das Werkzeug auf. |
+| Plan AP02.03 sah Werkzeuge an „allen“ Modellen vor, B11 erlaubte sie nur lokal | Plan präzisiert | Cloud-Modelle bekommen Werkzeuge erst nach der Abnahme von `datenregel_v2`, weil Werkzeugausgaben (Dateilisten, Inhalte) sonst Projektdaten am Projektschutz vorbei in die Cloud brächten. `llama3.2:3b` und Hintergrund-Agenten ohne Dialog bleiben ausgenommen. |
+| Bei abgelaufener und zugleich aufgebrauchter Vorabfreigabe meldet die Richtlinie F03 statt F01 | Hinweis | Der Status „bestätigen“ ist richtig, der Code nennt den letzten geprüften Grund. |

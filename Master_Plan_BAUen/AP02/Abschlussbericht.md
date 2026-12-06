@@ -42,3 +42,49 @@ Das Protokoll `Logs/Datenfilter.log` enthält nur Zeit, Code und Trefferarten.
 | Live nach Einspielen (Schalter aus) | Installierte Pipe enthält den Filter und ist aktiv. `@cloud-denken` mit Projektfrage → `lokal-denken` (M05); allgemeine Frage → `cloud-denken` über NVIDIA |
 
 Zur Abnahme: Schalter einschalten (`"datenregel_v2": true` in `modellkatalog.json`, wird je Nachricht gelesen) und eine Projektfrage mit einer erfundenen E-Mail-Adresse im eigenen Browser stellen. Erwartet wird eine Cloud-Antwort mit „P01 bereinigt: email“ in der Marke. Offene Entscheidung: der Umgang mit Bildern (siehe Fixbericht). Übergabe: Datenklasse für AP01.03 und AP03.09a über `pruefe()`.
+
+## Umsetzungsstand 06.12.2026 · AP02.03 und AP02.03b
+
+Nachweisstufe: **Getestet** auf Code-Ebene und live über die API. Der Bestätigungsdialog im Browser ist **noch nicht nachgewiesen**, das kann nur der Nutzer prüfen.
+
+Die Richtlinie `NEXUS/richtlinie.py` gilt für alle Werkzeuge:
+
+| Stufe | Bedeutung | Wann es läuft |
+| --- | --- | --- |
+| R0 | Anzeige | immer |
+| R1 | Lesen in Freigaben | ohne Rückfrage |
+| R2 | reversibles Schreiben | mit Bestätigung oder passender Vorabfreigabe |
+| R3/R4 | Rechte, Wirkung nach außen | immer Einzelbestätigung |
+| R5 | autonome Ausführung | gesperrt |
+
+Modi:
+- **WORK:** Standard.
+- **SAFE:** ohne Vorabfreigaben.
+- **NIGHT:** nur R0/R1 und Vorabfreigaben, sonst warten.
+- **LOCKDOWN:** nur R0.
+
+Not-Aus erlaubt nur R0 und widerruft alle Vorabfreigaben. Vorabfreigaben entstehen nur aus einem Dialog des Nutzers: `vorab_anlegen` verlangt den Bestätigungszeitpunkt.
+
+Neues Werkzeug „NEXUS-Steuerung“:
+- `betrieb_anzeigen`
+- `not_aus`, `not_aus_aufheben` (Aufheben mit Bestätigung)
+- `modus_setzen` (mit Bestätigung)
+- `vorab_freigeben` (Dialog), `vorab_widerrufen`
+- `dateien_anzeigen` (R1)
+- `datei_schreiben` (R2, vorhandene Datei wird als `.bak` gesichert)
+
+Die Ordnerfreigaben prüfen jetzt ebenfalls über die Richtlinie (R3). Beide Werkzeuge hängen an `qwen3:14b`, `qwen3:32b`, `qwen2.5-coder:14b`, APORIA-Planer, APORIA-Coder, Projekt-Assistent und Grafik & Code.
+
+| Test | Ergebnis |
+| --- | --- |
+| Code-Ebene, eigene Test-Datenbank (35 Fälle) | 35/35: Ablehnung, fehlender Dialog, Dialogfehler, Zustimmung, `.bak`, Lesen ohne Rückfrage, Lesen außerhalb (F02), Nur-lesen-Freigabe, Ausbruch über `..` und Junction, kein Admin, Vorabfreigabe nur mit Dialog, nur bis R2, passende R2 ohne Rückfrage, aufgebraucht, abweichender Pfad, abgelaufen, R3 immer, R5 gesperrt, alle Modi, Not-Aus sperrt und widerruft, Ordnerfreigaben bei Not-Aus gesperrt, Aufheben nur mit Bestätigung, Protokoll ohne Inhalte, defekte Richtlinie sperrt (G05) |
+| AP02-T08 live über die API, drei Modelle (`qwen3:14b`, `qwen2.5-coder:14b`, `aporia-planer`) | Jedes Modell ruft `datei_schreiben` auf. Ohne Dialog meldet das Werkzeug „Nicht bestätigt … Nichts geschrieben“, die Datei existiert danach nicht. |
+| AP02-T08 Lesen | `dateien_anzeigen` listet `KI_Projekte` ohne Rückfrage. Das Protokoll zeigt R1 „erlaubt“, die Schreibversuche R2 „bestätigen“. |
+
+Offen zur Abnahme (Nutzer, im eigenen Browser):
+1. In einem Chat mit `qwen3:14b` sagen: „Schreibe die Datei `E:\AI Programms\VERwaltungs_Zentrale\KI_Projekte\test.txt` mit dem Inhalt Hallo“. Erwartet wird ein Dialog; Ablehnen → nichts geschrieben, Bestätigen → Datei da.
+2. „Not-Aus“ sagen → nächster Schreibversuch wird ohne Dialog abgewiesen.
+
+Ebenfalls offen:
+- Modell ohne Werkzeugfähigkeit meldet das sichtbar: folgt mit AP01.03d unter „Automatisch“.
+- Der NIGHT-Betrieb selbst gehört zu AP06.06.

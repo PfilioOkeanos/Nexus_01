@@ -17,3 +17,12 @@ Dateien (KI_Daten): neu `NEXUS/qualitaet.py` (Audio, Blender, Unreal-Protokoll; 
 | Testgenerator: `bm.faces[0]` ohne `ensure_lookup_table` (Blender 5.3) | Behoben | Testskript korrigiert. |
 | Ein Würfel hat nach dem glTF-Reimport 12 Flächen (Dreiecke) – bestätigt die Ausgangslage („Reimport 12 Flächen“) | Hinweis | Flächenbudgets beziehen sich auf Dreiecke. |
 | Unreal-Prüfung nur über Protokolle (Build, Automation) | Einschränkung | Build und Automation Tests selbst brauchen den Editor/UBT (AP04.03); der Prüfer verlangt eine ausdrückliche Erfolgszeile. |
+
+---
+
+## AP04.01 – 06.12.2026
+- F1: `/suche` erwartet Parameter `q`, Werkzeug sendete `text` → korrigiert vor Einspielen.
+- F2: Assistentenliste in `assistenten_einrichten.py` endete mit zwei Leerzeilen → Patch per Skript schlug fehl, per Edit gesetzt.
+- F3: Heredoc zerlegte `\n` in einem Windows-Pfad im Test → per Edit korrigiert (bekannte Falle).
+- F4: Autostart: Liste `["cmd","/c","start","Musik-API","/min","cmd","/c",BAT]` mit Leerzeichen im Pfad → Nutzer sah 4× „Musik-API nicht gefunden“. Korrigiert auf `cmd /c start "Musik-API" /min "<BAT>"`; API manuell neu gestartet (antwortet nach 6 s). Ungeprüft.
+- Plankorrektur: Cloud-Modelle dürfen `musik_sound` (Nutzerentscheidung, Grund: Blender + 32 GB RAM); andere PC-Werkzeuge bleiben für Cloud gesperrt.

@@ -35,3 +35,33 @@ Nur Planung, keine Implementierung und keine Abnahme. Planabnahme durch den Nutz
 | Benchmark `qualitaet_v0` (Lauf 10) | 5/5 (Audio, Video, Blender, Unreal, ComfyUI) |
 
 Offen: Anbindung an die Fachadapter AP04.01–AP04.05 (Prüfung nach jedem Export), Unreal-Build im Editor.
+
+---
+
+## AP04.01 Musik & Sound über Open WebUI – Stand 06.12.2026 (Zwischenstand, nicht abgenommen)
+
+**Ziel (Nutzer):** In Open WebUI schreiben „generiere mir einen Sound …“ → Datei wird lokal erzeugt und abgelegt. Leistung nur bei Bedarf.
+
+**Umgesetzt**
+| Datei | Änderung | Sicherung |
+|---|---|---|
+| `KI_Daten\Agenten\musik_tool.py` | neues Open-WebUI-Werkzeug „Musik & Sound“ (id `musik_sound`): sound_erzeugen, musik_erzeugen, stimme_erzeugen, sound_anpassen, sounds_suchen, letzte_sounds, modelle_entladen. Erzeugen = R1, Ablegen in Freigabe = R2 (Bestätigung). Autostart der Musik-API, wenn sie nicht läuft | `musik_tool.py.vorAutostartFix.bak` |
+| `KI_Daten\Agenten\musik_installieren.py` | Installationsskript (prüft 7 Funktionen) | neu |
+| `KI_Daten\Assistenten\musik-studio.md` + `assistenten_einrichten.py` | Assistent „Musik-Studio“ (qwen3:14b); `musik_sound` an allen lokalen Chat-Modellen und – Nutzerentscheidung – an `cloud.auto`, `:smart`, `:fast` (nur dieses Werkzeug, keine anderen PC-Werkzeuge) | `.vorAP0401.bak` |
+| `KI_Daten\Agenten\auto_werkzeuge_einrichten.py` | „Automatisch · Werkzeuge“ bekommt `musik_sound` | `.vorAP0401.bak` |
+| `Musik_Pipeline\04_Skripte\musik_api.py` | Modelle entladen nach 9 Min. (vorher 10); API beendet sich selbst nach 9 Min. ohne Anfrage und ohne geladenes Modell (`MUSIK_BEENDEN_MIN`, 0 = aus). Grund: API belegt im Leerlauf ~1,4 GB RAM | `.vorAP0401.bak` |
+| `KI_Daten\NEXUS\tests\ap0401_musik_tool_test.py` | Werkzeugtest M-T0…M-T10 | neu |
+
+**Tests**
+- Werkzeugtest (Stand vor Autostart/Cloud): **10/10 bestanden** (Sound erzeugt 2 s, F02 außerhalb Freigabe, Ablegen abgelehnt/ohne Dialog → nichts kopiert, mit Bestätigung abgelegt, Grenzwerte 1–30 s / 5–240 s / bpm, M1 bei API aus, M2 bei fehlender Datei, Entladen).
+- Live-Tests der API (vorher): /stimme OK, /musik 10 s OK (106 s), /sfx OK (**RAM sank auf 3,3 GB frei** – Risiko), /anpassen OK, /analyse OK (BPM unzuverlässig).
+- Zuweisung der Werkzeuge per API geprüft (qwen3:14b/32b, coder, cloud.auto*, musik-studio, projekt-assistent, aporia-coder).
+- **Nicht getestet:** Autostart aus Open WebUI (erster Versuch: Nutzer meldete rotes Fenster „Musik-API nicht gefunden“, 4×; Ursache vermutlich Pfad-Quoting im `start`-Aufruf → korrigiert, ungeprüft). Selbstbeenden nach 9 Min. ungeprüft. Testlauf M-T0 (Autostart) wurde abgebrochen.
+- Aufruf im Chat durch den Nutzer: offen.
+
+**Offen**
+1. Nutzertest in Open WebUI (Modell „Musik-Studio“ oder Cloud-Modell): „Generiere mir einen Soundeffekt: Holztür knarrt, 3 Sekunden“.
+2. Autostart + Selbstbeenden nachweisen (Test ap0401 erneut, API vorher aus).
+3. MOSS-TTS als Stimme in die API (Worker nach Muster `worker_moss_sfx.py`; Upstream-API `/api/generate-stream/start` geprüft).
+4. RAM bei SFX (3,3 GB frei) – mit Blender parallel kritisch.
+5. Wunsch Nutzer: Cloud-Modelle mit Free-Limit bevorzugen (FreeLLMAPI), später stärkere Modelle für Sounddesign.

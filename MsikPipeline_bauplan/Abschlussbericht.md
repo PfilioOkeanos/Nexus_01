@@ -36,3 +36,30 @@ Klangqualität nach Gehör, Grafik und Bewertungsknöpfe im Browser des Nutzers,
 ## Offen
 
 Aufnahmeseite (Codex hat eine Aufnahme im Terminal gebaut), MOSS-TTS, Applio, „Automatisch“ als Standardmodell mit Werkzeugen, gemeinsamer Starter.
+
+## Nachtrag 06.12.2026, 20:15 Uhr: Aufnahme im Chat, Drag-and-drop, Klangqualität
+
+**Status:** Getestet, nicht abgenommen.
+
+| Neu | Umsetzung |
+|---|---|
+| Eigene Stimme im Chat aufnehmen | Chat-Funktion `stimme_aufnehmen`, `04_Skripte\studio_aufnahme.py`. Nur der Klick des Nutzers startet. Neun Klänge, Startsekunde wählbar, eigene Spur. |
+| Audiodateien in den Chat ziehen | `sound_ins_projekt`, `sound_bearbeiten` und `sound_anpassen` finden Anhänge. Arbeitskopie in `05_Eingang\Chat`. |
+| Aufbereitung und Master | `04_Skripte\studio_klang.py`: Obertöne, Raum, Breite je Spur; Master mit -15 LUFS und höchstens -1 dBTP. |
+| Echte Aufnahmen zuerst | `/studio/echt`: Geräusche kommen aus `E:\Musik_master`, wenn Name und Klang passen, sonst von der KI. |
+| Veredeln | Chat-Funktion `stueck_veredeln`: ACE-Step spielt das LMMS-Stück neu ein. |
+
+Sicherungen: `*.vorAufnahme.bak`, `*.vorKlang.bak`.
+
+| Messung | Ergebnis |
+|---|---|
+| Aufnahmeknopf, simuliertes Mikrofon (`ap0403_aufnahme_test.py`) | 16/16 |
+| Chat mit `cloud.auto`: MP3-Anhang in neues Projekt, Aufnahmeknopf angefordert | richtig ausgeführt, 12 s und 8 s |
+| Testmix „episch“ vor und nach dem Veredeln, Anteil 2 bis 6 kHz | -19,9 dB und -14,8 dB |
+| Derselbe Testmix, Links-rechts-Korrelation (1 = mono) | 0,84 und 0,42 |
+| Harmonie-Ähnlichkeit veredelt zu Vorlage | 0,72 (erste Einstellung: etwa Zufall, verworfen) |
+| Veredeln | 38 s (erste Einstellung: 96 s); dort frei mindestens 9,4 GB RAM und 2,4 GB Windows-Speicherzusage |
+
+**Nicht geprüft:** Aufnahme mit dem echten Mikrofon, Bedienung des Knopfs im Browser des Nutzers, Klang nach Gehör. Grenze: Grundlage der LMMS-Instrumente bleibt der einfache SoundFont GeneralUser GS.
+
+**Datenschutz:** Open WebUI schreibt angehängte Sprache lokal mit. Bei einem Cloud-Modell kann diese Abschrift an das Modell gehen; die Audiodatei selbst bleibt lokal. Aufnahmen über den Knopf werden nicht abgeschrieben.

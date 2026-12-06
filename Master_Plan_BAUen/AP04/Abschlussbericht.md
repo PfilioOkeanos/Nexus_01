@@ -1,0 +1,15 @@
+# NEXUS AP04 – Abschlussbericht
+
+**Stand 06.12.2026 · Bauabnahme offen**
+
+| Teil | Vorhandener Nachweis |
+| --- | --- |
+| Musik | Lokale Statusabfrage und OpenAPI-Schema geprüft. Ein neuer Audioauftrag aus Open WebUI wurde noch nicht abgenommen. |
+| Blender | Das lokale Testmodell wurde als BLEND und GLB exportiert. Der GLB-Reimport ergab ein Mesh mit 12 Flächen. Die Chat-Anbindung und Vorschauerzeugung stehen aus. |
+| Unreal | Editor-Versionen und MCP-Konfiguration gefunden. Aktiver Editor, Exporter, Import und Build sind noch zu testen. |
+
+## Zur späteren Abnahme
+
+- [ ] AP04-T01 bis AP04-T05 mit Datei-, Job- oder Build-Nachweisen eintragen.
+- [ ] Qualitätsprofile und Lizenzstatus der übergebenen Artefakte dokumentieren.
+- [ ] Abgenommene Ausgaben für AP05 und AP06 referenzieren.

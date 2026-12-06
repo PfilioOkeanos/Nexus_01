@@ -6,3 +6,14 @@
 | Blender-MCP in geprüften Einstellungen nicht vorhanden | Optional | Den funktionierenden Hintergrundexport zuerst anbinden. Live-Szene nur bei Bedarf als separaten Pilot testen. |
 | Pivot oder Material geht beim Unreal-Import verloren | Prüffall | Maßstab, Materialslots, Scharnier-Pivot und Kollision vor und nach dem Import vergleichen. |
 | Unreal-MCP teilt den alten Port 8000 mit Open Terminal | Portkonflikt behoben | Open Terminal nutzt 8001. Echten Zugriff des Adapters auf den geöffneten Unreal Editor separat abnehmen. |
+
+## Umsetzung 06.12.2026 · AP04.06 Qualitätsprofile (Bau-Reihenfolge Schritt 13)
+
+Dateien (KI_Daten): neu `NEXUS/qualitaet.py` (Audio, Blender, Unreal-Protokoll; gemeinsam mit AP05.07), Test `NEXUS/tests/ap0406_0507_test.py`, Benchmarksatz `NEXUS/benchmark/faelle/qualitaet_v0.jsonl`; geändert `NEXUS/benchmark/benchmark.py` (interne Prüfung `qualitaet:<Gruppe>`, Sicherung `.vorAP0306.bak` von heute).
+
+| Befund | Status | Korrektur und Nachtest |
+| --- | --- | --- |
+| Blender-Prüfung meldete einen geschlossenen Würfel als „24 nicht-mannigfaltige Kanten“: der glTF-Import trennt Vertices an UV-/Normalen-Nähten | Behoben, getestet | Vor der Kantenprüfung `remove_doubles` (nur in der Prüfkopie). B1 ok, B2 erkennt das offene Mesh (4 Kanten). |
+| Testgenerator: `bm.faces[0]` ohne `ensure_lookup_table` (Blender 5.3) | Behoben | Testskript korrigiert. |
+| Ein Würfel hat nach dem glTF-Reimport 12 Flächen (Dreiecke) – bestätigt die Ausgangslage („Reimport 12 Flächen“) | Hinweis | Flächenbudgets beziehen sich auf Dreiecke. |
+| Unreal-Prüfung nur über Protokolle (Build, Automation) | Einschränkung | Build und Automation Tests selbst brauchen den Editor/UBT (AP04.03); der Prüfer verlangt eine ausdrückliche Erfolgszeile. |

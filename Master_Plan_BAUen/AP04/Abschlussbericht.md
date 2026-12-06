@@ -65,3 +65,11 @@ Offen: Anbindung an die Fachadapter AP04.01–AP04.05 (Prüfung nach jedem Expor
 3. MOSS-TTS als Stimme in die API (Worker nach Muster `worker_moss_sfx.py`; Upstream-API `/api/generate-stream/start` geprüft).
 4. RAM bei SFX (3,3 GB frei) – mit Blender parallel kritisch.
 5. Wunsch Nutzer: Cloud-Modelle mit Free-Limit bevorzugen (FreeLLMAPI), später stärkere Modelle für Sounddesign.
+
+### Nachtrag 06.12.2026 16:50 – Sound bearbeiten im Chat
+- Nutzerbefund: Erzeugen klappt (SFX „Alien“, 2 Musik-Loops), aber „Piepton entfernen, Stille raus“ ging nicht → Funktion fehlte. Nutzer will **keine Spurtrennung**.
+- Neu: API `POST /bearbeiten` (nur ffmpeg/CPU, kein Modell, ~1 s): piepton_entfernen (automatische Suche schmaler Spitzen 1,5–16 kHz, 90. Perzentil, ≥ 9 dB), stille_entfernen, Tiefpass/Hochpass, zuschneiden, ein-/ausblenden, Lautstärke, Normalisieren. Sicherung `musik_api.py.vorBearbeiten.bak`.
+- Neu: Werkzeugfunktion `sound_bearbeiten` (ohne Datei = zuletzt erzeugte Datei), Werkzeug v1.2.0, 8 Funktionen; Musik-Studio-Systemtext ergänzt.
+- Getestet am Alien-Loop: Stille entfernen 30,0 → 20,58 s ✔; Tiefpass+Blenden auf neuester Datei ✔; Zuschneiden 5–15 s, −6 dB ✔. **Piepton-Suche fand im Alien-Loop keinen schmalen Ton** (auch nach Umstellung Median → 90. Perzentil) → Werkzeug gibt Hinweis auf hohe_toene_ab_hz=5000. Wirksamkeit am Gehör: Nutzer prüft.
+- Entscheidung Nutzer: Dateizugriff der Modelle (auch Cloud) entscheidet der Nutzer selbst im Einzelfall, keine harte Grenze – Umsetzung zurückgestellt („erstmal Sound bearbeiten“).
+- Wunsch offen: „Automatisch · Werkzeuge“ als Standard mit Cloud-Route (Free-Limit) und allen Werkzeugen.

@@ -2,9 +2,9 @@
 
 **Stand 06.12.2026 · Bauabnahme offen**
 
-- Open Terminal und der gespeicherte Anschluss „Lokaler PC“ wurden auf 8001 umgestellt. Der Einzelstarter lieferte HTTP 200 auch bei belegtem Port 8000, erkannte die laufende Instanz und meldete eine fremde Portbelegung.
+- „Lokaler PC“ antwortete auf 8001 aus dem WSL-2-/Docker-Container. Die direkte Prüfung zeigte einen eingebundenen Projektordner und einen Container ohne privilegierten Modus. Das B11-Arbeitsprotokoll dokumentiert den fehlgeschlagenen Zugriff auf das Windows-Benutzerprofil im Container und den bestandenen zweiten Lauf mit 13/13 Einzeltests.
 - `GET /status` der Musik-API auf 8770 wurde direkt geprüft. Eine erfolgreiche Abfrage aus dem Chat ist noch nachzuweisen.
-- Das getrennte Windows-Worker-Konto, die technischen Dateigrenzen, ein erfolgreicher Dry-Run auf E: und der persistente Auftragsvertrag stehen noch zur Abnahme aus.
+- Die Ordnerfreigabe und das Entfernen einer Freigabe müssen noch als vollständige Chat-Dialoge dokumentiert werden. Die separaten Windows-Dateigrenzen, der Dry-Run auf E: und der persistente Auftragsvertrag stehen noch zur Abnahme aus.
 
 ## Zur späteren Abnahme
 

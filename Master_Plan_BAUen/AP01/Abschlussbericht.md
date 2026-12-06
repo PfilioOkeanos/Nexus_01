@@ -64,3 +64,34 @@ Nachweisstufe **Getestet**. Die Abnahme durch den Nutzer steht aus.
 | Ressourcenwerte | 06.12. 12:56 / 13:27 | RAM und Platten stimmen mit Windows überein. Bei laufendem Stack: RAM frei 10,9 GB, VRAM frei 18,4 GB, WSL 1,5 GB. Ausfall von nvidia-smi bzw. PowerShell simuliert: null und S03, übrige Werte gültig. Falsche Eingabe: Exit 2. | bestanden |
 
 Offen in AP01: Ein-Klick-Lauf mit dem echten Launcher und dem Browser des Nutzers nach dem AP01.02-Umbau, AP01-T03 (dauerhafte Kontingentsperren), AP01.03a ff. laut Bau-Reihenfolge. Testskripte lagen im Sitzungs-Scratchpad und sind nicht dauerhaft gesichert. Übergabe an AP02: `kiz_dienste.py ressourcen` ist die Messquelle für AP02.06a.
+
+## Umsetzungsstand 06.12.2026 · AP01.03a und AP01.03e
+
+Nachweisstufe: **Getestet**. Offen sind die Sichtprüfung der Kopfzeile in der Oberfläche durch den Nutzer und die Abnahme.
+
+**AP01.03a Bootstrap-Router.**
+- Neue Katalogeinträge: `lokal-schwer` (`qwen3:32b`, nur per Steuerwort) und `lokal-code` (`qwen2.5-coder:14b`).
+- Der Klassifikator liefert das Profil v0 `{art, d, projekt}` (gleiche Form wie das spätere Auftragsprofil AP03.09a) und sieht die letzten drei Nutzernachrichten.
+- D-Regeln im Katalog: leichte Cloud-Denk- oder Code-Aufgabe → `cloud-schnell`; schwere Alltagsfrage → `cloud-denken`; schwere Frage an `schnell` → `lokal-denken`.
+- `@leicht`/`@schwer` überstimmen die Stufe. M12 bei ungültigem Profil.
+
+**AP01.03e Transparenz.**
+- Jede Antwort beginnt mit Rolle, Stufe, **konkretem Modell** und Grund, auch bei lokalen Modellen. Beispiele:
+  - „↪ `planer` → qwen3:14b (Regel)“
+  - „↪ `cloud-schnell` · D0 → nvidia/nemotron-3.5-lightning-30b-a3b (Klassifikator, 0.9 s)“
+- Das Protokoll in der Tabelle `entscheidungen` (`NEXUS/nexus.db`) enthält Zeit, Chat-ID, Profil, Rolle, Kandidaten, Ausschlüsse, Wahl, Modell und Wechsel, aber keine Nachrichteninhalte. M15 bei Schreibfehler.
+
+| Test | Ergebnis |
+| --- | --- |
+| Einheit `NEXUS/tests/ap0103a_unit.py` | 26/26 (Profil gültig/ungültig, D-Regeln, Kontext, `@leicht`/`@schwer`, M12, M02, Steuerwort ohne Klassifikator, Folgefrage mit neuer Kopfzeile) |
+| Regression AP02.01b `ap0201b_pipe_test.py` | 11/11 (inklusive neuer Fälle: Filter auch mit Schalter aus) |
+| **AP01-T06** `ap01_t06_stufen.py` (30 eingestufte Fragen, 10 mit Projektbezug, echter Klassifikator) | **27/30 = 90 % richtige Stufe** (Abnahme ≥ 80 %). 1 × M12 sauber abgefangen. Projektbezug 27/29 richtig. Klassifikator Ø 0,74 s. |
+| T06 Abdeckung der Katalogmodelle | Der Klassifikator wählte 6 Rollen. Die übrigen sind begründet nicht klassifikatorwählbar: Bild/Lang über Bedingung, direkte Werkzeugmodelle, `cloud` nur über `#cloud`, lokale Rückfälle und `lokal-*` über Ketten bzw. Steuerwort. |
+| T06 persönliche Testdaten | über T09-Pipe10/11 belegt (bereinigt bzw. lokal) |
+| Live Kopfzeile und Protokoll (4 Fragen) | Lokales (qwen3:14b, qwen2.5-coder:14b) und Cloud-Modell sichtbar; Protokolleinträge vorhanden |
+
+Befunde für AP03.09a:
+- „Unterschied RAM und VRAM“ ging per Themen-Stichwort an `projekt`.
+- `aporia-coder` lehnt allgemeine Codefragen ab, weil er nur Projektwissen nutzt.
+
+Beides belegt, dass die Stichwortentscheidung ersetzt werden muss (nächster Schritt).

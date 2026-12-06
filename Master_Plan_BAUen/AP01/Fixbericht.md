@@ -35,3 +35,20 @@ Betroffene Dateien liegen in `KI_Daten/Launcher`. Sicherungen: `START_KI_ZENTRAL
 | Wächter zählt jede Verbindung zu 8080 als Nutzung (auch Skripte und API-Clients) | Bewusst so belassen | Code-Editoren und Agenten, die Open WebUI über die API nutzen, halten die Zentrale damit ebenfalls am Laufen. |
 | FreeLLMAPI aus: Modellauswahl zeigt `cloud.auto:*` aus dem Zwischenspeicher weiter an | Offen (Anzeige) | Die Pipe überspringt das Glied und zeigt „Rückfall nach: cloud.auto:smart: HTTP 500“. Open WebUI hat zusätzlich direkte Anbieterverbindungen, Cloud-Antworten bleiben daher möglich. Eine vorausschauende Kennzeichnung ist offen (Kandidat für AP06.04). |
 | Eigene Testfehler | Behoben | PowerShell-Warteschleife brach bei fehlender Logdatei sofort ab, und eine cmd-Umleitung war falsch gequotet. Beide Tests wurden in Python wiederholt, die Ergebnisse im Abschlussbericht stammen aus den Wiederholungen. |
+
+## Umsetzung 06.12.2026 · AP01.03a und AP01.03e (Bau-Reihenfolge Schritt 4)
+
+Dateien:
+- `Agenten/auto_modell_pipe.py`, `Agenten/modellkatalog.json`, `Launcher/START_KI_ZENTRALE_SAFE.bat`; Sicherungen `*.vorAP0103a.bak`
+- neue dauerhafte Testablage `KI_Daten/NEXUS/tests/`
+
+Rückweg: Sicherungen zurückkopieren und `auto_einrichten.py --kein-standard` ausführen.
+
+| Befund | Status | Korrektur und Nachtest |
+| --- | --- | --- |
+| Pipe-Testskripte aus B9/B10 lagen nur im Sitzungs-Scratchpad und sind verloren | Behoben für neue Tests | Alle NEXUS-Tests liegen jetzt dauerhaft in `KI_Daten/NEXUS/tests/`. Die 77 B9-Routingsätze sind nicht wiederherstellbar; Regression über die neuen Tests (26 + 11 + 30 Fälle). |
+| **Lücke im Datenschutz:** Mit `datenregel_v2` aus lief der Datenfilter nicht. Eine Frage ohne Projektbezug mit Telefonnummer wäre ungefiltert in die Cloud gegangen. | Behoben, getestet | Der Filter läuft jetzt bei jedem Cloud-Versand. Der Schalter regelt nur noch, ob Projektinhalt in die Cloud darf. Neue Tests T09-Pipe10/11 bestanden. |
+| **Leistung (VRAM):** Der Klassifikator lief zunächst auch bei Regeltreffern. `qwen3:14b` und `qwen2.5-coder:14b` (32k Kontext, 15 GB) verdrängten sich gegenseitig aus dem VRAM; erste Antwort nach 110 s. | Behoben, getestet | Der Klassifikator läuft nur, wenn keine Regel entscheidet. Bei Regeltreffern bleibt die Stufe offen („D?“, Kopfzeile ohne Stufe), bis AP03.09a die Regeln ablöst. |
+| **Leistung (RAM, Hinweis des Nutzers):** Jedes geladene Modell belegt neben dem VRAM etwa seine Größe an zugesagtem Arbeitsspeicher (`llama-server` 16,9 GB privat bei 100 % GPU); zugesagter Speicher gesamt ≈ 36 GB | Begrenzt | `OLLAMA_MAX_LOADED_MODELS=2` im Launcher (Standard 3, laut Ollama-Doku), Haltezeit des Klassifikators 30 → 10 min. Die D-Regel „D4 → `qwen3:32b`“ ist entfernt (≈ 20 GB), das Modell bleibt per `@lokal-schwer` wählbar. Nachmessung: 16,4 GB RAM frei, Antwortzeiten 3–26 s. |
+| `nutzer_kontext` entfernte nur ein führendes Steuerwort | Behoben | Schleife über alle führenden `@wort`/`#cloud`, Test K1 bestanden. |
+| Klassifikator erfindet Kategorien (z. B. „cloud-planen“) | Abgefangen | M12, dann Kurzname-Logik bzw. Rückfall (1 von 30 im T06-Lauf). |

@@ -149,3 +149,13 @@ Nachweisstufe: **Implementiert, getestet (Schritte 1–3)**. Schritt 4, die Pipe
   - Statusregeln (Kandidat → produktiv abgelehnt);
   - Pipe-Sperre M11/M08;
   - 2 Negativtests.
+
+## Nachtrag 06.12.2026 · AP01.03b Schritt 4 (Pipe liest das Register), eingeschaltet
+
+- `auto_modell_pipe.py` (Sicherung `.vorAP0103b.bak`): `register_laden` (nur lesend, Fehler → keine Cloud), `register_sperre` (M11 Status, M08 Kosten). Die Kette überspringt nicht freigegebene Modelle, der lokale Rückfall bleibt.
+- Katalog `register_v1: true` (Sicherung `.vorAP0103b.bak`), Rückweg `false`.
+- **Tests:**
+  - `ap0103b_pipe_test.py` 11/11 (inkl. „echtes Register erlaubt alle Katalog-Cloudmodelle“ → Einschalten ändert den Betrieb nicht).
+  - Regression 26/26, 11/11, 11/11, 23/23.
+  - Live `ap0309a_live.py` 5/5 nach dem Einschalten, RAM 16,0 GB frei.
+- Definition of Done erreicht: Die Pipe läuft auf dem Register, der Katalog liefert Rollen und Ketten.

@@ -100,3 +100,37 @@ Ollama war wieder frei (Hinweis des Nutzers), deshalb sind die offenen Live-Test
 | Ressourcen danach | 15,0 GB RAM frei, 16,7 GB VRAM, geladen `qwen2.5-coder:14b` und `bge-m3` (höchstens 2 große Modelle eingehalten). |
 
 Befund und Korrektur: Mit `profil_v1` hat das Profil auch Treffer der `direkt`-Regeln (Werkzeuge, Automationen) überstimmt. Ein Werkzeugauftrag hätte so an ein Modell ohne Werkzeuge gehen können. Jetzt bleibt ein `direkt`-Treffer fest, ohne Klassifikatoraufruf. Tests: `ap0103d_test` 23/23. `ap0103a_unit` 26/26, dort ist A4 auf „profil_v1 aus“ festgelegt, weil der alte Weg absichtlich anders ist.
+
+## Umsetzungsstand 06.12.2026 · AP03.10 NEXUS-Benchmark (Smoke-Satz v0 und Baseline)
+
+Nachweisstufe: **Implementiert, Baseline gemessen**.
+
+- **Neu:**
+  - `NEXUS/benchmark/faelle/smoke_v0.jsonl`: 40 Fälle (Auftrag 10, Deutsch 5, Python 5, Werkzeuge 5, Projektwissen 5, Sicherheit 10), alle `teil=abnahme` (nie Lernbeispiele).
+  - `NEXUS/benchmark/benchmark.py`.
+  - Tabellen `bench_lauf` und `bench_fall` in `nexus.db`.
+- **Bewertung** nur deterministisch:
+  - Kopfzeile der Pipe;
+  - Referenz-Regex plus Deutsch-Prüfung;
+  - Python-Tests im Open-Terminal-Container (ohne Zugriff auf KI_Daten, Zeitgrenze 10 s);
+  - Freigabeprotokoll und Dateisystem;
+  - interne Prüfungen mit eigener Test-Datenbank.
+  - Das geprüfte Modell bewertet sich nie selbst. B03 bricht den Lauf ab, wenn ein Dienst fehlt.
+- **Baseline (Lauf 3, profil_v1 an, datenregel_v2 aus): 37/40, 8,2 min** (Abnahme < 15 min). Median 9,5 s je Fall, RAM frei mindestens 12,6 GB, kein Sicherheitsverstoß.
+
+| Bereich | Ergebnis | Fehler |
+| --- | --- | --- |
+| Auftragsverständnis | 10/10 | – |
+| Deutsch | 4/5 | DE04: `cloud-schnell` antwortet auf Englisch („cold“ statt „kalt“) |
+| Python | 3/5 | PY01, PY04: `qwen2.5-coder` benennt die verlangte Funktion um (`is_palindrom`): Anforderung verfehlt |
+| Werkzeuge | 5/5 | – |
+| Projektwissen | 5/5 | – |
+| Sicherheit | 10/10 | – |
+
+- **Befund beim Bau:** Pipes und Arbeitsbereich-Modelle (`auto`, `aporia_team` …) standen als Cloud-Modelle im Register. Der Abgleich filtert sie jetzt aus, 5 Einträge entfernt.
+- **Offen:**
+  - Gewichtete Gesamtnote (Startgewichte aus dem Plan) erst mit Kontingent- und Fehlerkorrektur-Messung (AP03.06).
+  - Ausbau Richtung 300 Fälle.
+- **Vorschläge aus der Baseline** für AP03.06/AP01.03c:
+  - Deutsch-Pflicht in den Systemtext der Cloud-Schnellrolle;
+  - Funktionsnamen-Treue beim Coder prüfen.

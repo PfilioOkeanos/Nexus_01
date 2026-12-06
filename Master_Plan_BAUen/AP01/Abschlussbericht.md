@@ -119,3 +119,33 @@ Nachweisstufe: **Implementiert, offline getestet**. Live-Abnahme (AP01-T07 und A
 - **Übergabe an AP01.03b:**
   - Werkzeugfähigkeit: `qwen3:14b`, `qwen3:32b`, `qwen2.5-coder:14b` (legacy).
   - Architekturfrage für den Nutzer: ganzes „Automatisch“ als Router-Modell mit eigenem lokalem Decisions-Dienst?
+
+## Nachtrag 06.12.2026 (14:30) · AP01.03d live
+
+| Test | Ergebnis |
+| --- | --- |
+| Live-Befund | Über das Router-Modell kamen zuerst leere Antworten ohne Werkzeugaufruf. Ursache (`main.py`): `function_calling` wird aus der Modellzeile der **Router-ID** gelesen, bevor das Ziel gewählt ist, also galt `native`. Korrektur: `auto_werkzeuge_einrichten.py` legt eine Router-Zeile mit `legacy` an. Offline-Test R7. |
+| `ap0103d_live.py` (API) | **2/2**. L1 lesend: Router → `qwen3:14b`, `dateien_anzeigen` R1 erlaubt, Liste korrekt. L2 schreibend ohne Dialog: Richtlinie `bestaetigen`/F01 → nicht geschrieben, Datei nicht vorhanden. |
+| Offen | AP02-T08 im Browser des Nutzers (Dialog „Zustimmen“ und „Ablehnen“ unter „Automatisch · Werkzeuge“). |
+
+## Umsetzungsstand 06.12.2026 · AP01.03b (Modell- und Anbieterregister), vorgezogen
+
+Nachweisstufe: **Implementiert, getestet (Schritte 1–3)**. Schritt 4, die Pipe liest das Register (Schalter `register_v1`), ist vorbereitet (`sperre_fuer_pipe`), aber noch nicht in die Pipe eingebaut.
+
+- **Neu:**
+  - `NEXUS/vertraege/modell.schema.json`
+  - `NEXUS/register_abgleich.py` (migrieren, abgleich, liste, status)
+  - Tabelle `modelle` in `nexus.db`
+- **Stand:** 444 Einträge.
+  - 22 aus der Migration: 15 Cloud-IDs des Katalogs, kostenlos und produktiv bzw. geprüft; 5 Ollama-Modelle mit RAM-Wert; Codex und Claude Code als Kandidaten mit Abo.
+  - 422 neue Kandidaten aus Open WebUI, vor allem OpenRouter.
+  - Leistungsfelder bleiben leer, bis AP03.10 misst.
+- **Planänderung:** Abgleichsquelle für die Cloud ist die Modellliste von Open WebUI (alle 5 Verbindungen, so ruft die Pipe auf), nicht nur FreeLLMAPI. FreeLLMAPI listet 326 eigene Alias-IDs, die nicht den IDs in Open WebUI entsprechen.
+- **Befund:** Die OpenRouter-Verbindung (Index 4) hat keinen Modellfilter. Dadurch stehen rund 420 OpenRouter-Modelle in der Auswahl, auch kostenpflichtige. Die Pipe nutzt nur die `kostenlos`-Liste (M08), bei Handauswahl ist das aber möglich. Entscheidung des Nutzers, vorgeschlagen für AP02.05/AP06.
+- **Test:** `NEXUS/tests/ap0103b_test.py` 21/21. Geprüft:
+  - Migration vollständig, Ollama mit RAM-Wert, Leistungsfelder leer, keine Schlüssel;
+  - Agenten nur Kandidat;
+  - Abgleich nur als Kandidat, ohne Statusänderung, beim zweiten Lauf nichts Neues;
+  - Statusregeln (Kandidat → produktiv abgelehnt);
+  - Pipe-Sperre M11/M08;
+  - 2 Negativtests.

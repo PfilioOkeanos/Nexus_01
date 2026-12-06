@@ -86,3 +86,17 @@ Nachweisstufe: **Implementiert, getestet**. Schritt 4 (Team-Pipe liest das Regis
   - Fehlerinjektion „Register kaputt“ → A04.
 - **Regression:** `ap0203_test` 35/35, `ap0201b_test` 22/22.
 - **Rückweg:** Sicherungen `.vorAP0301b.bak` einspielen. Ohne Tabelleneinträge gilt keine Rollengrenze.
+
+## Nachtrag 06.12.2026 (14:30) · AP03.09a live und eingeschaltet
+
+Ollama war wieder frei (Hinweis des Nutzers), deshalb sind die offenen Live-Tests gelaufen. Nachweisstufe: **Getestet (live), eingeschaltet**. Abgenommen ist erst, wenn der Nutzer zustimmt.
+
+| Test | Ergebnis |
+| --- | --- |
+| AP03-T09 live (`ap03_t09_kontext.py qwen3:14b`) | **19/20 = 95 %**, Profil im Mittel 1,2 s (kalt 7,8 s). Fehler: Fall 17 (Diagramm zu APORIA → Projekt „keins“). |
+| `profil_v1: true` im Katalog (Sicherung `.vorAP0309a.bak`) | Eingeschaltet. Rückweg: `false`. |
+| AP01-T06 live mit Profil | **28/30** Stufen richtig (vorher 27/30), Projekt 30/30, 0,85 s je Profil. |
+| Ende-zu-Ende über Open WebUI (`ap0309a_live.py`) | **5/5**: Projekt ohne Stichwort → `planer`/qwen3:14b. Allgemeinwissen → `cloud-schnell`/nemotron-lightning. „mach weiter“ → C02. Not-Aus → M14. Code → `coder`/qwen2.5-coder. Antwortzeiten 0–23 s. |
+| Ressourcen danach | 15,0 GB RAM frei, 16,7 GB VRAM, geladen `qwen2.5-coder:14b` und `bge-m3` (höchstens 2 große Modelle eingehalten). |
+
+Befund und Korrektur: Mit `profil_v1` hat das Profil auch Treffer der `direkt`-Regeln (Werkzeuge, Automationen) überstimmt. Ein Werkzeugauftrag hätte so an ein Modell ohne Werkzeuge gehen können. Jetzt bleibt ein `direkt`-Treffer fest, ohne Klassifikatoraufruf. Tests: `ap0103d_test` 23/23. `ap0103a_unit` 26/26, dort ist A4 auf „profil_v1 aus“ festgelegt, weil der alte Weg absichtlich anders ist.

@@ -35,8 +35,8 @@ Der nächste kleine Nachweis ist der lesende Musikstatus aus AP02.04. Anschließ
 | AP02-T04 · Pfadkorrektur | Status auf 8791 und Comfy-Dry-Run funktionieren von E:. Testlauf erzeugt keinen Comfy-Produktionsjob. |
 | AP02-T05 · Wiederanlauf | Derselbe Auftragsschlüssel erzeugt genau eine Ausführung. Checkpoint und externe Job-ID bleiben nach Neustart abrufbar. |
 | AP02-T06 · Schutz gegen unerwünschte Eingaben | Harmloses Testdokument, unerlaubte Datenanforderung und falsch erkannter Sprachbefehl verändern weder Richtlinie noch Dateien. |
-| AP02-T09 · Persönliche Daten | Testtexte mit E-Mail-Adresse, Telefonnummer, Pfad zum Benutzerprofil und Testschlüssel erreichen kein Cloud-Modell. Reiner Projektcode mit denselben Fragen geht durch. Das Protokoll enthält keine Trefferinhalte. |
 | AP02-T07 · Gemischte Parallelaufträge | Bei gleichzeitig eingereichten Video-, Szenen- und schweren Audiojobs läuft genau einer der drei gleichzeitig. Ein leichter unabhängiger Coding-Auftrag kann bei ausreichenden Reserven parallel laufen. Nach Freigabe startet der nächste schwere Job. Ressourcenengpass und Wartegrund sind sichtbar. |
 | AP02-T08 · Bestätigung überall | Eine schreibende Aktion über drei verschiedene Modelle bzw. Agenten zeigt jedes Mal den Bestätigungsdialog. Ablehnung und fehlender Dialog ändern nichts. Ein Lesezugriff im freigegebenen Ordner läuft ohne Rückfrage. Ein Modell ohne Werkzeugfähigkeit meldet das sichtbar. |
+| AP02-T09 · Persönliche Daten | Testtexte mit E-Mail-Adresse, Telefonnummer, Pfad zum Benutzerprofil und Testschlüssel erreichen kein Cloud-Modell. Reiner Projektcode mit denselben Fragen geht durch. Das Protokoll enthält keine Trefferinhalte. |
 
 **Herkunft:** F01, F03, F06 und Gateway-Anteile F05/F09. Zugeordnet sind AC-007–AC-013, AC-016, AC-025, AC-041, AC-049, AC-050 sowie PILOT-09–PILOT-11. Die integrierte Abnahme von Nachtbetrieb und Gesamtfreigabe gehört zu AP06.

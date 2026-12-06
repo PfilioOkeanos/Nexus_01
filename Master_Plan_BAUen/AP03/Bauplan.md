@@ -37,7 +37,7 @@ Planstand, nicht gebaut.
 | Dateien | `KI_Daten\NEXUS\vertraege\rolle.schema.json`, Tabelle `rollen`, Systemtexte bleiben in `Assistenten`. |
 | Schnittstellen und Daten | Je Rolle: id, fachgebiet, verantwortung, aufgaben, grenzen, modellfaehigkeiten (Anforderungen, kein festes Modell), werkzeuge, rechte (max R-Stufe), skills, wissensquellen, ein/ausgabeformat, akzeptanzkriterien, eskalation, leistungsprofil_ref. Zusammenlegung der 20 vorgeschlagenen Rollen: siehe Planprüfung, Abschnitt 6. |
 | Schritte | 1. Schema. 2. Bestehende Rollen eintragen. 3. Neue Rollen nur bei konkretem Auftrag. 4. Team-Pipe liest Rollen aus dem Register. |
-| Fehlerfälle | G01 Rolle unbekannt → Conversation-Rolle mit Hinweis. G02 kein Modell erfüllt die Fähigkeiten → M10. |
+| Fehlerfälle | A01 Rolle unbekannt → Gesprächsrolle `projekt-assistent` mit Hinweis. A02 kein Modell erfüllt die Fähigkeiten → M10. A03 Aktion über dem Rollenrecht (Gateway). A04 Registereintrag ungültig oder Register defekt. **Planänderung 06.12.2026:** Die Codes hießen G01/G02, die sind aber schon die Richtlinien-Codes aus AP02.03. Deshalb Präfix A. |
 | Sicherheit | Rechte einer Rolle setzt das Gateway durch, nicht der Systemtext. |
 | Tests | Jede bestehende Rolle ist abbildbar. Rolle mit R1 kann keine R2-Aktion auslösen. |
 | Abnahme | Register vollständig, Team-Pipe unverändert grün (B3/B7-Regression). |

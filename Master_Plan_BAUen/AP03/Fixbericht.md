@@ -26,3 +26,13 @@
 | Rückfrage kam in mehrdeutigen Fällen nicht | Teilweise behoben | C02 „reine Fortsetzung ohne Verlauf“ ist jetzt eine feste Regel im Code (kein Modellaufruf). C01 bei zwei genannten Projekten bleibt beim Modell: In T09 kam sie in 1 von 2 Fällen nicht. |
 | `profil_lesen` las ein fehlendes Feld `projekt` als „keins“ | Behoben | Fehlendes Pflichtfeld → M12. Einheitstest P7 bestanden. |
 | Sicherheit: Profil erkennt ein Projekt, die Rolle ist aber eine Cloud-Rolle ohne Stichworttreffer | Behoben | Mit Schalter `datenregel_v2` aus greift M05 jetzt auch über das Profil. |
+
+## Umsetzung 06.12.2026 · AP03.01 und AP03.01b (Bau-Reihenfolge Schritt 7)
+
+| Befund | Status | Korrektur und Nachtest |
+| --- | --- | --- |
+| AP03.01b nutzte die Codes G01/G02, die schon die Richtlinie (AP02.03) belegt | Plan geändert | Neue Codes A01–A04, Bauplan angepasst. |
+| B11: Die Container-Signatur `kiz.config` enthielt das Abbild nicht. Ein Abbildwechsel legte den Container deshalb nicht neu an (er lief mit `slim` weiter, erster Versuch). | Behoben | `kiz_open_terminal.py` (Sicherung `.vorAP0301.bak`): Abbild gehört jetzt in die Signatur. Nachtest: Der Container wurde mit `:agents` neu angelegt (C1). |
+| Plan AP03.01: „Netzfreigabe um Anmelde- und API-Domains erweitern“ | Abweichung dokumentiert | Der B11-Container hat keinen Ausgangsfilter; er erreicht das Internet uneingeschränkt (Stand vor AP03.01). Eine Domainliste bräuchte einen eigenen Proxy. Offene Entscheidung für den Nutzer, kein neues Risiko durch diesen Schritt. |
+| Open Terminal meldet CORS `*` | Bewertet | Der Port ist nur an 127.0.0.1 gebunden, jede Anfrage braucht den Schlüssel (C11: ohne Schlüssel 401). Bleibt als Hinweis für AP06. |
+| Rollenrecht stand bisher nur im Systemtext | Behoben | `richtlinie.entscheide(..., rolle=)` sperrt mit A03. Die Werkzeuge übergeben `__model__.id` als Rolle. Test W1–W5. |

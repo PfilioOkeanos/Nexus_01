@@ -44,3 +44,45 @@ Leistung:
 - Die RAM-Messung nach dem Einschalten steht aus.
 
 Noch nicht umgesetzt aus dem Plan (folgt mit AP03.09b/AP03.04b): Gesprächszusammenfassung je Chat, Bauplan und Abschlussbericht als Profilquelle sowie die übrigen Profilfelder (genauigkeit, ausgabeformat, ressourcen …). Das Profil enthält keine persönlichen Daten, die Datenklasse liefert der Datenfilter.
+
+## Umsetzungsstand 06.12.2026 · AP03.01 (Claude Code und Codex im Container)
+
+Nachweisstufe: **Implementiert, getestet ohne Anmeldung**. Der Arbeitsnachweis je Agent fehlt noch: Der Nutzer meldet sich selbst im Container an.
+
+- **Container:** Abbild `ghcr.io/open-webui/open-terminal:agents@sha256:79642de6…` (gepinnt, 2,1 GB komprimiert). Enthält Claude Code 2.1.332 und codex-cli 0.172.0.
+- **Probe vor dem Umbau** in einem Wegwerf-Container mit denselben Grenzen: uid 1000, keine wirksamen Fähigkeiten, `sudo` durch `no-new-privileges` gesperrt.
+- **B11-Grenzen unverändert:** 127.0.0.1:8001, `cap-drop ALL`, 4 GB, 512 Prozesse, nur `/projekte/<Freigabe>`, Schlüssel schreibgeschützt, Home im Volume `kiz-ot-home`.
+- **RAM des Containers:** 86 MB im Leerlauf.
+- **`/agents` von Open Terminal:**
+  - `codex` und `claude-code` verfügbar, je mit Modellliste. Damit erscheinen sie in Open WebUI mit Präfix `codex/` bzw. `claude-code/`.
+  - Die 11 übrigen Agenten sind nicht installiert (OpenCode und Antigravity folgen bei Bedarf).
+- **Test:** `NEXUS/tests/ap0301_container.py` 11/11 (Abbild, Port, Grenzen, Einhängepunkte, kein KI_Daten/Profil, uid/Fähigkeiten, sudo, CLIs, kein Hostzugriff, `/agents`, ohne Schlüssel 401).
+- **Rückweg:** slim-Digest in `kiz_open_terminal.py` eintragen (steht im Kommentar), dann `kiz_open_terminal.py start`.
+- **Offen (Nutzer):** Anmeldung, siehe Anleitung in der Übergabe. Danach je Agent ein kleiner Auftrag in `KI_Projekte`, außerdem die Rückmeldung über den AP02-Auftragsvertrag (folgt mit AP02.05/06).
+
+## Umsetzungsstand 06.12.2026 · AP03.01b (Agentenregister)
+
+Nachweisstufe: **Implementiert, getestet**. Schritt 4 (Team-Pipe liest das Register) ist bewusst offen: Er braucht die B3/B7-Live-Regression und damit Ollama, und er folgt mit AP01.03b.
+
+- **Neu:**
+  - `NEXUS/vertraege/rolle.schema.json`
+  - `NEXUS/rollen_register.json` (14 Rollen = alle Einträge aus `assistenten_einrichten.py`)
+  - `NEXUS/rollen.py` (einspielen alles oder nichts, `rolle`, `recht`, `rolle_oder_ersatz` A01, `modell_fuer` A02/M10, Schemaprüfung A04 ohne Fremdbibliothek)
+  - Tabelle `rollen` in `nexus.db` (14 Einträge eingespielt)
+- **Geändert:**
+  - `NEXUS/richtlinie.py` (Sicherung `.vorAP0301b.bak`): Parameter `rolle`. Bei einer Aktion über dem Rollenrecht sperrt sie mit A03, bei defektem Register mit A04 (nur R0 bleibt erlaubt). Nicht registrierte Modelle haben keine Rollengrenze.
+  - `nexus_steuerung_tool.py` 1.1.0 und `ordnerfreigaben_tool.py` 1.2.0 (Sicherungen `.vorAP0301b.bak`): übergeben `__model__.id`. Eingespielt.
+- **Rechte:**
+  - Dialogrollen mit Werkzeugen R3 (Einzelbestätigung bleibt).
+  - Team- und Prüfrollen R1.
+  - Hintergrund-, Cloud- und Schnellrolle R0.
+- **Test:** `NEXUS/tests/ap0301b_test.py` 38/38. Geprüft:
+  - Vollständigkeit, Modellvorgabe, Skills, Werkzeuge, Systemtexte;
+  - 8 Negativtests (Tabelle bleibt unverändert);
+  - A03 auf Richtlinien- und Werkzeugebene (Datei wird nicht angelegt);
+  - Not-Aus gilt auch für Rollen;
+  - Protokoll;
+  - A01, A02/M10, keine Cloud für lokale Rollen;
+  - Fehlerinjektion „Register kaputt“ → A04.
+- **Regression:** `ap0203_test` 35/35, `ap0201b_test` 22/22.
+- **Rückweg:** Sicherungen `.vorAP0301b.bak` einspielen. Ohne Tabelleneinträge gilt keine Rollengrenze.

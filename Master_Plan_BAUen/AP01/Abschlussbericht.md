@@ -159,3 +159,32 @@ Nachweisstufe: **Implementiert, getestet (Schritte 1–3)**. Schritt 4, die Pipe
   - Regression 26/26, 11/11, 11/11, 23/23.
   - Live `ap0309a_live.py` 5/5 nach dem Einschalten, RAM 16,0 GB frei.
 - Definition of Done erreicht: Die Pipe läuft auf dem Register, der Katalog liefert Rollen und Ketten.
+
+## Umsetzungsstand 06.12.2026 · AP01.04a Persistentes Kontingent- und Sperrbuch
+
+Nachweisstufe: **Implementiert, getestet, live geprüft**.
+
+- `auto_modell_pipe.py` (Sicherung `.vorAP0104a.bak`), neue Tabellen in `nexus.db`:
+  - `sperren` (überleben Neustarts);
+  - `sperr_log` (gesperrt/frei; nach Ablauf ist der nächste echte Aufruf der Probeaufruf);
+  - `verbrauch` (je Cloud-Antwort mit `usage`-Token).
+- **Fehlerklassen:** K01 429 mit Wartezeit (Retry-After-Kopf oder „try again in …“), K02 erschöpft, 410 oder Zugang verweigert (24 h), K03 Reserve für D3/D4, K04 geschätzt, K05 Sperrbuch defekt (Speicherbetrieb plus Hinweis in der Kopfzeile).
+- **Kontingente** im Katalog unter `kontingente` (auch gemeinsam für mehrere Modelle). Noch keine Werte eingetragen: Die Grenzen der Gratis-Anbieter sind unbelegt, Schätzungen erst nach Messung.
+- **Tests:** `ap0104a_test.py` 23/23 (AP01-T03 Neustart, Wiederfreigabe, K05, Verbrauch, gemeinsames Kontingent, Reserve, ERR-001/002).
+- **Live:** Groq-Sperre in der Datenbank (24 h), zweite Anfrage überspringt sie, Verbrauch mit Token gebucht.
+
+## Umsetzungsstand 06.12.2026 · AP01.04b Fehlerklassen und begrenzte Eskalation
+
+Nachweisstufe: **Implementiert, getestet (Fehlerinjektion)**.
+
+| Klasse | Reaktion |
+| --- | --- |
+| Anbieter (5xx), Zeit, leer | nächster Kandidat |
+| Kontingent (429/403/410) | Sperre plus nächster Kandidat |
+| Ressource lokal (Speicher) | **warten**, kein Wechsel auf ein weiteres großes Modell (M13-Meldung) |
+
+- Höchstens 3 Versuche je Auftrag. Danach M13 mit letztem Stand, aber genau ein lokaler Rückfall bleibt erreichbar.
+- Kein Wechsel in ein Modell ohne Datenfreigabe: Lokale Rollen haben keine Cloud-Glieder, Cloud nur über Register und Filter.
+- **Test:** `ap0104b_test.py` 11/11, mit Schein-Server und einer Injektion je Klasse.
+- **Regression:** 26/26, 11/11, 11/11, 23/23, 11/11.
+- **Sicherung:** `.vorAP0104b.bak`.

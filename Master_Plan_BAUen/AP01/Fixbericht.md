@@ -61,3 +61,13 @@ Rückweg: Sicherungen zurückkopieren und `auto_einrichten.py --kein-standard` a
 | Plan-Weg (b) „Filter-Inlet setzt Zielmodell“ trägt nicht | Plan geändert | Modell-Dict, Parameter und Filterliste stehen vor dem Inlet fest, die Umschaltung bliebe halb. |
 | Plan kannte die Router-Modelle von Open WebUI 0.13.5 nicht | Plan ergänzt (Weg d) | Router-Modell „Automatisch · Werkzeuge“ mit nur lokalen Zielen und `toolIds`. Das Ziel wird vor Werkzeugen und Parametern aufgelöst (Doku und Quelltext). Test 23/23. |
 | `modellkatalog.json` wurde beim Einfügen auf CRLF umgestellt | Behoben | Auf LF zurückgesetzt. Der Unterschied zur Sicherung `.vorAP0103d.bak` ist nur der neue Eintrag (20 Zeilen). |
+
+## Umsetzung 06.12.2026 · AP01.04a/b (Bau-Reihenfolge Schritt 9)
+
+| Befund | Status | Korrektur und Nachtest |
+| --- | --- | --- |
+| ERR-001 Gemini „Verlauf“ | Reproduziert, zugeordnet | `gemini-3.8-flash`: 60 s Zeitüberschreitung bzw. 503 „high demand“ bei **jeder** Verlaufslänge (3,9k/30,8k/115k Zeichen). Ursache ist Überlast beim Anbieter, nicht der Verlauf. Reaktion: kurze Sperre (M03, 600 s), nächster Kandidat. |
+| ERR-002 Groq-Fehler | Reproduziert, zugeordnet, behoben | `openai/gpt-oss-120b/20b`: 403 „Access denied. Please check your network settings“ bei jeder Länge, also eine Netz- bzw. Regionssperre. Bisher wurde alle 600 s erneut versucht (jede Cloud-Code-Anfrage verlor 60 s). Jetzt K02 mit 24 h, persistent. Live: 1. Anfrage 60 s, 2. Anfrage 9 s (übersprungen). |
+| Plan AP01.04b: Qualitätsklassen (schlechte oder unvollständige Antwort, Werkzeugparameter, fehlendes Wissen) | Plan präzisiert | Sie brauchen einen unabhängigen Prüfer und folgen mit AP03.02/AP03.06. Umgesetzt sind die technischen Klassen (Anbieter, Kontingent, leer, Zeit, Ressource). |
+| Budget von 3 Versuchen hätte den lokalen Rückfall abgeschnitten | Behoben (eigener Befund) | Weitere Cloud-Glieder werden übersprungen, genau ein lokaler Rückfall bleibt erreichbar (Test E6b/E6c). |
+| Wartezeit 7,66 s wurde auf 8 s abgeschnitten | Behoben | Aufrunden plus 1 s Puffer (Test K1). |

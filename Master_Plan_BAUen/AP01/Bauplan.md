@@ -26,7 +26,7 @@ Entscheidung des Nutzers vom 06.12.2026: Erst wird der Unterbau so weit wie mög
 | 1 | Baustein 11 abschließen: Ein-Klick-Start mit anschließendem Schließen, STOP-Starter samt Fremddienst-Test, Abschlussbericht | AP01.02, AP02.01 |
 | 2 | Start mit HTTP-Bereitschaft, Doppelstart, fehlender Dienst (AP01-T01/T02/T05) | AP01.02 |
 | 3 | Freigabestufen mit Bestätigung für Werkzeuge an allen werkzeugfähigen Modellen | AP02.03 |
-| 4 | „Automatisch“ mit allen Modellen, Schwierigkeitsstufe und Werkzeugweg | AP01.03 |
+| 4 | Auftragsverständnis aus dem Kontext und knapper Antwortstil, darauf „Automatisch“ mit allen Modellen, Schwierigkeitsstufe, sichtbarem Modell und Werkzeugweg | AP03.09, AP01.03 |
 | 5 | Claude Code und Codex im Container anbinden | AP03.01 |
 | 6 | Bewertung, Lernen und Auslese der Agenten | AP03.06 |
 | 7 | Auftragsvertrag, Warteschlange, danach die Fachadapter AP04/AP05 | AP02.05–AP02.06 |

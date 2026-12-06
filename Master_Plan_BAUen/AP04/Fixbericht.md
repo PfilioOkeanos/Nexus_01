@@ -26,3 +26,5 @@ Dateien (KI_Daten): neu `NEXUS/qualitaet.py` (Audio, Blender, Unreal-Protokoll; 
 - F3: Heredoc zerlegte `\n` in einem Windows-Pfad im Test → per Edit korrigiert (bekannte Falle).
 - F4: Autostart: Liste `["cmd","/c","start","Musik-API","/min","cmd","/c",BAT]` mit Leerzeichen im Pfad → Nutzer sah 4× „Musik-API nicht gefunden“. Korrigiert auf `cmd /c start "Musik-API" /min "<BAT>"`; API manuell neu gestartet (antwortet nach 6 s). Ungeprüft.
 - Plankorrektur: Cloud-Modelle dürfen `musik_sound` (Nutzerentscheidung, Grund: Blender + 32 GB RAM); andere PC-Werkzeuge bleiben für Cloud gesperrt.
+
+- 17:05 Befund: cloud.auto im Modus legacy rief Werkzeuge nur über das Hilfsmodell auf, Bearbeitungen wurden nie ausgeführt, Antwort "kein Zugriff". Fix: cloud.auto/:smart/:fast auf function_calling=native (Test per API: Modell ruft sound_bearbeiten mit stille_entfernen + hohe_toene_ab_hz=5000 selbst auf). Sicherung assistenten_einrichten.py.vorNative.bak. Ausführung im Chat: Nutzertest offen.

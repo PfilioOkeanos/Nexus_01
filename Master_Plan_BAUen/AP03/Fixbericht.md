@@ -63,3 +63,12 @@ Sicherungen: `auto_modell_pipe.py.vorAP0309b.bak`, `nexus.db.vorAP0312.bak`, alt
 | Import übernahm Anführungszeichen der Beschreibung | Behoben | `strip("\"'")`; altes Duplikat per C04 ersetzt und gelöscht. |
 | Benchmark PW03 nach Vorlagenänderung einmal falsch | Streuung | PW03 neu 2/2 richtig, alte Vorlage 2/2 richtig. Sicherheit 10/10. |
 | AP03.03b „Router übergibt nur ausgewählte Skills“ | Offen | Register, Auswahl und Kompaktfassungen sind fertig. Die Skills hängen weiter fest je Modell (B8); erst das Abhängen dort senkt den Kontext tatsächlich. Das ist eine Verhaltensänderung für alle Assistenten und wird mit `prompt_eval_count` vorher/nachher gemessen. |
+
+## Umsetzung 06.12.2026 · AP03.04c, AP03.06e
+
+| Befund | Status | Korrektur und Nachtest |
+| --- | --- | --- |
+| Prüfung unfair: Beispielaufrufe ließen Lösungen abstürzen, Fehlermeldung ohne tatsächlichen Wert | Behoben | nur Definitionen werden ausgeführt, Meldung nennt das Ergebnis |
+| Jede Regel wiederholte die ganze Prüfung (je rund 25 min) | Behoben | Regel muss zuerst die eigene Aufgabe lösen |
+| `qwen3:14b` rief bei direkter Auswahl kein Werkzeug auf | Behoben, getestet | native Werkzeugaufrufe |
+| Testbrowser Edge meldete das leere Testprofil selbst mit dem Windows-Konto an | Behoben | Prozess beendet, Profil gelöscht; Tests nur noch mit Chrome ohne Konto |

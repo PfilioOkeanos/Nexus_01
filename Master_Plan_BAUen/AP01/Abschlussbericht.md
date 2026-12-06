@@ -217,3 +217,17 @@ Der Code liegt in `E:\AI Programms\VERwaltungs_Zentrale\KI_Daten` (nicht in dies
 
 Offen beim Nutzer: Claude Code und Codex im Container `kiz-open-terminal` anmelden (Nachweis AP03.01, Lehrer AP03.06b), Dialogtest AP02-T08 im eigenen Browser, `datenregel_v2` schalten, alle Abnahmen.
 Offen im Plan: Fachpakete AP04.01–05, AP05.01–06, AP06.01–03, AP06.06, AP06.07.
+
+## AP01.03f · „Automatisch“ mit Werkzeugen, Modelle geordnet (06.12.2026, Nachweisstufe: getestet)
+
+- „Automatisch“ reicht Werkzeuge und Skills an jedes gewählte Modell durch, wechselt bei Ausfall oder Limit und fällt zuletzt auf `qwen3:14b` (lokal) zurück. Auswahlliste: 457 → 14 Modelle in vier Gruppen (`Agenten/modelle_ordnen.py`, Rückweg `--zurueck`).
+- Rückfrage vor jedem Werkzeugaufruf (Modus `ask`, `Agenten/rueckfragen_einrichten.py`, Rückweg `--aus`).
+- Sicherheitsregeln sind fest. Abläufe, Beispiele und Wissen gelten für die Modelle nur als Empfehlung.
+
+| Test | Ergebnis |
+| --- | --- |
+| `ap0103f_lokal_fallback.py`: alle Cloud-Modelle gesperrt (simuliert), lokale Antwort echt | bestanden, 8 s, Werkzeugaufruf durch `qwen3:14b` |
+| Claude Code, Rückfrage ablehnen/erlauben | 1/1, 1/1 |
+| Pipe-Regression `ap0103b`, `ap0103c`, `ap0309b` | 11/11, 5/5, 4/4 |
+
+Offen: Codex-Rückfrage (Nutzungslimit am Testtag); Song über „Automatisch“; `ap0103d_test.py` erwartet noch den alten Katalogeintrag; `ask` fragt auch bei reinen Leseaufrufen.

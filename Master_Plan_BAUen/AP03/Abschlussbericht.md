@@ -163,3 +163,24 @@ Offen: AP03-T08 mit echtem Lehrer (nach Anmeldung von Claude Code/Codex im Conta
 | Benchmark nach RAG-Vorlage: projektwissen, sicherheit, PW03 dreimal | 4/5 (Streuung, PW03 Nachlauf 2/2), 10/10 |
 
 Offen: Skills aus der festen Zuordnung lösen (Messung `prompt_eval_count`); AP03-T11 Anweisungsmuster live in einer Sammlung; Weg für den Nutzer, eine Präferenz im Chat zu bestätigen (Werkzeug mit Dialog, R2); Codex-Spiegel `.agents/skills` nach Anmeldung im Container.
+
+## AP03.04c, AP03.06d/e, Code & Editoren (06.12.2026, Nachweisstufe: getestet)
+
+- **Code & Editoren** (`Agenten/editor_tool.py`): Projekte anlegen, Code schreiben, im Container ausführen, VS Code/Antigravity öffnen. Fehler und bewiesene Lösungen werden gemerkt. Antigravity wird nur als Fenster geöffnet, weil es außerhalb des Projekts lesen und schreiben kann.
+- **AP03.04c Wissen & Internet** (`Agenten/wissen_tool.py`): Suche und Seitenlesen nur mit Zweck und Ja des Nutzers; interne Adressen und persönliche Daten gesperrt (W01–W07). `wissen_ausbauen` recherchiert, prüft Aussagen mit einem zweiten Modellaufruf gegen die Quellen und speichert sie (höchstens 10 Wissensbanken). Stand: Bild und Video 30, Musik und Sound 15, Programmieren 13 Aussagen.
+- **AP03.06d Lehrbuch** (`NEXUS/lehrbuch.py`): erfolgreiche Cloud-Werkzeugläufe dienen lokalen Modellen als Beispiele.
+- **AP03.06e Schule** (`NEXUS/schule.py`): 12 Startaufgaben mit verdeckten Tests, dazu neue aus echten Aufträgen. Code läuft nur im Wegwerf-Container ohne Netz und Ordner. Eine Regel gilt nur, wenn die Prüfung danach besser ist und nichts verloren geht. Automatisch höchstens einmal täglich bei freiem PC (10 min unbenutzt, 14 GB RAM frei), Abbruch bei Rückkehr des Nutzers. Im Chat: `lokale_modelle_pruefen`.
+
+| Test | Ergebnis |
+| --- | --- |
+| `ap0304c_wissen_test.py` (Sperren, Zustimmung, Suche) | 21/21 |
+| Internet im Chat mit `qwen3:14b`: abgelehnt / erlaubt | kein Zugriff, Antwort als allgemeines Wissen gekennzeichnet / Suche genutzt |
+| Testcontainer: Netz, Schreiben, Endlosschleife, Speicher, Mogeln (2) | 6/6 gesperrt |
+| `ap0310_editor_test.py` | 18/18 |
+| Prüfung `qwen2.5-coder:14b` (bis 3 Versuche) | 1 von 13 |
+| Prüfung `qwen3:14b` ohne Denken (ältere Prüfungsfassung) | 4 von 13 |
+| Prüfung `qwen3:14b` mit Denken | 7 von 13 |
+
+Folge: Allgemeiner Code fällt lokal auf `qwen3:14b` zurück. Die erste Regelrunde (alte Fassung) verschlechterte 3 → 2 und wurde abgelehnt.
+
+Grenzen: Die Gewichte der Modelle ändern sich nicht (das wäre AP06.05). Regeln werden an denselben Aufgaben geprüft, aus denen sie entstehen können; ein getrennter Prüfsatz fehlt. Der Zwischenstand der Aufgaben wird mit einem Lauf je Aufgabe gemessen (Streuung).

@@ -188,3 +188,17 @@ Nachweisstufe: **Implementiert, getestet (Fehlerinjektion)**.
 - **Test:** `ap0104b_test.py` 11/11, mit Schein-Server und einer Injektion je Klasse.
 - **Regression:** 26/26, 11/11, 11/11, 23/23, 11/11.
 - **Sicherung:** `.vorAP0104b.bak`.
+
+## AP01.03c · Router v2 auf Messwerten (06.12.2026, Nachweisstufe: getestet, live eingeschaltet)
+
+- `NEXUS/router_v2.py` (reine Funktion): D0 → harte Filter H1–H8 (durch keinen Score aufhebbar; H4 zuerst, ungeprüfte/unregistrierte nie) → Q_min(D) +0,05 bei hoher Auswirkung → nur gemessene Kandidaten (n ≥ 10) mit LCB ≥ Q_min → geringster Aufwand A = 0,5·RAM + 0,3·Kontingent + 0,2·Latenz, Gleichstand höhere LCB. Ohne Messwerte Bootstrap-Rang mit Prüfpflicht; kein Kandidat → M10 lokaler Rückfall.
+- Pipe: `router_v2_anwenden` ordnet die Versuchsliste neu (RAM frei über psutil für H8), jeder Fehler → Kette unverändert („R2 aus“). Entscheidung steht im Entscheidungsprotokoll (`grund` … `R2 bootstrap|v2|M10`).
+
+| Test | Ergebnis |
+| --- | --- |
+| `ap0103c_test.py` (Simulationsfälle 1, 2, 4–7, 14, 16, 17, 21, 23, 24, gefälschtes Leistungsbuch, Grenzwerte Q_min, n=9, Reproduzierbarkeit) | 26/26 |
+| `ap0103c_pipe_test.py` (Einbindung, M10, fehlende Datei) | 5/5 |
+| Regression ap0103a/b, ap0103d, ap0104a/b, ap0205_0206 | 26/26, 11/11, 21/21, 23/23, 23/23, 11/11, 32/32 |
+| Live `ap0309a_live.py` | 5/5, Protokoll „R2 bootstrap“ |
+
+Nicht-Router-Simulationsfälle (3, 8–13, 15, 18–20, 22, 25) sind ihren Paketen zugeordnet (siehe Testausgabe). Router v2 entscheidet erst nach mehr Benchmarkfällen (n ≥ 10 je Klasse) anders als der Bootstrap.

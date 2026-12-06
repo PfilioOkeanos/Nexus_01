@@ -36,3 +36,16 @@
 | Plan AP03.01: „Netzfreigabe um Anmelde- und API-Domains erweitern“ | Abweichung dokumentiert | Der B11-Container hat keinen Ausgangsfilter; er erreicht das Internet uneingeschränkt (Stand vor AP03.01). Eine Domainliste bräuchte einen eigenen Proxy. Offene Entscheidung für den Nutzer, kein neues Risiko durch diesen Schritt. |
 | Open Terminal meldet CORS `*` | Bewertet | Der Port ist nur an 127.0.0.1 gebunden, jede Anfrage braucht den Schlüssel (C11: ohne Schlüssel 401). Bleibt als Hinweis für AP06. |
 | Rollenrecht stand bisher nur im Systemtext | Behoben | `richtlinie.entscheide(..., rolle=)` sperrt mit A03. Die Werkzeuge übergeben `__model__.id` als Rolle. Test W1–W5. |
+
+## Umsetzung 06.12.2026 · AP03.06a–c (Bau-Reihenfolge Schritt 11)
+
+Dateien (KI_Daten): neu `NEXUS/fehlerbuch.py` (Tabelle `fehler`), `NEXUS/lernbuch.py` (Tabellen `lernen`, `lehrer_aufrufe`), `NEXUS/leistungsbuch.py` (Tabelle `leistung`), Test `NEXUS/tests/ap0306_test.py`. Geändert: `Agenten/reflexion_pipe.py` (`_nexus_lernen`), `Agenten/aporia_team_pipe.py` (`_nexus_korrekturen`), `NEXUS/rollen_register.json` (Rolle `lehrer`, 15 Rollen), `NEXUS/benchmark/benchmark.py` (konkretes Modell), `NEXUS/tests/ap0301b_test.py` (Rollenzahl).
+
+Sicherungen: `*.vorAP0306.bak` (beide Pipes, Rollenregister, benchmark.py, ap0301b_test.py, `nexus.db`). Rückweg: Sicherungen zurück, `pipe_installieren.py`, `reflexion_einrichten.py`, `rollen.py einspielen`.
+
+| Befund | Status | Korrektur und Nachtest |
+| --- | --- | --- |
+| Live-Daten: Traceback beim Ausführen des Modellcodes (PY01/PY04, NameError nach Umbenennung) als „Programmfehler“ gewertet – das Modell wäre entlastet worden | Behoben, getestet | `benchmark_ursache`: Nur Ausfall des Prüfwerkzeugs („Ausfall …“), Provider oder Ressourcen entlasten. Benchmark-Einträge im Fehlerbuch neu bewertet: `qwen2.5-coder:14b python 2`. Test X2/X3/X4. |
+| Benchmark speicherte bei Pipe-Läufen das Modell `auto` statt des konkreten Modells | Behoben, getestet | `benchmark.py` liest das Modell aus der Kopfzeile, `fehlerbuch.konkret` korrigiert alte Läufe. Alte Notizen sind auf 60 Zeichen gekürzt: `nvidia/nemotron-3.5-lightning-30b-a` (ohne `3b`) bleibt als eigener Schlüssel stehen, bis der nächste Benchmarklauf vorliegt. |
+| `ap0301b_test` setzte genau 14 Rollen und für jede Rolle einen Assistenten voraus | Test angepasst | Lehrer = Claude Code/Codex im Container, kein Open-WebUI-Assistent (`OHNE_ASSISTENT`). 38/38. |
+| Lehrer sind nicht angemeldet (AP03.01) | Offen (Nutzer) | `lehrer_bewerten` meldet dann E02; L0–L2 laufen ohne Lehrer über Prüfer und bestätigte Korrekturen. |

@@ -134,3 +134,17 @@ Nachweisstufe: **Implementiert, Baseline gemessen**.
 - **Vorschläge aus der Baseline** für AP03.06/AP01.03c:
   - Deutsch-Pflicht in den Systemtext der Cloud-Schnellrolle;
   - Funktionsnamen-Treue beim Coder prüfen.
+
+## AP03.06a–c · Fehlerbuch, Lernstufen, Leistungsbuch (06.12.2026, Nachweisstufe: getestet)
+
+- **AP03.06a Fehlerbuch** (`NEXUS/fehlerbuch.py`): 13 Ursachen plus „unklar“, Zuordnung an modell/rolle/skill/wissen/werkzeug/programm/betrieb/router/systemtext. Deterministisch zuerst (Provider, Ressourcen, Werkzeug, Programm); nur „unzureichende Modellfähigkeit“ mit Sicherheit ≥ 0,6 zählt gegen ein Modell, sonst E01. Quellen: Router-Protokoll, Benchmark, fehlgeschlagene Aufträge v1, Prüfer-Mängel der Teamläufe (über den Reflexions-Job, „URSACHE:“ vom Prüfer/Lehrer wird übernommen). Belege geheimnisgeprüft. `python NEXUS\fehlerbuch.py sammeln|liste|wertung`.
+- **AP03.06b Lernbuch** (`NEXUS/lernbuch.py`): Stufen L0–L5, Vorschlag ab L1 nur mit Test (E04), Geheimnis → E03, Bündelung gleicher Muster, Übernahme nur mit Zeitpunkt der Nutzerbestätigung, Rücknahme als Rückweg, L5 nie hier (AP06.05). Bestätigte L1/L2 fließen in den nächsten Teamlauf desselben Projekts und derselben Rolle (`korrekturen_fuer`). Lehrer (Rolle `lehrer`): nur Claude Code/Codex, keine Selbstbewertung, deterministischer Test hat Vorrang, Tageslimit 10, Urteil als ungeprüft markiert.
+- **AP03.06c Leistungsbuch** (`NEXUS/leistungsbuch.py`): Modell × Klasse (Rolle/Skill/Umgebung/D als Schlüssel vorbereitet), untere Wilson-Grenze, Q0–Q4 (Q5 nur Nutzer), nicht dem Modell zuzuordnende Fehlschläge werden nicht gewertet. Markierung ab n ≥ 10, sonst E05. Herausforderer: gepaarter Vergleich ≥ 20 Fälle, Vorzeichentest p < 0,05, Austausch nur als L4-Vorschlag zur Freigabe.
+- **Betrieb:** Reflexions-Job und Team-Pipe eingespielt. Live-Stand Leistungsbuch: 10 Kombinationen, alle n < 10 → keine Auslese (E05); Fehlerbuch: 1 Providerfehler (Router, HTTP 403), 3 Modellfehler (coder python 2, nemotron deutsch 1).
+
+| Test | Ergebnis |
+| --- | --- |
+| `ap0306_test.py` (Ursachen, gefälschter Providerfehler, Lernstufen, Freigabe, Folgeauftrag, Lehrer E02/E03, Wilson, künstlich schwacher Testagent, gepaarter Vergleich, Live-Befunde X1–X4) | 46/46 |
+| Regression `ap0301b_test.py`, `ap0205_team_test.py` | 38/38, 6/6 |
+
+Offen: AP03-T08 mit echtem Lehrer (nach Anmeldung von Claude Code/Codex im Container durch den Nutzer); erste Freigabe einer Korrektur durch den Nutzer; Auslese erst ab n ≥ 10 je Klasse (Benchmark erweitern, AP03.10).

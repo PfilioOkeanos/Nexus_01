@@ -71,3 +71,14 @@ Rückweg: Sicherungen zurückkopieren und `auto_einrichten.py --kein-standard` a
 | Plan AP01.04b: Qualitätsklassen (schlechte oder unvollständige Antwort, Werkzeugparameter, fehlendes Wissen) | Plan präzisiert | Sie brauchen einen unabhängigen Prüfer und folgen mit AP03.02/AP03.06. Umgesetzt sind die technischen Klassen (Anbieter, Kontingent, leer, Zeit, Ressource). |
 | Budget von 3 Versuchen hätte den lokalen Rückfall abgeschnitten | Behoben (eigener Befund) | Weitere Cloud-Glieder werden übersprungen, genau ein lokaler Rückfall bleibt erreichbar (Test E6b/E6c). |
 | Wartezeit 7,66 s wurde auf 8 s abgeschnitten | Behoben | Aufrunden plus 1 s Puffer (Test K1). |
+
+## Umsetzung 06.12.2026 · AP01.03c Router v2 (Bau-Reihenfolge Schritt 11)
+
+Dateien: neu `NEXUS/router_v2.py`, `NEXUS/router_gewichte.json`, Tests `NEXUS/tests/ap0103c_test.py`, `ap0103c_pipe_test.py`. Geändert `Agenten/auto_modell_pipe.py` (`router_v2_anwenden`), `Agenten/modellkatalog.json` (Schalter `router_v2: true`). Sicherungen `*.vorAP0103c.bak`. Rückweg: Schalter `router_v2` auf false (wirkt ab der nächsten Nachricht).
+
+| Befund | Status | Korrektur und Nachtest |
+| --- | --- | --- |
+| Aufwand-Normierung „auf 0–1“ über den Höchstwert der Kandidaten: ein einzelnes lokales Modell zählt immer 1,0, die Cloud gewinnt gegen die Simulationsfälle 1 und 6 | Plan präzisiert | Ressourcen auf feste Bezugsgröße `ram_bezug_gb` 24 normiert. |
+| Startwert Kontingentanteil Gratis-Cloud 0,5: Cloud-Aufruf (0,15) billiger als lokales 14b (0,19) | Startwert geändert | 0,9, Beleg: knappe Gratis-Kontingente (ERR-001 503, ERR-002 403, K-Sperren). Ergebnis: kleine lokale Modelle vor Cloud, 32b verliert gegen gleich gute Gratis-Cloud (RAM zuerst). Tests S1, S6, S4c. |
+| Testerwartung S17 (17 GB frei → 14b ausgeschlossen) war falsch: 9,3 + 6 = 15,3 GB passt | Test korrigiert | S17 mit 14 GB, neuer Grenzfall S17b mit 17 GB. |
+| Assistenten-IDs (z. B. `aporia-coder`) stehen nicht im Register | Festgelegt | Router v2 ordnet nur registrierte Kandidaten; nicht registrierte bleiben unverändert hinten. Bei lokalen Assistentenwegen wirkt v2 daher noch nicht. |

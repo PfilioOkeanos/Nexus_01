@@ -95,3 +95,27 @@ Befunde für AP03.09a:
 - `aporia-coder` lehnt allgemeine Codefragen ab, weil er nur Projektwissen nutzt.
 
 Beides belegt, dass die Stichwortentscheidung ersetzt werden muss (nächster Schritt).
+
+## Umsetzungsstand 06.12.2026 · AP01.03d
+
+Nachweisstufe: **Implementiert, offline getestet**. Live-Abnahme (AP01-T07 und AP02-T08 über „Automatisch · Werkzeuge“, mit Bestätigung **und Ablehnung**) steht aus. Dafür braucht es Ollama, das Codex gerade für Audio-Tests nutzt, und den Browser des Nutzers.
+
+- **Spike:** `KI_Daten\Agenten\AP0103d_Spike.md`. Weg a und b verworfen (Quelltext), Weg d gewählt (natives Router-Modell), Weg c bleibt Rückweg.
+- **Neu:** `Agenten\auto_werkzeuge_einrichten.py [--aus] [--trocken]` legt das Router-Modell `auto-werkzeuge` an.
+  - Code-Muster → `qwen2.5-coder:14b`, sonst `qwen3:14b`.
+  - `toolIds` `nexus_steuerung`, `ordnerfreigaben`.
+  - Ohne Decisions-API, also kein zusätzlicher Modellaufruf.
+  - Sicherung der vorherigen Router-Konfiguration: `router_models.vorAP0103d.json` (leer).
+- **Geändert:**
+  - `modellkatalog.json` (Sicherung `.vorAP0103d.bak`): Eintrag `werkzeuge` (`direkt`) mit Regeln für Not-Aus, Modus, Vorabfreigabe und Dateien in Freigaben.
+  - `auto_modell_pipe.py` (Sicherung `.vorAP0103d.bak`): Werkzeughinweis trägt Code M14. Eingespielt.
+- **Tests:**
+  - `NEXUS\tests\ap0103d_test.py --rueckweg` 23/23.
+  - Regression `ap0103a_unit` 26/26, `ap0201b_pipe_test` 11/11, `ap0309a_unit` 11/11.
+- **Leistung:** Keine zusätzlichen Modellaufrufe. RAM frei 18,2 GB, VRAM 1,8 GB belegt (nur `bge-m3` aus dem Wissensabgleich geladen).
+- **Grenzen:**
+  - Muster gelten für den ganzen Verlauf: nach Code bleibt der Chat beim Coder.
+  - Profil-, D- und Datenregeln der Pipe gelten im Router-Modell nicht, daher nur lokale Ziele.
+- **Übergabe an AP01.03b:**
+  - Werkzeugfähigkeit: `qwen3:14b`, `qwen3:32b`, `qwen2.5-coder:14b` (legacy).
+  - Architekturfrage für den Nutzer: ganzes „Automatisch“ als Router-Modell mit eigenem lokalem Decisions-Dienst?

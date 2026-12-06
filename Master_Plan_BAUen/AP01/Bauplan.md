@@ -199,14 +199,14 @@ Planstand, nicht gebaut. Fehlercodes setzen die vorhandenen M01–M09 der Pipe f
 | Abhängigkeiten | AP02.03 (Bestätigung überall), AP01.03a. |
 | Dateien | `auto_modell_pipe.py` oder neuer Filter, Ergebnis des Prototyps in `KI_Daten\Agenten\AP0103d_Spike.md`. |
 | Schnittstellen und Daten | Wege: (a) Pipe ruft die interne Chat-Funktion von Open WebUI mit Zielmodell und `tool_ids` auf, (b) Filter-Inlet setzt das Zielmodell vor der Ausführung, (c) Hinweis auf direkte Auswahl. Die Open-WebUI-Doku belegt, dass ein Inlet Werkzeuge anhängen und das Modell-Dict je Anfrage ändern kann. Ein Modellwechsel per Filter ist nicht dokumentiert und wird im Prototyp geprüft. |
-| Schritte | 1. Prototyp a, dann b. 2. Erster funktionierender Weg mit Bestätigungstest. 3. Sonst c beibehalten. |
+| Schritte | 1. Prototyp a, dann b. 2. Erster funktionierender Weg mit Bestätigungstest. 3. Sonst c beibehalten. **Planänderung 06.12.2026 (Spike):** a und b scheiden nach Quelltextprüfung aus. Gewählt ist Weg (d): ein natives Router-Modell von Open WebUI 0.13.5 („Automatisch · Werkzeuge“, nur lokale Ziele, `toolIds` am Router). Es löst das Ziel vor Werkzeugen, Parametern und Wissen auf. „Automatisch“ verweist bei Werkzeugaufträgen mit M14 dorthin (Weg c). |
 | Fehlerfälle | M14 Werkzeugweg nicht verfügbar → klarer Hinweis auf das passende Modell. |
 | Sicherheit | Bestätigung darf auf keinem Weg verloren gehen. Test mit Ablehnung ist Pflicht. |
 | Tests | AP01-T07, AP02-T08 über „Automatisch“. |
 | Abnahme | Werkzeugaufruf mit Bestätigung unter „Automatisch“ oder dokumentierter Weg c. |
 | Definition of Done | Spike-Bericht, gewählter Weg eingespielt. |
-| Rollback | Weg c (heutiger Stand). |
-| Übergabe | Werkzeugfähigkeit je Modell an AP01.03b. |
+| Rollback | Weg c (heutiger Stand): `auto_werkzeuge_einrichten.py --aus`. |
+| Übergabe | Werkzeugfähigkeit je Modell an AP01.03b. Offene Architekturfrage für AP01.03b: ganzes „Automatisch“ als Router-Modell mit eigenem lokalem Decisions-Dienst (Zeitgrenze 5 s). |
 #### AP01.03e · Transparenz und Entscheidungsprotokoll
 
 | Feld | Inhalt |

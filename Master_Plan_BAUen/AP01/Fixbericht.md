@@ -52,3 +52,12 @@ Rückweg: Sicherungen zurückkopieren und `auto_einrichten.py --kein-standard` a
 | **Leistung (RAM, Hinweis des Nutzers):** Jedes geladene Modell belegt neben dem VRAM etwa seine Größe an zugesagtem Arbeitsspeicher (`llama-server` 16,9 GB privat bei 100 % GPU); zugesagter Speicher gesamt ≈ 36 GB | Begrenzt | `OLLAMA_MAX_LOADED_MODELS=2` im Launcher (Standard 3, laut Ollama-Doku), Haltezeit des Klassifikators 30 → 10 min. Die D-Regel „D4 → `qwen3:32b`“ ist entfernt (≈ 20 GB), das Modell bleibt per `@lokal-schwer` wählbar. Nachmessung: 16,4 GB RAM frei, Antwortzeiten 3–26 s. |
 | `nutzer_kontext` entfernte nur ein führendes Steuerwort | Behoben | Schleife über alle führenden `@wort`/`#cloud`, Test K1 bestanden. |
 | Klassifikator erfindet Kategorien (z. B. „cloud-planen“) | Abgefangen | M12, dann Kurzname-Logik bzw. Rückfall (1 von 30 im T06-Lauf). |
+
+## Umsetzung 06.12.2026 · AP01.03d Werkzeuge unter „Automatisch“ (Bau-Reihenfolge Schritt 6)
+
+| Befund | Status | Korrektur und Nachtest |
+| --- | --- | --- |
+| Plan-Weg (a) „Pipe ruft interne Chat-Funktion mit `tool_ids`“ trägt nicht | Plan geändert | `generate_chat_completion` umgeht `process_chat_payload`: keine Werkzeuge, keine Freigabe. Quelltextnachweis in `KI_Daten\Agenten\AP0103d_Spike.md`. |
+| Plan-Weg (b) „Filter-Inlet setzt Zielmodell“ trägt nicht | Plan geändert | Modell-Dict, Parameter und Filterliste stehen vor dem Inlet fest, die Umschaltung bliebe halb. |
+| Plan kannte die Router-Modelle von Open WebUI 0.13.5 nicht | Plan ergänzt (Weg d) | Router-Modell „Automatisch · Werkzeuge“ mit nur lokalen Zielen und `toolIds`. Das Ziel wird vor Werkzeugen und Parametern aufgelöst (Doku und Quelltext). Test 23/23. |
+| `modellkatalog.json` wurde beim Einfügen auf CRLF umgestellt | Behoben | Auf LF zurückgesetzt. Der Unterschied zur Sicherung `.vorAP0103d.bak` ist nur der neue Eintrag (20 Zeilen). |

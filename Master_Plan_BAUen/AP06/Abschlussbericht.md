@@ -11,3 +11,9 @@
 - [ ] Alle Abnahmetests aus dem [Bauplan](Bauplan.md) samt Referenzen auf AP01–AP05 erfassen.
 - [ ] Kernfreigabe, optionale Fachfreigaben und aktive Versionen dokumentieren.
 - [ ] Wiederherstellungsweg und Ergebnis der Produktionsfreigabe angeben.
+
+## Planungsstand 06.12.2026 (Agenten- und Modellrouting)
+
+Nur Planung, keine Implementierung und keine Abnahme. Planabnahme durch den Nutzer offen. Details: [Planprüfung](../NEXUS_AGENTEN_MODELLROUTING_PLANPRUEFUNG.md).
+
+- Erweiterung AP06.04/AP06.05 und AP06-T12 geplant.

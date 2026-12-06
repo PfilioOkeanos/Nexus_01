@@ -32,3 +32,11 @@ Lokale Referenzen: `KI_Daten/Agenten/Baustein11_Zwischenstand.md` und `KI_Daten/
 - [ ] Freigabe und Übergabe an AP02 festhalten.
 
 Nachweise und Protokollpfade werden beim jeweiligen Test ergänzt.
+
+## Planungsstand 06.12.2026 (Agenten- und Modellrouting)
+
+Nur Planung, keine Implementierung und keine Abnahme. Planabnahme durch den Nutzer offen. Details: [Planprüfung](../NEXUS_AGENTEN_MODELLROUTING_PLANPRUEFUNG.md).
+
+- Unterarbeitspakete AP01.03a–e und AP01.04a–b geplant, Vertragsverzeichnis und zyklenfreie Bau-Reihenfolge ergänzt.
+- AP01-T04 an die neue Datenregel angepasst, AP01-T09 ergänzt.
+- Zusätzlich technisch belegt (Baustein-11-Zwischenstand): Leerlauf-Abschaltung und STOP-Starter mit fremden Prozessen bestanden. Der Ein-Klick-Test mit dem Browser des Nutzers steht aus.

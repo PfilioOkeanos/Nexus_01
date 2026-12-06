@@ -13,3 +13,9 @@
 - [ ] Alle Abnahmetests aus dem [Bauplan](Bauplan.md) mit Datei-, Job- oder Build-Nachweisen eintragen.
 - [ ] Qualitätsprofile und Lizenzstatus der übergebenen Artefakte dokumentieren.
 - [ ] Abgenommene Ausgaben für AP05 und AP06 referenzieren.
+
+## Planungsstand 06.12.2026 (Agenten- und Modellrouting)
+
+Nur Planung, keine Implementierung und keine Abnahme. Planabnahme durch den Nutzer offen. Details: [Planprüfung](../NEXUS_AGENTEN_MODELLROUTING_PLANPRUEFUNG.md).
+
+- AP04.06 und AP04-T07 geplant.

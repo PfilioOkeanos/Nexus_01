@@ -19,6 +19,11 @@ Die ComfyUI-Installation und Gewichte für Wan 2.1, Wan 2.2, LTX 2.3 und Hunyuan
 5. **AP05.05 · Medienübergabe und Ressourcenprofil vervollständigen.** Bild, Clip, Ton und Schnittfassung über die Artefakt-IDs aus AP02 verknüpfen. Medienprüfung und gemessenen VRAM-Bedarf an die vorhandene Warteschlange zurückmelden. Optionale weitere Medienwerkzeuge nur bei belegtem Bedarf und geklärter Lizenz ergänzen. Grafische Automation erst bei überprüfbarem App-Zustand und stoppbarer Aktion einsetzen.
 6. **AP05.06 · Krita per Prompt für Bildbearbeitung anbinden.** In den geprüften Windows-Installationslisten und Startmenü-Einträgen wurde Krita nicht gefunden. Zuerst eine vorhandene portable Installation finden oder die Installation separat einplanen. Dann einen begrenzten Auftrag über die verfügbare Schnittstelle ausführen: Bild-Arbeitskopie öffnen, eine Ebene ändern und bearbeitbares Projekt sowie Vorschau exportieren. AP05.01 bis AP05.05 können unabhängig davon umgesetzt werden.
 
+7. **AP05.07 · Fachliche Qualitätsprofile und Prüfschritte (Planung 06.12.2026).** Deterministische Prüfung zuerst, Testfälle in AP03.10.
+   - **ComfyUI** (Rollen ComfyUI-/Bild-Agent): Gültigkeit des Workflow-Graphen, Node- und Modellkompatibilität, Porttypen, Parameter, Reproduzierbarkeit mit festem Seed, Ausgabequalität, VRAM-Verbrauch, Laufzeit. Prüfung vor Start über den Dry-Run aus AP02.04.
+   - **Video** (Rolle Video-Agent): Format, Codec, Dauer, Auflösung, Bildrate, Synchronität, Transparenz, vorhandene Ergebnisdatei, Import ins Zielprogramm. Prüfung mit ffprobe.
+   - GPU-Aufträge reservieren den exklusiven Platz aus AP02.06a.
+
 ## Übergabe
 
 AP06 erhält geprüfte Bilder und Videos mit Artefakt-ID, Prüfdaten und Nutzungsstatus. Für Entwürfe verwendet AP06 diese Dateien und die jeweiligen Adapter. AP05 verantwortet ihre Erzeugung und technische Medienprüfung.
@@ -34,5 +39,6 @@ AP06 erhält geprüfte Bilder und Videos mit Artefakt-ID, Prüfdaten und Nutzung
 | AP05-T05 · Fehler, Grenze und Abbruch | Fehlender Workflow, VRAM-Engpass oder gestoppter Job werden sichtbar. Der Chat meldet keine fertige Datei ohne Prüfnachweis. |
 | AP05-T06 · ComfyUI-Nodes und Verbesserung | Der Auftrag ergänzt einen freigegebenen Node, verbindet passende Ports und meldet eine ungültige Verbindung vor dem Start. Zwei versionierte Testläufe zeigen Bild, Seed, Laufzeit und Vergleichsergebnis. |
 | AP05-T07 · Krita | Ein Prompt bearbeitet die Bild-Arbeitskopie. Das gespeicherte Projekt enthält die erwartete Ebene und der Vorschauexport zeigt die Änderung. |
+| AP05-T08 · Qualitätsprofile | Ein ungültiger Workflow-Graph wird vor dem Start gemeldet. Zwei Läufe mit festem Seed sind reproduzierbar. Ein Video mit falscher Bildrate oder fehlendem Alphakanal wird von der Prüfung erkannt. |
 
 **Herkunft:** ComfyUI, Medien und Resolve aus F09 sowie §§33, 36 und 37. Zugeordnet sind AC-023, PILOT-04 und PILOT-05. Die Nachweise für die gemeinsamen Integrationskriterien werden in AP06 zusammengeführt.

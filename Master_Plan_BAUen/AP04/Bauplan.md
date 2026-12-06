@@ -18,6 +18,12 @@ Die Musik-API 1.0 antwortete auf 8770. Ihre Worker-Zustände änderten sich zwis
 4. **AP04.04 · Fachliche Prüfwerte übergeben.** Audio- und 3D-Adapter füllen die gemeinsamen Artefaktfelder aus AP02.05 mit Herkunft, Version, Vorlage, Lizenz und Prüfergebnis. AP04 übergibt die WAV-Dateien, Modelle, Texturen und bereits erzeugten Vorschaubilder. Das Paket, die beiliegenden Nutzungsbedingungen und der Inseratsentwurf gehören zu AP06. GPU-Bedarf an die vorhandene Warteschlange melden.
 5. **AP04.05 · Audacity per Prompt für Tonbearbeitung anbinden.** Einen verfügbaren Steuerungsweg am installierten Audacity prüfen. Zuerst eine erlaubte, reproduzierbare Bearbeitung auf einer Arbeitskopie umsetzen, etwa Zuschnitt oder Ein-/Ausblenden. WAV exportieren und Ergebnis mit Dauer und Bearbeitungsschritten über den AP02-Auftrag zurückmelden.
 
+6. **AP04.06 · Fachliche Qualitätsprofile und Prüfschritte (Planung 06.12.2026).** Jede Prüfung zuerst deterministisch, Modelle nur für Bewertung ohne messbare Regel. Testfälle gehen in den Benchmark AP03.10.
+   - **Blender** (Rolle Blender-Agent, Modell mit Code- und Werkzeugfähigkeit): Geometrie und Topologie (Flächenzahl, nicht-mannigfaltige Kanten), Maßstab, Pivot, Materialslots, UVs, Objektstruktur, Animation, Export und Wiederimport. Automatisch per Blender-Hintergrundskript prüfbar.
+   - **Unreal** (Rollen Unreal-Agent und Coding-Agent): C++ und Blueprints, Asset-Import, Gameplay, Architekturregeln des Projekts, Kompilierung, Automation Tests, Performance, Interaktion (Tür, Fenster). Prüfung über Build-Protokoll, Automation Tests und erneutes Laden.
+   - **Audio** (Rolle Audio-Agent): Dateiformat, Dauer, Abtastrate, Pegel, Stille und Übersteuerung, getrennte Spuren, Importierbarkeit. Prüfung mit FFmpeg bzw. ffprobe.
+   - Keine neue Anwendung installieren, wenn vorhandene Werkzeuge reichen.
+
 ## Übergabe
 
 AP05 erhält geprüfte Audio- und 3D-Artefakt-IDs für die Medienproduktion. AP06 erhält die exportierten Modelle, Vorschaubilder und technischen Prüfbelege für die Verpackung. AP04 nimmt Audioausgaben, Modelle und Unreal-Import ab.
@@ -32,5 +38,6 @@ AP05 erhält geprüfte Audio- und 3D-Artefakt-IDs für die Medienproduktion. AP0
 | AP04-T04 · Blender nach Unreal und Szenenbearbeitung | Der Prompt importiert und verändert ein Testobjekt in einer Arbeitskopie. Nach erneutem Laden liegen Transform, Maßstab, Pivot, Kollision und Interaktion vor. Ein Build-Protokoll ist vorhanden. |
 | AP04-T05 · Engine- und Editorzustand | Bei falscher Engine-Version oder fehlendem Editor liefert der Adapter einen verständlichen Zustand. Bedarfssteuerung greift. |
 | AP04-T06 · Audacity | Ein Prompt bearbeitet eine Audio-Arbeitskopie über die geprüfte Audacity-Anbindung. Die erwartete Änderung und die abspielbare Exportdatei sind belegbar. |
+| AP04-T07 · Qualitätsprofile | Für Blender, Unreal und Audio laufen die deterministischen Prüfschritte auf je einem Positiv- und einem absichtlich fehlerhaften Testartefakt und erkennen den Fehler. Die Fälle stehen im Benchmark AP03.10. |
 
 **Herkunft:** Audio, Blender, Unreal und Git-Projektanbindung aus F09 und §§34–37 der Erweiterung. Zugeordnet sind PILOT-03 und PILOT-06. Die Nachweise für die gemeinsamen Integrationskriterien werden in AP06 zusammengeführt.

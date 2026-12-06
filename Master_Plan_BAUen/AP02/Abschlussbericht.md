@@ -11,3 +11,9 @@
 - [ ] Alle Abnahmetests aus dem [Bauplan](Bauplan.md) mit Status, Beleg und Fehlerursache festhalten.
 - [ ] Gate für schreibende oder delegierte Aufträge freigeben lassen.
 - [ ] Auftrags- und Artefaktvertrag für AP03–AP06 dokumentieren.
+
+## Planungsstand 06.12.2026 (Agenten- und Modellrouting)
+
+Nur Planung, keine Implementierung und keine Abnahme. Planabnahme durch den Nutzer offen. Details: [Planprüfung](../NEXUS_AGENTEN_MODELLROUTING_PLANPRUEFUNG.md).
+
+- Unterarbeitspakete AP02.01b, AP02.03b, AP02.05a, AP02.06a geplant. Tests AP02-T10/T11 ergänzt.

@@ -1,0 +1,44 @@
+﻿# Zugangsdaten
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Node.js
+node_modules/
+dist/
+build/
+
+# KI-Modelle
+models/
+checkpoints/
+*.safetensors
+*.gguf
+*.onnx
+*.ckpt
+
+# Lokale Daten
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+logs/
+cache/
+temp/
+outputs/
+backups/
+
+# Betriebssystem
+Thumbs.db
+.DS_Store

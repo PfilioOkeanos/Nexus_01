@@ -63,3 +63,9 @@ Sicherungen: `*.vorAufnahme.bak`, `*.vorKlang.bak`.
 **Nicht geprüft:** Aufnahme mit dem echten Mikrofon, Bedienung des Knopfs im Browser des Nutzers, Klang nach Gehör. Grenze: Grundlage der LMMS-Instrumente bleibt der einfache SoundFont GeneralUser GS.
 
 **Datenschutz:** Open WebUI schreibt angehängte Sprache lokal mit. Bei einem Cloud-Modell kann diese Abschrift an das Modell gehen; die Audiodatei selbst bleibt lokal. Aufnahmen über den Knopf werden nicht abgeschrieben.
+
+**Terminal-Anhänge:** Ist im Chat das Terminal gewählt, legt Open WebUI Aufnahmen im Container `kiz-open-terminal` ab. Das Werkzeug (v2.4.0) liest Audiodateien dort aus `/home/user` sowie aus freigegebenen Ordnern. Geprüft durch direkten Werkzeugaufruf mit einer echten Nutzeraufnahme; der Weg aus dem Chat steht aus.
+
+**Regression:** `ap0401` 11/11. `ap0402` zuletzt 11/12: S10 erwartete bei D-Moll die falsche Oktave (Soll 293,66 Hz, gemessen 292,8 Hz). Erwartung berichtigt, Test danach nicht wiederholt.
+
+**Vorfall:** Der Studio-Test lief parallel zum Nutzer und legte eine Teststimme in dessen Projekt „Funky Voice Beat“. Sie ist entfernt. `ap0402` nur laufen lassen, wenn niemand das Studio benutzt, denn es nutzt dasselbe aktive Projekt.

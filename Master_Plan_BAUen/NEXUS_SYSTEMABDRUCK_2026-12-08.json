@@ -1,0 +1,5245 @@
+{
+  "snapshot": "NEXUS-20261208-01",
+  "erhoben": "2026-12-08T11:36:03.881963+01:00",
+  "basis_commit": "4a31420c3e63c4e38164e0facc7cae6c49e44784",
+  "komponenten": [
+    {
+      "id": "Kern/aenderungen",
+      "path": "NEXUS/aenderungen.py",
+      "sha256": "0277053c2184863f4b0708fe2136fcc96a0765c8ac8a4332e922b49282670cd9",
+      "imports": [
+        "json",
+        "os",
+        "pathlib",
+        "shutil",
+        "sqlite3",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "time",
+        "uuid"
+      ],
+      "entrypoints": [
+        "_db",
+        "_zeit",
+        "_git",
+        "_lesen",
+        "_setzen",
+        "_sicher",
+        "vorbereiten",
+        "_tests_laufen",
+        "testen",
+        "freigeben",
+        "einspielen",
+        "zurueckrollen",
+        "journal"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Kern",
+      "sha256_dateibytes": "0277053c2184863f4b0708fe2136fcc96a0765c8ac8a4332e922b49282670cd9"
+    },
+    {
+      "id": "Kern/auftraege",
+      "path": "NEXUS/auftraege.py",
+      "sha256": "d0ba07cf68471e59d1deb69d2d24f8986533ba84bef33926786d9c018a5197c9",
+      "imports": [
+        "datenfilter",
+        "hashlib",
+        "json",
+        "os",
+        "re",
+        "sqlite3",
+        "sys",
+        "time",
+        "uuid"
+      ],
+      "entrypoints": [
+        "_db",
+        "_zeit",
+        "schluessel_aus",
+        "pruefen",
+        "anlegen",
+        "lesen",
+        "liste",
+        "status_setzen",
+        "auftragsbuch_md"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "TEILWEISE BESTÄTIGT · AP02.05a/06a, isolierter Test",
+      "scope": "Kern",
+      "sha256_dateibytes": "d0ba07cf68471e59d1deb69d2d24f8986533ba84bef33926786d9c018a5197c9"
+    },
+    {
+      "id": "Kern/betriebsansicht",
+      "path": "NEXUS/betriebsansicht.py",
+      "sha256": "4fe12ba2c415fb5d25900f0feacaafdbbb8036d1044543b4f247bd8243efdacd",
+      "imports": [
+        "html",
+        "json",
+        "leistungsbuch",
+        "os",
+        "pathlib",
+        "re",
+        "sqlite3",
+        "sys",
+        "time",
+        "wissen_pruefen"
+      ],
+      "entrypoints": [
+        "_q",
+        "daten",
+        "_e",
+        "_zahl",
+        "form_waehlen",
+        "svg_balken",
+        "svg_linie",
+        "tabelle",
+        "ansicht",
+        "erzeugen"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Kern",
+      "sha256_dateibytes": "4fe12ba2c415fb5d25900f0feacaafdbbb8036d1044543b4f247bd8243efdacd"
+    },
+    {
+      "id": "Kern/datenfilter",
+      "path": "NEXUS/datenfilter.py",
+      "sha256": "216ebdf435e0255de8a0d22db3908f8cc05c9166009a8c62a4051d6e91c1c38c",
+      "imports": [
+        "json",
+        "os",
+        "re",
+        "sys",
+        "time"
+      ],
+      "entrypoints": [
+        "_iban_ok",
+        "_luhn_ok",
+        "_geheim_dateiwerte",
+        "_begriffe",
+        "_protokoll",
+        "pruefe",
+        "pruefe_sicher"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Kern",
+      "sha256_dateibytes": "0c0e19c6eb3114e6cbb8cd7e5acd2c133e1834224f7d0b0b7e2f6ef7d32de318"
+    },
+    {
+      "id": "Kern/fehlerbuch",
+      "path": "NEXUS/fehlerbuch.py",
+      "sha256": "3f5982f8331e91cd5c2a83d85b4c1ad8768f4a0d95c23ba9d8bbe1a4fe815d57",
+      "imports": [
+        "auftraege",
+        "datenfilter",
+        "hashlib",
+        "json",
+        "os",
+        "re",
+        "sqlite3",
+        "sys",
+        "time"
+      ],
+      "entrypoints": [
+        "_db",
+        "_zeit",
+        "_sauber",
+        "deterministisch",
+        "muster_aus",
+        "erfassen",
+        "aus_entscheidungen",
+        "konkret",
+        "benchmark_ursache",
+        "aus_benchmark",
+        "aus_auftraege",
+        "aus_teamlauf",
+        "sammeln",
+        "modell_wertung",
+        "liste",
+        "kennzahlen"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Kern",
+      "sha256_dateibytes": "3f5982f8331e91cd5c2a83d85b4c1ad8768f4a0d95c23ba9d8bbe1a4fe815d57"
+    },
+    {
+      "id": "Kern/gedaechtnis",
+      "path": "NEXUS/gedaechtnis.py",
+      "sha256": "d0de7d84b3c8d0064f516b9399b299b74d8827f1760525c6ccfe80bfe9c825d2",
+      "imports": [
+        "datenfilter",
+        "os",
+        "pathlib",
+        "re",
+        "sqlite3",
+        "sys",
+        "time"
+      ],
+      "entrypoints": [
+        "_db",
+        "_zeit",
+        "_filter",
+        "schreiben",
+        "lesen",
+        "loeschen",
+        "fuer_profil",
+        "claude_importieren"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Kern",
+      "sha256_dateibytes": "d0de7d84b3c8d0064f516b9399b299b74d8827f1760525c6ccfe80bfe9c825d2"
+    },
+    {
+      "id": "Kern/lehrbuch",
+      "path": "NEXUS/lehrbuch.py",
+      "sha256": "be0cac57e8762135755af55b669e5ddd32d378cef9eade03d1949f478809e7ca",
+      "imports": [
+        "contextlib",
+        "datenfilter",
+        "json",
+        "os",
+        "re",
+        "schule",
+        "sqlite3",
+        "sys",
+        "time"
+      ],
+      "entrypoints": [
+        "_db",
+        "_woerter",
+        "merken",
+        "beispiele"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Kern",
+      "sha256_dateibytes": "70d5d8a21676ccd75505a726dbbbf028b52d4bab5a6d162ddb4e3ad2a8316186"
+    },
+    {
+      "id": "Kern/leistungsbuch",
+      "path": "NEXUS/leistungsbuch.py",
+      "sha256": "9ceb65c5c54411fce513b3240f364fc4563ec4183a74abb296aeac85476a2435",
+      "imports": [
+        "fehlerbuch",
+        "json",
+        "lernbuch",
+        "math",
+        "os",
+        "sqlite3",
+        "sys",
+        "time"
+      ],
+      "entrypoints": [
+        "wilson_unten",
+        "_db",
+        "_tabelle",
+        "q_stufe",
+        "befuellen",
+        "markieren",
+        "vorzeichentest",
+        "vergleich",
+        "austausch_vorschlagen",
+        "fuer_router",
+        "bericht"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Kern",
+      "sha256_dateibytes": "9ceb65c5c54411fce513b3240f364fc4563ec4183a74abb296aeac85476a2435"
+    },
+    {
+      "id": "Kern/lernbuch",
+      "path": "NEXUS/lernbuch.py",
+      "sha256": "62add2f3dcb2754f434422477f046be69c9d0fce074861d2a585f5fd58de6d8f",
+      "imports": [
+        "datenfilter",
+        "json",
+        "os",
+        "re",
+        "sqlite3",
+        "sys",
+        "time"
+      ],
+      "entrypoints": [
+        "_db",
+        "_zeit",
+        "_geheim",
+        "vorschlagen",
+        "freigeben",
+        "_status",
+        "ablehnen",
+        "zuruecknehmen",
+        "_woerter",
+        "korrekturen_fuer",
+        "lehrer_aufrufe_heute",
+        "lehrer_auftrag",
+        "lehrer_bewerten",
+        "liste"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Kern",
+      "sha256_dateibytes": "62add2f3dcb2754f434422477f046be69c9d0fce074861d2a585f5fd58de6d8f"
+    },
+    {
+      "id": "Kern/qualitaet",
+      "path": "NEXUS/qualitaet.py",
+      "sha256": "8ce35cf7ba3e6349fa00760aa2f6878c072b124d85789bfb822933ab6a57a878",
+      "imports": [
+        "json",
+        "math",
+        "os",
+        "re",
+        "shutil",
+        "subprocess",
+        "sys",
+        "tempfile"
+      ],
+      "entrypoints": [
+        "_werkzeug",
+        "_ergebnis",
+        "_ffprobe",
+        "_pegel",
+        "audio_pruefen",
+        "_bruch",
+        "video_pruefen",
+        "blender_pruefen",
+        "unreal_log_pruefen",
+        "comfy_graph_pruefen"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Kern",
+      "sha256_dateibytes": "8ce35cf7ba3e6349fa00760aa2f6878c072b124d85789bfb822933ab6a57a878"
+    },
+    {
+      "id": "Kern/register_abgleich",
+      "path": "NEXUS/register_abgleich.py",
+      "sha256": "12cb470e3a4372142c1f5e2865b9861338f36ea0a1eb2674fbfc1426974c65a9",
+      "imports": [
+        "json",
+        "os",
+        "sqlite3",
+        "sys",
+        "time",
+        "urllib"
+      ],
+      "entrypoints": [
+        "_db",
+        "_jetzt",
+        "_json",
+        "eintrag_neu",
+        "pruefen",
+        "_speichern",
+        "lesen",
+        "_ollama_modelle",
+        "_webui_modelle",
+        "_agenten",
+        "migrieren",
+        "abgleich",
+        "status_setzen",
+        "sperre_fuer_pipe",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Kern",
+      "sha256_dateibytes": "12cb470e3a4372142c1f5e2865b9861338f36ea0a1eb2674fbfc1426974c65a9"
+    },
+    {
+      "id": "Kern/richtlinie",
+      "path": "NEXUS/richtlinie.py",
+      "sha256": "55980dbf103297c664e696459f88aec5fe3a450429d19ba5794e6a98d2183183",
+      "imports": [
+        "json",
+        "os",
+        "rollen",
+        "sqlite3",
+        "sys",
+        "time"
+      ],
+      "entrypoints": [
+        "_db",
+        "_jetzt",
+        "betrieb",
+        "_setze",
+        "modus_setzen",
+        "notaus",
+        "_pfad_norm",
+        "_innerhalb",
+        "vorab_anlegen",
+        "vorab_widerrufen",
+        "vorab_liste",
+        "_vorab_passend",
+        "vorab_verbrauchen",
+        "_log",
+        "_rollen_grenze",
+        "entscheide",
+        "_entscheide",
+        "frage_nutzer",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "TEILWEISE BESTÄTIGT · AP02.05a/06a, isolierter Test",
+      "scope": "Kern",
+      "sha256_dateibytes": "55980dbf103297c664e696459f88aec5fe3a450429d19ba5794e6a98d2183183"
+    },
+    {
+      "id": "Kern/rollen",
+      "path": "NEXUS/rollen.py",
+      "sha256": "fb323b857a4d80bf948961d9667aaafc99a9fee97a07cf3405d62e307e23e13e",
+      "imports": [
+        "json",
+        "os",
+        "re",
+        "sqlite3",
+        "sys",
+        "time"
+      ],
+      "entrypoints": [
+        "_db",
+        "_schema",
+        "pruefen",
+        "einspielen",
+        "rolle",
+        "recht",
+        "liste",
+        "rolle_oder_ersatz",
+        "modell_fuer",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Kern",
+      "sha256_dateibytes": "fb323b857a4d80bf948961d9667aaafc99a9fee97a07cf3405d62e307e23e13e"
+    },
+    {
+      "id": "Kern/router_v2",
+      "path": "NEXUS/router_v2.py",
+      "sha256": "4a610dd1d8cc86f5e246b79452aac8b4082857db13db9c33c9278dfed711a208",
+      "imports": [
+        "json",
+        "os"
+      ],
+      "entrypoints": [
+        "gewichte_laden",
+        "q_min",
+        "_lokal",
+        "harte_filter",
+        "aufwand",
+        "entscheiden"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Kern",
+      "sha256_dateibytes": "4a610dd1d8cc86f5e246b79452aac8b4082857db13db9c33c9278dfed711a208"
+    },
+    {
+      "id": "Kern/schule",
+      "path": "NEXUS/schule.py",
+      "sha256": "47294b50c80bd72b6e4acf184b3cebce133b864e2b72947a182aad1f67ab98fa",
+      "imports": [
+        "ast",
+        "contextlib",
+        "ctypes",
+        "datenfilter",
+        "json",
+        "os",
+        "psutil",
+        "re",
+        "secrets",
+        "shutil",
+        "sqlite3",
+        "subprocess",
+        "sys",
+        "time",
+        "urllib"
+      ],
+      "entrypoints": [
+        "_db",
+        "_post",
+        "code_aus",
+        "_nur_definitionen",
+        "_mit_werten",
+        "testen",
+        "loesen",
+        "lehrer",
+        "_sicher",
+        "regeln",
+        "pruefen",
+        "_buchen",
+        "neue_aufgaben",
+        "lernen",
+        "leerlauf_s",
+        "ruhig",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Kern",
+      "sha256_dateibytes": "c2b6541fc73e0e78a6314786777b0688e9d5ca5a374cb4cb8d71820b63c27f70"
+    },
+    {
+      "id": "Kern/skills_register",
+      "path": "NEXUS/skills_register.py",
+      "sha256": "cfb6ef329e982fa180a97b41ede7890bae95911ba7b32cc5f66c94ca431adb76",
+      "imports": [
+        "datenfilter",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "sqlite3",
+        "sys",
+        "time"
+      ],
+      "entrypoints": [
+        "_db",
+        "_kopf",
+        "_geheim",
+        "schluesselwoerter",
+        "kompakt_aus",
+        "einlesen",
+        "_aktiv",
+        "auswahl",
+        "kompakt",
+        "kontext_vergleich"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Kern",
+      "sha256_dateibytes": "cfb6ef329e982fa180a97b41ede7890bae95911ba7b32cc5f66c94ca431adb76"
+    },
+    {
+      "id": "Kern/warteschlange",
+      "path": "NEXUS/warteschlange.py",
+      "sha256": "4ec5611a34fa8db6183a8f7db406d30b58e6729bda9fd1f99d7a20c70ad535d5",
+      "imports": [
+        "auftraege",
+        "json",
+        "os",
+        "richtlinie",
+        "sqlite3",
+        "sys",
+        "time"
+      ],
+      "entrypoints": [
+        "_db",
+        "_zeit",
+        "_auftraege",
+        "_zyklus",
+        "einreihen",
+        "_betrieb_sperrt",
+        "naechster",
+        "starten",
+        "_freigeben",
+        "fertig",
+        "wiederaufnahme",
+        "status"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "TEILWEISE BESTÄTIGT · AP02.05a/06a, isolierter Test",
+      "scope": "Kern",
+      "sha256_dateibytes": "4ec5611a34fa8db6183a8f7db406d30b58e6729bda9fd1f99d7a20c70ad535d5"
+    },
+    {
+      "id": "Kern/wissen_pruefen",
+      "path": "NEXUS/wissen_pruefen.py",
+      "sha256": "5e0697339d0521f17d1db395bc4f3a4394104f7388729ccb39f8887dac61af9b",
+      "imports": [
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "sys",
+        "time",
+        "urllib"
+      ],
+      "entrypoints": [
+        "metadaten",
+        "_dateien",
+        "pruefen",
+        "vorlage_mit_datenschutz",
+        "_api",
+        "rag_vorlage_setzen"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Kern",
+      "sha256_dateibytes": "5e0697339d0521f17d1db395bc4f3a4394104f7388729ccb39f8887dac61af9b"
+    },
+    {
+      "id": "Adapter und Administration/agenten_waechter_pipe",
+      "path": "Agenten/agenten_waechter_pipe.py",
+      "sha256": "039d8b019dc636265222743a836e9b2f3c7db526db33d6d4545d8d1e003209f0",
+      "imports": [
+        "aiohttp",
+        "datetime",
+        "difflib",
+        "json",
+        "pathlib",
+        "pydantic",
+        "re",
+        "shutil",
+        "time"
+      ],
+      "entrypoints": [
+        "ohne_denken",
+        "WaechterFehler",
+        "Pipe"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "039d8b019dc636265222743a836e9b2f3c7db526db33d6d4545d8d1e003209f0"
+    },
+    {
+      "id": "Adapter und Administration/aporia_team_pipe",
+      "path": "Agenten/aporia_team_pipe.py",
+      "sha256": "ff5ac306f23f33ac5b2153b75317f627825d9cfcaea18703b2d8353e87608b68",
+      "imports": [
+        "aiohttp",
+        "datetime",
+        "importlib",
+        "json",
+        "pathlib",
+        "pydantic",
+        "re",
+        "time"
+      ],
+      "entrypoints": [
+        "ohne_denken",
+        "Pipe"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "ff5ac306f23f33ac5b2153b75317f627825d9cfcaea18703b2d8353e87608b68"
+    },
+    {
+      "id": "Adapter und Administration/auto_einrichten",
+      "path": "Agenten/auto_einrichten.py",
+      "sha256": "63efc8f10d223d430aa348cd097e90c37a29712e015045bd01b8a2f12ae865af",
+      "imports": [
+        "ast",
+        "json",
+        "pathlib",
+        "sys",
+        "urllib"
+      ],
+      "entrypoints": [
+        "anfrage"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "63efc8f10d223d430aa348cd097e90c37a29712e015045bd01b8a2f12ae865af"
+    },
+    {
+      "id": "Adapter und Administration/auto_modell_pipe",
+      "path": "Agenten/auto_modell_pipe.py",
+      "sha256": "ed4d269736ef3404853d6213f3da1a611efff1b9c0e29db007edab48a82404dd",
+      "imports": [
+        "aiohttp",
+        "importlib",
+        "json",
+        "pathlib",
+        "psutil",
+        "pydantic",
+        "re",
+        "sqlite3",
+        "time"
+      ],
+      "entrypoints": [
+        "text_von",
+        "hat_bild",
+        "katalog_pruefen",
+        "katalog_laden",
+        "eintrag",
+        "cloud_erlaubt",
+        "automatisch",
+        "vorheriges_modell",
+        "regel_wahl",
+        "projektthema",
+        "projekt_bezug",
+        "blender_anschluss",
+        "blender_bezug",
+        "blender_absicht",
+        "werkzeug_familien",
+        "werkzeug_anschluss",
+        "werkzeug_bezug",
+        "werkzeug_absicht",
+        "werkzeuge_fuer_auftrag",
+        "nur_asset_capture",
+        "aktueller_auftrag",
+        "blender_nachtrag",
+        "vorentscheidung",
+        "nutzer_kontext",
+        "bezug_fehlt",
+        "letzte_antwort",
+        "klassifikator_auftrag",
+        "profil_lesen",
+        "d_anwenden",
+        "klassifikator_antwort",
+        "ohne_marken",
+        "cloud_verlauf",
+        "datenfilter_anwenden",
+        "werkzeug_laeufe",
+        "ram_frei_gb",
+        "verlauf_werkzeuge",
+        "verlauf_laenge",
+        "kurzgrund",
+        "gesperrt",
+        "_zeit",
+        "_sb",
+        "sperrbuch_laden",
+        "fehlerklasse",
+        "sperren",
+        "eskalation_klasse",
+        "verbrauch_buchen",
+        "heute_anfragen",
+        "kontingent_sperre",
+        "register_laden",
+        "register_sperre",
+        "kandidaten",
+        "gedaechtnis_einfuegen",
+        "router_v2_anwenden",
+        "Pipe"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "ed4d269736ef3404853d6213f3da1a611efff1b9c0e29db007edab48a82404dd"
+    },
+    {
+      "id": "Adapter und Administration/auto_werkzeuge_einrichten",
+      "path": "Agenten/auto_werkzeuge_einrichten.py",
+      "sha256": "7a6c51b436e3391a41f293b133a13e369cf65f4bcadaf96c8d4c6cd19456ba8f",
+      "imports": [
+        "json",
+        "pathlib",
+        "sys",
+        "urllib"
+      ],
+      "entrypoints": [
+        "anfrage",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "7a6c51b436e3391a41f293b133a13e369cf65f4bcadaf96c8d4c6cd19456ba8f"
+    },
+    {
+      "id": "Adapter und Administration/bild_installieren",
+      "path": "Agenten/bild_installieren.py",
+      "sha256": "31a300c52237725410aa63a72dea2be5a1eee5d92916e1edd9497ea4561b8525",
+      "imports": [
+        "ast",
+        "json",
+        "pathlib",
+        "sys",
+        "urllib"
+      ],
+      "entrypoints": [
+        "anfrage"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "383ca480cc70f899232378d9f91507346b3861f23846286c3e290f7d01d43dff"
+    },
+    {
+      "id": "Adapter und Administration/bild_video_tool",
+      "path": "Agenten/bild_video_tool.py",
+      "sha256": "a4b9f86422c0d0500bcdd30162169f5cf3b0527a67c86a32f99a875486dae67a",
+      "imports": [
+        "PIL",
+        "asyncio",
+        "base64",
+        "contextlib",
+        "ctypes",
+        "fastapi",
+        "html",
+        "importlib",
+        "io",
+        "json",
+        "open_webui",
+        "os",
+        "random",
+        "re",
+        "shutil",
+        "subprocess",
+        "tempfile",
+        "time",
+        "urllib",
+        "uuid"
+      ],
+      "entrypoints": [
+        "_modul",
+        "_ruf",
+        "_ram_gb",
+        "_laeuft",
+        "_starten",
+        "_platz_schaffen",
+        "_rechnen",
+        "_hochladen",
+        "_anhang",
+        "_eingabe",
+        "_karte",
+        "_prores",
+        "_zeigen",
+        "_quelle",
+        "_werk",
+        "_kritik",
+        "Tools"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "74ee46ec6ef57e9201c226fcaf80e5a42b40805c1bd2b2709a25f1a260a8286d"
+    },
+    {
+      "id": "Adapter und Administration/blender_installieren",
+      "path": "Agenten/blender_installieren.py",
+      "sha256": "d1f3fdc8e85547bee84f9f2cf86970dd978b104cff4ed4da01354a5551ab062a",
+      "imports": [
+        "ast",
+        "json",
+        "pathlib",
+        "sys",
+        "urllib"
+      ],
+      "entrypoints": [
+        "anfrage"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "d1f3fdc8e85547bee84f9f2cf86970dd978b104cff4ed4da01354a5551ab062a"
+    },
+    {
+      "id": "Adapter und Administration/blender_tool",
+      "path": "Agenten/blender_tool.py",
+      "sha256": "2108d985a94412ba8f7d96d831dc3c92e744651e48981d8fb194df66e99c71f1",
+      "imports": [
+        "asyncio",
+        "hashlib",
+        "importlib",
+        "json",
+        "open_webui",
+        "os",
+        "pathlib",
+        "psutil",
+        "re",
+        "secrets",
+        "shutil",
+        "socket",
+        "sqlite3",
+        "subprocess",
+        "tempfile",
+        "threading",
+        "time",
+        "urllib",
+        "uuid"
+      ],
+      "entrypoints": [
+        "_modul",
+        "_nexus",
+        "_auftrag_ist_ueberholt",
+        "_schluessel",
+        "_sende",
+        "_verbunden",
+        "_laeuft",
+        "_starten",
+        "_hintergrund",
+        "_textursaetze",
+        "_eigene",
+        "_hole",
+        "_asset_dateityp_pruefen",
+        "_hauptkataloge",
+        "_hauptkatalog",
+        "_asset_woerter",
+        "_asset_katalogvorschlag",
+        "_paketbericht",
+        "_alte_ableger_pruefen",
+        "_altes_paket_entfernen",
+        "_themaordner",
+        "_laden",
+        "Tools",
+        "_js",
+        "_ort"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "2108d985a94412ba8f7d96d831dc3c92e744651e48981d8fb194df66e99c71f1"
+    },
+    {
+      "id": "Adapter und Administration/editor_installieren",
+      "path": "Agenten/editor_installieren.py",
+      "sha256": "6846df9ec0e9d2c9083252107d9b6170e0a97b3eb08db25af513312f6bb47db0",
+      "imports": [
+        "ast",
+        "json",
+        "pathlib",
+        "sys",
+        "urllib"
+      ],
+      "entrypoints": [
+        "anfrage"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "c40a09a8058e4ed8bcf12b0f6c85e7d7006297944779d2d64c72e6c1316aaf60"
+    },
+    {
+      "id": "Adapter und Administration/editor_tool",
+      "path": "Agenten/editor_tool.py",
+      "sha256": "1ac8e2096892e6e11e96a227528dc11b4283ac58a812157dfc2368bf0a464cd8",
+      "imports": [
+        "asyncio",
+        "difflib",
+        "importlib",
+        "json",
+        "os",
+        "re",
+        "shutil",
+        "subprocess",
+        "sys",
+        "time"
+      ],
+      "entrypoints": [
+        "_rl",
+        "_wurzeln",
+        "_drin",
+        "_projekt",
+        "_liste",
+        "_datei",
+        "_dateien",
+        "_schreiben",
+        "_umgebung",
+        "_oeffnen",
+        "_lauf",
+        "_nexus",
+        "_hilfe",
+        "_lernen",
+        "Tools"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "c1a6e148f73d8e231239868efbd848c08cd245f13ddeda7836495ff529a47e13"
+    },
+    {
+      "id": "Adapter und Administration/modelle_ordnen",
+      "path": "Agenten/modelle_ordnen.py",
+      "sha256": "05185e87e5da3da2d1eac00dc62d1d0761d15637d9b8874db073834f40b4851e",
+      "imports": [
+        "json",
+        "pathlib",
+        "sys",
+        "time",
+        "urllib"
+      ],
+      "entrypoints": [
+        "ruf"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "440f7821803460059f85a9b9913207a221974295649176ea16ad374d659384a0"
+    },
+    {
+      "id": "Adapter und Administration/musik_installieren",
+      "path": "Agenten/musik_installieren.py",
+      "sha256": "45e65ce2b4b72cf97460460151deccb3d40ce4a6631557331db580d0e2586327",
+      "imports": [
+        "ast",
+        "json",
+        "pathlib",
+        "sys",
+        "urllib"
+      ],
+      "entrypoints": [
+        "anfrage"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "45e65ce2b4b72cf97460460151deccb3d40ce4a6631557331db580d0e2586327"
+    },
+    {
+      "id": "Adapter und Administration/musik_tool",
+      "path": "Agenten/musik_tool.py",
+      "sha256": "6c212a2f865b46ef00b57254ad5f7814e3dafcf0c11625225656b0c23e639bb2",
+      "imports": [
+        "asyncio",
+        "fastapi",
+        "hashlib",
+        "html",
+        "importlib",
+        "json",
+        "open_webui",
+        "os",
+        "posixpath",
+        "re",
+        "shutil",
+        "socket",
+        "subprocess",
+        "threading",
+        "time",
+        "urllib"
+      ],
+      "entrypoints": [
+        "_rl",
+        "_in_freigabe",
+        "_musik_probe",
+        "_api_starten",
+        "_ruf",
+        "_applio_lokal",
+        "_dateien",
+        "_neueste",
+        "_aus_container",
+        "_freigabe_pfad",
+        "_anhaenge",
+        "_anhang_kopieren",
+        "_datei_finden",
+        "_mit_grafik",
+        "_bibliothek_player",
+        "_applio_einstellhilfe",
+        "Tools"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "6c212a2f865b46ef00b57254ad5f7814e3dafcf0c11625225656b0c23e639bb2"
+    },
+    {
+      "id": "Adapter und Administration/nexus_steuerung_installieren",
+      "path": "Agenten/nexus_steuerung_installieren.py",
+      "sha256": "409f2e70b84ddf0aff53d132fb6e9c67283588f6400afb326463600cac0ea6ea",
+      "imports": [
+        "ast",
+        "json",
+        "pathlib",
+        "sys",
+        "urllib"
+      ],
+      "entrypoints": [
+        "anfrage"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "409f2e70b84ddf0aff53d132fb6e9c67283588f6400afb326463600cac0ea6ea"
+    },
+    {
+      "id": "Adapter und Administration/nexus_steuerung_tool",
+      "path": "Agenten/nexus_steuerung_tool.py",
+      "sha256": "63a15e70c53f72e802b1ac5ab72d8c4ef839824a6f1556624688976606cfd470",
+      "imports": [
+        "importlib",
+        "json",
+        "os",
+        "time"
+      ],
+      "entrypoints": [
+        "_rl",
+        "_freigaben",
+        "_in_freigabe",
+        "_rolle",
+        "_nur_admin",
+        "Tools"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "63a15e70c53f72e802b1ac5ab72d8c4ef839824a6f1556624688976606cfd470"
+    },
+    {
+      "id": "Adapter und Administration/ordnerfreigaben_installieren",
+      "path": "Agenten/ordnerfreigaben_installieren.py",
+      "sha256": "05f870a04e3f71ee3c69a2d2149d52f8167e2ef6ff497bd91e64813b9e320271",
+      "imports": [
+        "ast",
+        "json",
+        "pathlib",
+        "sys",
+        "urllib"
+      ],
+      "entrypoints": [
+        "anfrage"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "05f870a04e3f71ee3c69a2d2149d52f8167e2ef6ff497bd91e64813b9e320271"
+    },
+    {
+      "id": "Adapter und Administration/ordnerfreigaben_tool",
+      "path": "Agenten/ordnerfreigaben_tool.py",
+      "sha256": "9eedff97ff691086aa56b8f1cae3972274a6c39df8e51978bf612379c9887409",
+      "imports": [
+        "asyncio",
+        "importlib",
+        "json",
+        "subprocess"
+      ],
+      "entrypoints": [
+        "_kiz_sync",
+        "_kiz",
+        "_richtlinie_sperre",
+        "_nur_admin",
+        "_status",
+        "Tools"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "9eedff97ff691086aa56b8f1cae3972274a6c39df8e51978bf612379c9887409"
+    },
+    {
+      "id": "Adapter und Administration/pipe_installieren",
+      "path": "Agenten/pipe_installieren.py",
+      "sha256": "c22fc9b50c433a0c300670c09ae50437f0fb466e7d8612e0c493c332cc9de6c6",
+      "imports": [
+        "json",
+        "pathlib",
+        "sys",
+        "urllib"
+      ],
+      "entrypoints": [
+        "anfrage"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "c22fc9b50c433a0c300670c09ae50437f0fb466e7d8612e0c493c332cc9de6c6"
+    },
+    {
+      "id": "Adapter und Administration/reflexion_einrichten",
+      "path": "Agenten/reflexion_einrichten.py",
+      "sha256": "23cc5ff5e6503ed4738552a371fdd14b83174baf50fb3b78fa1ba91357c3f1cd",
+      "imports": [
+        "json",
+        "pathlib",
+        "sys",
+        "urllib"
+      ],
+      "entrypoints": [
+        "anfrage"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "23cc5ff5e6503ed4738552a371fdd14b83174baf50fb3b78fa1ba91357c3f1cd"
+    },
+    {
+      "id": "Adapter und Administration/reflexion_pipe",
+      "path": "Agenten/reflexion_pipe.py",
+      "sha256": "7c236ba14c0eddb49ddbb7fce70d04dbc782be81922c2203d0c1ebbe0092f1e6",
+      "imports": [
+        "aiohttp",
+        "datetime",
+        "difflib",
+        "importlib",
+        "json",
+        "pathlib",
+        "pydantic",
+        "re",
+        "time"
+      ],
+      "entrypoints": [
+        "ohne_denken",
+        "maengel_text",
+        "auftrag_lesen",
+        "bericht_lesen",
+        "statistik",
+        "dubletten",
+        "ReflexionFehler",
+        "Pipe"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "7c236ba14c0eddb49ddbb7fce70d04dbc782be81922c2203d0c1ebbe0092f1e6"
+    },
+    {
+      "id": "Adapter und Administration/router_installieren",
+      "path": "Agenten/router_installieren.py",
+      "sha256": "6fdfc7bbb1772c54cd0d61e2fea7069eb7a4ac9e6c2b7ccf7b95cb6db4f0ff40",
+      "imports": [
+        "json",
+        "pathlib",
+        "sys",
+        "urllib"
+      ],
+      "entrypoints": [
+        "anfrage"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "6fdfc7bbb1772c54cd0d61e2fea7069eb7a4ac9e6c2b7ccf7b95cb6db4f0ff40"
+    },
+    {
+      "id": "Adapter und Administration/rueckfragen_einrichten",
+      "path": "Agenten/rueckfragen_einrichten.py",
+      "sha256": "ab43d4f70513a9ab32330a396cd84087ad12aefa9c0fd777d5f960acd0d5ffc0",
+      "imports": [
+        "json",
+        "pathlib",
+        "sys",
+        "time",
+        "urllib"
+      ],
+      "entrypoints": [
+        "ruf"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "ab43d4f70513a9ab32330a396cd84087ad12aefa9c0fd777d5f960acd0d5ffc0"
+    },
+    {
+      "id": "Adapter und Administration/skills_abgleich",
+      "path": "Agenten/skills_abgleich.py",
+      "sha256": "90d5e6eb96f5585d573add6636b297ff47b6b7668e4ff6eea9675591e9449d82",
+      "imports": [
+        "datetime",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "sys",
+        "urllib"
+      ],
+      "entrypoints": [
+        "SkillFehler",
+        "frontmatter",
+        "fassung",
+        "api",
+        "hash_von",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "90d5e6eb96f5585d573add6636b297ff47b6b7668e4ff6eea9675591e9449d82"
+    },
+    {
+      "id": "Adapter und Administration/themen_router_filter",
+      "path": "Agenten/themen_router_filter.py",
+      "sha256": "97d3fe2b236ad9482be5ed9e94258597b33ce702f7ec80232ce86e06a5362764",
+      "imports": [
+        "pydantic",
+        "re"
+      ],
+      "entrypoints": [
+        "_text",
+        "treffer",
+        "themen_bestimmen",
+        "Filter"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "6ed241d78f37480719645e210e0318812fe3426aecb3cc76d6e93a2852a3501f"
+    },
+    {
+      "id": "Adapter und Administration/waechter_einrichten",
+      "path": "Agenten/waechter_einrichten.py",
+      "sha256": "83c04c04db4fc06682ce69f074324c506bd34130a3c864e637c0198c68c2dec5",
+      "imports": [
+        "json",
+        "pathlib",
+        "sys",
+        "urllib"
+      ],
+      "entrypoints": [
+        "anfrage"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "83c04c04db4fc06682ce69f074324c506bd34130a3c864e637c0198c68c2dec5"
+    },
+    {
+      "id": "Adapter und Administration/wissen_installieren",
+      "path": "Agenten/wissen_installieren.py",
+      "sha256": "6ceb4b4574153b98a799d8f603eae1b72a76f09668c552d67ab202e7687e35dd",
+      "imports": [
+        "ast",
+        "json",
+        "pathlib",
+        "sys",
+        "urllib"
+      ],
+      "entrypoints": [
+        "anfrage"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "6ceb4b4574153b98a799d8f603eae1b72a76f09668c552d67ab202e7687e35dd"
+    },
+    {
+      "id": "Adapter und Administration/wissen_tool",
+      "path": "Agenten/wissen_tool.py",
+      "sha256": "756a2c47cbd7c92211fd7e0552aa8dfc6197a507a6cc49f7227696c617f1796c",
+      "imports": [
+        "aiohttp",
+        "asyncio",
+        "bs4",
+        "certifi",
+        "datetime",
+        "ddgs",
+        "html",
+        "importlib",
+        "ipaddress",
+        "json",
+        "os",
+        "re",
+        "socket",
+        "ssl",
+        "urllib",
+        "uuid"
+      ],
+      "entrypoints": [
+        "_nexus",
+        "_ruf",
+        "_banken",
+        "_oeffentlich",
+        "_adresse",
+        "_laden",
+        "_suche",
+        "_modell",
+        "_ablegen",
+        "_finden",
+        "Tools",
+        "stand",
+        "recherche"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Adapter und Administration",
+      "sha256_dateibytes": "756a2c47cbd7c92211fd7e0552aa8dfc6197a507a6cc49f7227696c617f1796c"
+    },
+    {
+      "id": "Start und Betrieb/_open_terminal_key",
+      "path": "Launcher/_open_terminal_key.py",
+      "sha256": "f18a8f2e52106d45c615ef56b19d97ff28ec6c32d9a754a3ce3a8c160b5fcf01",
+      "imports": [
+        "json",
+        "sqlite3",
+        "sys"
+      ],
+      "entrypoints": [],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Start und Betrieb",
+      "sha256_dateibytes": "f18a8f2e52106d45c615ef56b19d97ff28ec6c32d9a754a3ce3a8c160b5fcf01"
+    },
+    {
+      "id": "Start und Betrieb/kiz_dienste",
+      "path": "Launcher/kiz_dienste.py",
+      "sha256": "d973810fd734a471ce173784fb6ed83d4cd922204393ca3045f20dbb82ef5cdb",
+      "imports": [
+        "ctypes",
+        "json",
+        "kiz_open_terminal",
+        "os",
+        "shutil",
+        "subprocess",
+        "sys",
+        "time",
+        "urllib"
+      ],
+      "entrypoints": [
+        "_abruf",
+        "_prozessname",
+        "pruefen",
+        "warten",
+        "_MEM",
+        "_cpu_prozent",
+        "_gpu",
+        "_wsl_speicher_mb",
+        "_dienst_zustand",
+        "ressourcen",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Start und Betrieb",
+      "sha256_dateibytes": "f6e78db51af4b9fd2455170bd6737f0c923c086ae6b6abf71eef95ba93581ec2"
+    },
+    {
+      "id": "Start und Betrieb/kiz_open_terminal",
+      "path": "Launcher/kiz_open_terminal.py",
+      "sha256": "3d7964c9fe7fea425baf16ed7a0985e477b45eb2c7bbca9247cfa4e9e350e7dd",
+      "imports": [
+        "datetime",
+        "hashlib",
+        "json",
+        "os",
+        "re",
+        "shutil",
+        "socket",
+        "sqlite3",
+        "subprocess",
+        "sys",
+        "time",
+        "traceback",
+        "urllib"
+      ],
+      "entrypoints": [
+        "_norm",
+        "_sperrliste",
+        "_jetzt",
+        "_log",
+        "_antwort",
+        "_env",
+        "_docker",
+        "_port_offen",
+        "_engine_laeuft",
+        "freigaben_laden",
+        "_speichern",
+        "_name_aus_pfad",
+        "pruefen",
+        "_schluessel_bereitstellen",
+        "_run_args",
+        "_container_zustand",
+        "_bereit",
+        "docker_sicherstellen",
+        "start",
+        "pruefen_bestehend",
+        "stop",
+        "herunterfahren",
+        "_neu_anlegen_mit",
+        "hinzufuegen",
+        "entfernen",
+        "status",
+        "_pid_auf_port",
+        "_pid_lebt",
+        "waechter",
+        "_browser_verbindungen",
+        "_starter_konsolen",
+        "alles_beenden",
+        "_waechter_lauf",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Start und Betrieb",
+      "sha256_dateibytes": "082641d46ba1e52c8728aeab1a0091fc35518920b66a17b28e38853ea5f8fe78"
+    },
+    {
+      "id": "Audio/applio_stimme",
+      "path": "04_Skripte/applio_stimme.py",
+      "sha256": "7a68415d6bda4ad16a4a67f568e474239ed3a9c4fac6481d519cbb6088f12be0",
+      "imports": [
+        "app",
+        "argparse",
+        "audio_projekt",
+        "audio_qc",
+        "gradio_client",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "subprocess",
+        "sys",
+        "time",
+        "urllib",
+        "uuid"
+      ],
+      "entrypoints": [
+        "web_status",
+        "_server_lauf",
+        "_applio_umgebung",
+        "web_starten",
+        "web_schliessen",
+        "_web_server",
+        "_web_umwandeln",
+        "applio_ordner",
+        "_installierte_dateien",
+        "modelle",
+        "umwandeln",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "7a68415d6bda4ad16a4a67f568e474239ed3a9c4fac6481d519cbb6088f12be0"
+    },
+    {
+      "id": "Audio/audio_mix",
+      "path": "04_Skripte/audio_mix.py",
+      "sha256": "fd3b2581eb703bad9fd8d35a68f7b19d6cef1df471dd990eef9b8269d426f5d5",
+      "imports": [
+        "argparse",
+        "audio_projekt",
+        "audio_qc",
+        "contextlib",
+        "csv",
+        "datetime",
+        "json",
+        "numpy",
+        "pathlib",
+        "re",
+        "shutil",
+        "soundfile",
+        "subprocess",
+        "uuid"
+      ],
+      "entrypoints": [
+        "_bloecke",
+        "_gain",
+        "_panorama",
+        "_wav",
+        "_clips_mischen",
+        "_rendere_spur",
+        "_pcm24",
+        "exportieren",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "fd3b2581eb703bad9fd8d35a68f7b19d6cef1df471dd990eef9b8269d426f5d5"
+    },
+    {
+      "id": "Audio/audio_projekt",
+      "path": "04_Skripte/audio_projekt.py",
+      "sha256": "d855cf2904805074d75d0453186b056334991c43336528659a2417fb4ce504c1",
+      "imports": [
+        "argparse",
+        "audio_qc",
+        "datetime",
+        "hashlib",
+        "os",
+        "pathlib",
+        "pydantic",
+        "re",
+        "shutil",
+        "subprocess",
+        "typing",
+        "uuid"
+      ],
+      "entrypoints": [
+        "Audiomodell",
+        "Quelle",
+        "Clip",
+        "Automation",
+        "Spur",
+        "Bus",
+        "Audioprojekt",
+        "projektordner",
+        "projektdatei",
+        "_version_veroeffentlichen",
+        "neu",
+        "laden",
+        "speichern",
+        "ffmpeg_audio",
+        "importieren",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "d855cf2904805074d75d0453186b056334991c43336528659a2417fb4ce504c1"
+    },
+    {
+      "id": "Audio/audio_qc",
+      "path": "04_Skripte/audio_qc.py",
+      "sha256": "52768863fe530957a46b7954584d7b9db05abd22febe32dbe7016ddeeb7c9327",
+      "imports": [
+        "argparse",
+        "json",
+        "math",
+        "numpy",
+        "pathlib",
+        "soundfile"
+      ],
+      "entrypoints": [
+        "audio_pruefen",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "52768863fe530957a46b7954584d7b9db05abd22febe32dbe7016ddeeb7c9327"
+    },
+    {
+      "id": "Audio/bibliothek_indexieren",
+      "path": "04_Skripte/bibliothek_indexieren.py",
+      "sha256": "687ad7074fbf413dea50f31c1afcfcf7c883b7b022062b7d70e2529cd3caf565",
+      "imports": [
+        "librosa",
+        "numpy",
+        "pathlib",
+        "sys",
+        "torch",
+        "transformers"
+      ],
+      "entrypoints": [
+        "speichern"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "687ad7074fbf413dea50f31c1afcfcf7c883b7b022062b7d70e2529cd3caf565"
+    },
+    {
+      "id": "Audio/lmms_project",
+      "path": "04_Skripte/lmms_project.py",
+      "sha256": "cdbae97d0c252bf479f916e8e2cdcaa9099d3b32c88e974c33663cf663e4ef6e",
+      "imports": [
+        "argparse",
+        "collections",
+        "json",
+        "mido",
+        "pathlib",
+        "xml",
+        "zlib"
+      ],
+      "entrypoints": [
+        "projekt_lesen",
+        "projekt_schreiben",
+        "erwartet_still",
+        "_noten_lesen",
+        "midi_import",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "cdbae97d0c252bf479f916e8e2cdcaa9099d3b32c88e974c33663cf663e4ef6e"
+    },
+    {
+      "id": "Audio/lmms_render",
+      "path": "04_Skripte/lmms_render.py",
+      "sha256": "7e4f226c9f2cc9554854ada97e6f7cea7e19793e19db07b1cbf718b28694fc3c",
+      "imports": [
+        "argparse",
+        "audio_qc",
+        "json",
+        "lmms_project",
+        "os",
+        "pathlib",
+        "shutil",
+        "soundfile",
+        "subprocess"
+      ],
+      "entrypoints": [
+        "_kopfwert",
+        "_vorlauf",
+        "_abschneiden",
+        "rendern",
+        "rendern_mit_pruefung",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "7e4f226c9f2cc9554854ada97e6f7cea7e19793e19db07b1cbf718b28694fc3c"
+    },
+    {
+      "id": "Audio/midi_entwurf",
+      "path": "04_Skripte/midi_entwurf.py",
+      "sha256": "3b78fbdbad51b8cf36ce83a7ed2b11cd927acd786a1ea6a7675a9378bf8f96b6",
+      "imports": [
+        "audio_projekt",
+        "mido",
+        "pathlib",
+        "pydantic"
+      ],
+      "entrypoints": [
+        "MidiNote",
+        "MidiInstrument",
+        "MidiEntwurf",
+        "midi_schreiben"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "3b78fbdbad51b8cf36ce83a7ed2b11cd927acd786a1ea6a7675a9378bf8f96b6"
+    },
+    {
+      "id": "Audio/musik_api",
+      "path": "04_Skripte/musik_api.py",
+      "sha256": "51e0c80916ecf2c0d98582f8961a47aa291828b029f9ea307ec0ce817753a4fc",
+      "imports": [
+        "__future__",
+        "argparse",
+        "audio_mix",
+        "audio_projekt",
+        "audio_separator",
+        "beat_this",
+        "contextlib",
+        "datetime",
+        "fastapi",
+        "json",
+        "librosa",
+        "musik_bibliothek",
+        "nexus_api",
+        "numpy",
+        "os",
+        "pathlib",
+        "pydantic",
+        "pyloudnorm",
+        "re",
+        "scipy",
+        "shutil",
+        "socket",
+        "soundfile",
+        "studio",
+        "studio_aufnahme",
+        "studio_klang",
+        "studio_lernen",
+        "subprocess",
+        "tempfile",
+        "threading",
+        "time",
+        "torch",
+        "transformers",
+        "typing",
+        "urllib",
+        "uuid",
+        "uvicorn",
+        "webbrowser",
+        "windows_speicher"
+      ],
+      "entrypoints": [
+        "ffmpeg_pfad",
+        "pruefe_pfad",
+        "neuer_name",
+        "ergebnis",
+        "port_frei",
+        "prozess_stoppen",
+        "Arbeiter",
+        "AceStep",
+        "modell_nutzen",
+        "leerlauf_waechter",
+        "nexus_openapi",
+        "anfrage_merken",
+        "StimmeAnfrage",
+        "stimme",
+        "sprecherliste",
+        "MusikAnfrage",
+        "musik",
+        "SfxAnfrage",
+        "sfx",
+        "AnpassenAnfrage",
+        "anpassen",
+        "BearbeitenAnfrage",
+        "piepton_finden",
+        "bearbeiten",
+        "analyse_intern",
+        "DateiAnfrage",
+        "analyse",
+        "trennen",
+        "suche",
+        "status",
+        "entladen",
+        "datei",
+        "NexusStimmeAnfrage",
+        "NexusSfxAnfrage",
+        "NexusMusikAnfrage",
+        "_nexus_audio_einsetzen",
+        "_nexus_speicher_pruefen",
+        "_nexus_projekt_laden",
+        "generate_speech",
+        "generate_sound_effect",
+        "generate_music",
+        "EchtAnfrage",
+        "studio_echt",
+        "VeredelnAnfrage",
+        "studio_veredeln",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "51e0c80916ecf2c0d98582f8961a47aa291828b029f9ea307ec0ce817753a4fc"
+    },
+    {
+      "id": "Audio/musik_bibliothek",
+      "path": "04_Skripte/musik_bibliothek.py",
+      "sha256": "0254e3f09fdd6f877c864043cd6e7513f892f546c3c91e1ede864f4a08b0a916",
+      "imports": [
+        "audio_qc",
+        "fastapi",
+        "hashlib",
+        "json",
+        "lmms_project",
+        "lmms_render",
+        "nexus_api",
+        "os",
+        "pathlib",
+        "pydantic",
+        "re",
+        "subprocess",
+        "time",
+        "typing",
+        "urllib",
+        "uuid",
+        "wave",
+        "xml"
+      ],
+      "entrypoints": [
+        "_quelle",
+        "_woerter",
+        "_art",
+        "_dateitreffer",
+        "_quelleninfo",
+        "suche_einbinden",
+        "_dekodieren",
+        "BeatAnfrage",
+        "_beat_projekt",
+        "_beat_wav",
+        "beat_einbinden"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "0254e3f09fdd6f877c864043cd6e7513f892f546c3c91e1ede864f4a08b0a916"
+    },
+    {
+      "id": "Audio/nexus_api",
+      "path": "04_Skripte/nexus_api.py",
+      "sha256": "7641ef42732272547502c96cfd8f223742fdeef51db5150fa3819c66cfa62ca4",
+      "imports": [
+        "asyncio",
+        "audio_mix",
+        "audio_projekt",
+        "audio_qc",
+        "contextlib",
+        "fastapi",
+        "functools",
+        "hashlib",
+        "hmac",
+        "json",
+        "lmms_project",
+        "lmms_render",
+        "midi_entwurf",
+        "os",
+        "pathlib",
+        "pydantic",
+        "secrets",
+        "sprachaufnahme",
+        "stimmvarianten",
+        "subprocess",
+        "threading",
+        "time",
+        "typing",
+        "urllib",
+        "uuid"
+      ],
+      "entrypoints": [
+        "nexus_schluessel",
+        "_zugang",
+        "_api_fehler",
+        "_eingabe",
+        "_signieren",
+        "_link_pruefen",
+        "_audio_link",
+        "nexus_audio_abrufen",
+        "ProjektAnfrage",
+        "TimelineAnfrage",
+        "ImportAnfrage",
+        "DateiAnfrage",
+        "VariantenAnfrage",
+        "VarianteAnfrage",
+        "nexus_audio_status",
+        "create_audio_project",
+        "list_audio_projects",
+        "open_audio_project",
+        "save_audio_timeline",
+        "import_audio",
+        "analyze_audio",
+        "create_lmms_project",
+        "generate_midi",
+        "render_lmms_tracks",
+        "render_lmms_mix",
+        "list_audio_devices",
+        "open_voice_recorder",
+        "nexus_aufnahme_seite",
+        "_take_einsetzen",
+        "nexus_take_speichern",
+        "process_voice_variants",
+        "select_voice_variant",
+        "export_davinci_package"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "7641ef42732272547502c96cfd8f223742fdeef51db5150fa3819c66cfa62ca4"
+    },
+    {
+      "id": "Audio/nexus_start",
+      "path": "04_Skripte/nexus_start.py",
+      "sha256": "a5eeccca4f5136673bc30120d4e2ffb41ea3d80fa8ae6e929d5223c20ffd80f6",
+      "imports": [
+        "argparse",
+        "datetime",
+        "json",
+        "nexus_api",
+        "os",
+        "pathlib",
+        "socket",
+        "subprocess",
+        "sys",
+        "time",
+        "urllib",
+        "uuid",
+        "webbrowser"
+      ],
+      "entrypoints": [
+        "_json",
+        "_antwortet",
+        "_port_frei",
+        "_dienst",
+        "openwebui_anbinden",
+        "_starten",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "a5eeccca4f5136673bc30120d4e2ffb41ea3d80fa8ae6e929d5223c20ffd80f6"
+    },
+    {
+      "id": "Audio/resolve_uebergabe",
+      "path": "04_Skripte/resolve_uebergabe.py",
+      "sha256": "05982d5552fb840435ee913be89b34d239e3854a2aeaaab2e1eb0fb7d7813186",
+      "imports": [
+        "argparse",
+        "audio_qc",
+        "csv",
+        "importlib",
+        "json",
+        "pathlib",
+        "sys"
+      ],
+      "entrypoints": [
+        "paket_pruefen",
+        "resolve_import",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "05982d5552fb840435ee913be89b34d239e3854a2aeaaab2e1eb0fb7d7813186"
+    },
+    {
+      "id": "Audio/sprachaufnahme",
+      "path": "04_Skripte/sprachaufnahme.py",
+      "sha256": "f60a807c51f6b4fd3e7dbdf53920a5ec2f9ecad1a303d18156cb2965bedca549",
+      "imports": [
+        "argparse",
+        "audio_projekt",
+        "datetime",
+        "json",
+        "pathlib",
+        "sounddevice",
+        "soundfile",
+        "sys",
+        "threading",
+        "uuid"
+      ],
+      "entrypoints": [
+        "mikrofone",
+        "_aufnehmen",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "f60a807c51f6b4fd3e7dbdf53920a5ec2f9ecad1a303d18156cb2965bedca549"
+    },
+    {
+      "id": "Audio/start_moss_tts",
+      "path": "04_Skripte/start_moss_tts.py",
+      "sha256": "a0aba280f5b535ff5a24a7836b3929b4cea6d6fd6e4ed37bdb0f25eeca3b2035",
+      "imports": [
+        "argparse",
+        "pathlib",
+        "runpy",
+        "socket",
+        "soundfile",
+        "sys",
+        "threading",
+        "time",
+        "torch",
+        "torchaudio",
+        "transformers",
+        "urllib",
+        "webbrowser"
+      ],
+      "entrypoints": [
+        "browser_oeffnen",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "a0aba280f5b535ff5a24a7836b3929b4cea6d6fd6e4ed37bdb0f25eeca3b2035"
+    },
+    {
+      "id": "Audio/stimmvarianten",
+      "path": "04_Skripte/stimmvarianten.py",
+      "sha256": "d727ce6c6cfd6588bf33cc7d456dd19586601494c055d60150e6c43aadaa8466",
+      "imports": [
+        "argparse",
+        "audio_projekt",
+        "audio_qc",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "subprocess",
+        "uuid"
+      ],
+      "entrypoints": [
+        "varianten_erzeugen",
+        "variante_uebernehmen",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "d727ce6c6cfd6588bf33cc7d456dd19586601494c055d60150e6c43aadaa8466"
+    },
+    {
+      "id": "Audio/studio",
+      "path": "04_Skripte/studio.py",
+      "sha256": "dfbe025c31f84ffef07cd51562c560f79212eeaab6eb15dfff8f13700610715a",
+      "imports": [
+        "applio_stimme",
+        "audio_mix",
+        "audio_projekt",
+        "audio_qc",
+        "base64",
+        "contextlib",
+        "datetime",
+        "fastapi",
+        "html",
+        "json",
+        "lmms_project",
+        "lmms_render",
+        "math",
+        "nexus_api",
+        "numpy",
+        "pathlib",
+        "pydantic",
+        "random",
+        "re",
+        "shutil",
+        "soundfile",
+        "studio_klang",
+        "studio_komposition",
+        "studio_lernen",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "typing",
+        "urllib",
+        "uuid"
+      ],
+      "entrypoints": [
+        "_sicher",
+        "ApplioAnfrage",
+        "applio_oberflaeche",
+        "applio_status",
+        "applio_plan",
+        "applio_umwandeln",
+        "_aktiv_setzen",
+        "_projekt",
+        "_projekt_oder_neu",
+        "_spur",
+        "_plan_datei",
+        "_lmms_datei",
+        "_audio_pfad",
+        "_rms_peak",
+        "_startpegel",
+        "_spur_anlegen",
+        "_lmms_bauen",
+        "_lmms_rendern",
+        "_absenken",
+        "_mischen",
+        "_url",
+        "_huelle",
+        "_player",
+        "_form",
+        "_karte",
+        "_zeitachse",
+        "_grafik_projekt",
+        "_text_projekt",
+        "_antwort",
+        "Komposition",
+        "komponieren",
+        "InstrumentAendern",
+        "instrument",
+        "lmms_uebernehmen",
+        "Hinzufuegen",
+        "hinzufuegen",
+        "SpurAendern",
+        "spur_aendern",
+        "zurueck",
+        "projekt_anzeigen",
+        "_projektliste",
+        "projekte",
+        "Waehlen",
+        "waehlen",
+        "Oeffnen",
+        "oeffnen",
+        "Erfassen",
+        "erfassen",
+        "prompt",
+        "lernstand",
+        "bewerten",
+        "_applio_lokal_main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "dfbe025c31f84ffef07cd51562c560f79212eeaab6eb15dfff8f13700610715a"
+    },
+    {
+      "id": "Audio/studio_aufnahme",
+      "path": "04_Skripte/studio_aufnahme.py",
+      "sha256": "c055cae27b2eae8005e2092c422619820b7ae588e09fa7610a717844bf06d69a",
+      "imports": [
+        "asyncio",
+        "audio_projekt",
+        "datetime",
+        "fastapi",
+        "json",
+        "nexus_api",
+        "numpy",
+        "pydantic",
+        "sounddevice",
+        "soundfile",
+        "stimmvarianten",
+        "studio",
+        "threading",
+        "time",
+        "uuid"
+      ],
+      "entrypoints": [
+        "Aufnahme",
+        "_starten",
+        "_stand",
+        "_take",
+        "_klang",
+        "_vorschau",
+        "_mix",
+        "Karte",
+        "aufnahme",
+        "bedienen"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "c055cae27b2eae8005e2092c422619820b7ae588e09fa7610a717844bf06d69a"
+    },
+    {
+      "id": "Audio/studio_klang",
+      "path": "04_Skripte/studio_klang.py",
+      "sha256": "12e4ce7612fb294e746988c24faa7131727689eb7d42662ea066e0bc963d6b4c",
+      "imports": [
+        "numpy",
+        "pathlib",
+        "pedalboard",
+        "pyloudnorm",
+        "scipy",
+        "soundfile"
+      ],
+      "entrypoints": [
+        "_stereo",
+        "_obertoene",
+        "_breite",
+        "_lesen",
+        "spur_veredeln",
+        "_baender",
+        "wahre_spitze",
+        "_begrenzen",
+        "mastern"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "12e4ce7612fb294e746988c24faa7131727689eb7d42662ea066e0bc963d6b4c"
+    },
+    {
+      "id": "Audio/studio_komposition",
+      "path": "04_Skripte/studio_komposition.py",
+      "sha256": "1de08416517c22ecdbbda947bf69a6eb30b4c09005aa309ef86cb88d4ee519f1",
+      "imports": [
+        "mido",
+        "pathlib",
+        "random",
+        "re"
+      ],
+      "entrypoints": [
+        "akkord",
+        "instrument_finden",
+        "stimmung_finden",
+        "besetzung_lesen",
+        "namen_vergeben",
+        "_lage",
+        "_spur_noten",
+        "takte_und_tempo",
+        "midi_schreiben"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "1de08416517c22ecdbbda947bf69a6eb30b4c09005aa309ef86cb88d4ee519f1"
+    },
+    {
+      "id": "Audio/studio_lernen",
+      "path": "04_Skripte/studio_lernen.py",
+      "sha256": "809b30bcd5bb25a2fb0ddd50b58c3ab42ccbca10b864cd1af2e0044439e857e6",
+      "imports": [
+        "contextlib",
+        "json",
+        "pathlib",
+        "random",
+        "sqlite3",
+        "time",
+        "uuid"
+      ],
+      "entrypoints": [
+        "_db",
+        "erfassen",
+        "bewerten",
+        "letzter_token",
+        "beschwerden",
+        "prompt_anpassen",
+        "akkorde_waehlen",
+        "stand",
+        "schlechte_dateien"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "8dea78745ca6e14e87d47f9b3394b894b35732a65c148e276eee0e3021f7cc07"
+    },
+    {
+      "id": "Audio/windows_speicher",
+      "path": "04_Skripte/windows_speicher.py",
+      "sha256": "6af76a7a70c313187582b0d340f70e0e6574fe643d25d5cbb78b607d493c68a7",
+      "imports": [
+        "ctypes",
+        "os"
+      ],
+      "entrypoints": [
+        "_PerformanceInfo",
+        "speicherreserve_mib"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "6af76a7a70c313187582b0d340f70e0e6574fe643d25d5cbb78b607d493c68a7"
+    },
+    {
+      "id": "Audio/worker_moss_sfx",
+      "path": "04_Skripte/worker_moss_sfx.py",
+      "sha256": "f5e97f415acaebe984f66f4f47225f3783006edf1956c0850bec318cc7c9c1dd",
+      "imports": [
+        "json",
+        "moss_soundeffect_v2",
+        "os",
+        "soundfile",
+        "sys",
+        "torch",
+        "traceback"
+      ],
+      "entrypoints": [
+        "bearbeite",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "f5e97f415acaebe984f66f4f47225f3783006edf1956c0850bec318cc7c9c1dd"
+    },
+    {
+      "id": "Audio/worker_qwen_tts",
+      "path": "04_Skripte/worker_qwen_tts.py",
+      "sha256": "0d50d02bd2eb2e1d26c556ef780eb0b5cb1eba37b846cbeef48e0b16f0e078e4",
+      "imports": [
+        "json",
+        "os",
+        "qwen_tts",
+        "soundfile",
+        "sys",
+        "torch",
+        "traceback"
+      ],
+      "entrypoints": [
+        "modell",
+        "bearbeite",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Audio",
+      "sha256_dateibytes": "0d50d02bd2eb2e1d26c556ef780eb0b5cb1eba37b846cbeef48e0b16f0e078e4"
+    },
+    {
+      "id": "BlenderStudio/arbeiter",
+      "path": "BlenderStudio/arbeiter.py",
+      "sha256": "004ea95450b2eb93001bea4e3e367c8d9e89600cc9b04a774ca5fe696ebd6842",
+      "imports": [
+        "bmesh",
+        "bpy",
+        "csv",
+        "hashlib",
+        "importlib",
+        "json",
+        "math",
+        "mathutils",
+        "numpy",
+        "os",
+        "re",
+        "shutil",
+        "sys",
+        "tempfile",
+        "time",
+        "traceback",
+        "urllib",
+        "uuid"
+      ],
+      "entrypoints": [
+        "sauber",
+        "melde",
+        "leer",
+        "ausgabe",
+        "asset_suche",
+        "asset_vorschau_scan",
+        "katalog",
+        "vorschau",
+        "bilder_klein",
+        "_registrierter_katalog",
+        "als_asset",
+        "_datei_textur",
+        "_quellmodell",
+        "_paket_speichern",
+        "_asset_startszene",
+        "asset_aus_current_file",
+        "asset_capture_einbetten",
+        "_datei_hash",
+        "_download_uebernehmen",
+        "_alter_modellableger",
+        "modelle",
+        "asset_umkopieren",
+        "holen",
+        "netze",
+        "waehle",
+        "vereinen",
+        "gruppen",
+        "einfrieren",
+        "pruefen",
+        "abwickeln",
+        "schreibe",
+        "export",
+        "grafik",
+        "principled",
+        "Umleitung",
+        "bild_neu",
+        "pixel",
+        "backe_objekt",
+        "orm_aus",
+        "backen",
+        "asset",
+        "orm"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "BlenderStudio",
+      "sha256_dateibytes": "004ea95450b2eb93001bea4e3e367c8d9e89600cc9b04a774ca5fe696ebd6842"
+    },
+    {
+      "id": "BlenderStudio/bruecke",
+      "path": "BlenderStudio/bruecke.py",
+      "sha256": "eb2b3593a7a00531f4111cb7bca03806e6a2228ee58c2caae3105d2083c8b5c1",
+      "imports": [
+        "bmesh",
+        "bpy",
+        "ctypes",
+        "fnmatch",
+        "gpu",
+        "hmac",
+        "importlib",
+        "json",
+        "math",
+        "mathutils",
+        "os",
+        "random",
+        "re",
+        "select",
+        "socket",
+        "struct",
+        "tempfile",
+        "time",
+        "zlib"
+      ],
+      "entrypoints": [
+        "Fehler",
+        "_zahl",
+        "_vek",
+        "_sammlung",
+        "_lager",
+        "_themen",
+        "_modelle",
+        "_rahmen",
+        "_masse",
+        "_material",
+        "_wo",
+        "_gelaende",
+        "_instanz",
+        "_neue_gruppe",
+        "_fertig_modell",
+        "_teil",
+        "_netz",
+        "bauen",
+        "_texturen_reparieren",
+        "laden",
+        "_innerhalb",
+        "verknuepfen",
+        "asset_bibliotheken",
+        "asset_einsetzen",
+        "_bezugsobjekte",
+        "szenenbezug",
+        "_szenen_raycast",
+        "_wandpunkte",
+        "asset_an_waenden",
+        "asset_datei_verwendet",
+        "asset_neu_verknuepfen",
+        "_current_file_kandidaten",
+        "current_file_assets",
+        "_current_file_asset",
+        "current_file_kopie",
+        "current_file_abschliessen",
+        "kopie",
+        "bibliothek_anmelden",
+        "_faktor",
+        "platzieren",
+        "_haeuser_bauen",
+        "stadt",
+        "_treffer",
+        "massen",
+        "outliner_lesen",
+        "_outliner_umhaengen",
+        "outliner_aendern",
+        "stand",
+        "_png",
+        "_bild_schnell",
+        "_asset_capture_rahmen",
+        "_material_vorschauobjekt",
+        "asset_viewport_capture",
+        "_lokale_capture_sammlungen",
+        "current_file_capture_liste",
+        "current_file_capture_sammlung",
+        "bild",
+        "_veraendert",
+        "zurueck",
+        "ausfuehren",
+        "schluessel",
+        "_eingabepause",
+        "_beschaeftigt",
+        "_abarbeiten",
+        "_takt",
+        "_bedienen",
+        "starten",
+        "stoppen"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "BlenderStudio",
+      "sha256_dateibytes": "8b1015e3ccecc3bf0ec3b8c040da402be7db6c8b67fdb5636da42b28bbae684e"
+    },
+    {
+      "id": "BlenderStudio/kartenart",
+      "path": "BlenderStudio/kartenart.py",
+      "sha256": "2ff327a50d504684da3805ca25f8c60c33b4bd9106f42ffb935bea61e11cdcf3",
+      "imports": [
+        "os",
+        "re"
+      ],
+      "entrypoints": [
+        "kartenart"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "BlenderStudio",
+      "sha256_dateibytes": "da79425e475b9c84e32b1f3d6996de9860ccad12be4ebf36b3e935814207f74f"
+    },
+    {
+      "id": "BlenderStudio/werkstatt",
+      "path": "BlenderStudio/werkstatt.py",
+      "sha256": "7d5f1d7e097fd11040c901de71c37b653660f308c92d462a33cbe2140b906846",
+      "imports": [
+        "bpy",
+        "difflib",
+        "importlib",
+        "json",
+        "os",
+        "re"
+      ],
+      "entrypoints": [
+        "F",
+        "katalog",
+        "typ",
+        "farbe",
+        "_finde",
+        "wert",
+        "anschluss",
+        "bauen",
+        "_vorlage_geo",
+        "geo",
+        "s_huelle",
+        "_vorlage_mat",
+        "_bild",
+        "_texturknoten",
+        "material",
+        "_wuerfel_uv"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "BlenderStudio",
+      "sha256_dateibytes": "61226fca4ab1d9e97764cdd8dbf9bdf90dce317ce19910c9f4e9aad438a5afc9"
+    },
+    {
+      "id": "BildStudio/lernen",
+      "path": "BildStudio/lernen.py",
+      "sha256": "57dbf0eb255a3773fe4f30c35d560302248c153933f9a84bf889375ecd400b07",
+      "imports": [
+        "contextlib",
+        "json",
+        "pathlib",
+        "sqlite3",
+        "time"
+      ],
+      "entrypoints": [
+        "_db",
+        "erfassen",
+        "bewerten",
+        "zusaetze",
+        "letztes"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "BildStudio",
+      "sha256_dateibytes": "57dbf0eb255a3773fe4f30c35d560302248c153933f9a84bf889375ecd400b07"
+    },
+    {
+      "id": "BildStudio/waechter",
+      "path": "BildStudio/waechter.py",
+      "sha256": "d820ecbf8e84ab1c0bbeefe6d6e5dd96c65b004521e739bb23858cccd73bc27a",
+      "imports": [
+        "json",
+        "os",
+        "subprocess",
+        "sys",
+        "time",
+        "urllib"
+      ],
+      "entrypoints": [
+        "ruf"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "BildStudio",
+      "sha256_dateibytes": "d820ecbf8e84ab1c0bbeefe6d6e5dd96c65b004521e739bb23858cccd73bc27a"
+    },
+    {
+      "id": "BildStudio/workflows",
+      "path": "BildStudio/workflows.py",
+      "sha256": "97d3ffbf468d9e73a4eb0625ecd4b792333fdb8f571ba93278951217d6a2903c",
+      "imports": [
+        "copy",
+        "re"
+      ],
+      "entrypoints": [
+        "_n",
+        "masse",
+        "bilder",
+        "_basis",
+        "_sampler",
+        "bild",
+        "video",
+        "transparent",
+        "erlaubt",
+        "_eingaben",
+        "suchen",
+        "umbauen"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "BildStudio",
+      "sha256_dateibytes": "10f1b6f7ddf6c5c18a61bfed528b392b0c35d9567e4dce85fff62158ab38a81a"
+    },
+    {
+      "id": "Wissen/_Werkzeuge/openwebui_wissen_einspielen",
+      "path": "Wissen/_Werkzeuge/openwebui_wissen_einspielen.py",
+      "sha256": "52ad2407f283f0e6bd6bce3a696d601657e27854d11566fd9e53817c78f17589",
+      "imports": [
+        "hashlib",
+        "json",
+        "pathlib",
+        "sys",
+        "time",
+        "urllib",
+        "uuid"
+      ],
+      "entrypoints": [
+        "anfrage",
+        "hochladen",
+        "sha",
+        "warten_auf_webui",
+        "sammlung_finden",
+        "main",
+        "selbsttest",
+        "main_mit_selbsttest"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "FEHLERHAFT · F01, isolierter Remove-Fehler",
+      "scope": "Wissen/_Werkzeuge",
+      "sha256_dateibytes": "52ad2407f283f0e6bd6bce3a696d601657e27854d11566fd9e53817c78f17589"
+    },
+    {
+      "id": "Assistenten/assistenten_einrichten",
+      "path": "Assistenten/assistenten_einrichten.py",
+      "sha256": "329eeb458bff3357106ac0d16c62f9a76d7aa1b9fc34fad30a1d473bf7ef7f6f",
+      "imports": [
+        "json",
+        "pathlib",
+        "sys",
+        "urllib"
+      ],
+      "entrypoints": [
+        "anfrage",
+        "main"
+      ],
+      "status": "BESTÄTIGT: Quelldatei",
+      "laufzeittest": "NICHT GETESTET",
+      "scope": "Assistenten",
+      "sha256_dateibytes": "329eeb458bff3357106ac0d16c62f9a76d7aa1b9fc34fad30a1d473bf7ef7f6f"
+    }
+  ],
+  "rollen": [
+    {
+      "id": "projekt-assistent",
+      "version": 1,
+      "art": "dialog",
+      "rechte": "R3",
+      "modell": "qwen3:14b",
+      "modellfaehigkeiten": [
+        "text",
+        "deutsch",
+        "werkzeuge",
+        "lang_kontext"
+      ],
+      "werkzeuge": [
+        "nexus_steuerung",
+        "ordnerfreigaben"
+      ],
+      "skills": [
+        "baustein-zyklus",
+        "aporia-sitzungsstart",
+        "ki-zentrale-pflege"
+      ],
+      "systemtext": "Assistenten/projekt-assistent.md",
+      "anzahl_wissensquellen": 1
+    },
+    {
+      "id": "aporia-planer",
+      "version": 1,
+      "art": "dialog",
+      "rechte": "R3",
+      "modell": "qwen3:14b",
+      "modellfaehigkeiten": [
+        "text",
+        "deutsch",
+        "werkzeuge",
+        "lang_kontext"
+      ],
+      "werkzeuge": [
+        "nexus_steuerung",
+        "ordnerfreigaben"
+      ],
+      "skills": [
+        "baustein-zyklus",
+        "aporia-sitzungsstart"
+      ],
+      "systemtext": "Assistenten/aporia-planer.md",
+      "anzahl_wissensquellen": 1
+    },
+    {
+      "id": "aporia-coder",
+      "version": 1,
+      "art": "dialog",
+      "rechte": "R3",
+      "modell": "qwen2.5-coder:14b",
+      "modellfaehigkeiten": [
+        "code",
+        "werkzeuge",
+        "lang_kontext"
+      ],
+      "werkzeuge": [
+        "nexus_steuerung",
+        "ordnerfreigaben"
+      ],
+      "skills": [
+        "baustein-zyklus",
+        "baustein-zuerst"
+      ],
+      "systemtext": "Assistenten/aporia-coder.md",
+      "anzahl_wissensquellen": 1
+    },
+    {
+      "id": "grafik-assistent",
+      "version": 1,
+      "art": "dialog",
+      "rechte": "R3",
+      "modell": "qwen3:14b",
+      "modellfaehigkeiten": [
+        "text",
+        "code",
+        "werkzeuge"
+      ],
+      "werkzeuge": [
+        "nexus_steuerung",
+        "ordnerfreigaben",
+        "code_interpreter",
+        "visualizations"
+      ],
+      "skills": [
+        "baustein-zuerst"
+      ],
+      "systemtext": "Assistenten/grafik-assistent.md",
+      "anzahl_wissensquellen": 1
+    },
+    {
+      "id": "automationen-assistent",
+      "version": 1,
+      "art": "dialog",
+      "rechte": "R3",
+      "modell": "qwen3:14b",
+      "modellfaehigkeiten": [
+        "text",
+        "deutsch",
+        "werkzeuge"
+      ],
+      "werkzeuge": [
+        "automations"
+      ],
+      "skills": [],
+      "systemtext": "Assistenten/automationen-assistent.md",
+      "anzahl_wissensquellen": 0
+    },
+    {
+      "id": "allgemein",
+      "version": 1,
+      "art": "dialog",
+      "rechte": "R0",
+      "modell": "llama3.2:3b",
+      "modellfaehigkeiten": [
+        "text",
+        "schnell"
+      ],
+      "werkzeuge": [],
+      "skills": [],
+      "systemtext": "Assistenten/allgemein.md",
+      "anzahl_wissensquellen": 0
+    },
+    {
+      "id": "cloud-denker",
+      "version": 1,
+      "art": "team",
+      "rechte": "R0",
+      "modell": "cloud.auto:smart",
+      "modellfaehigkeiten": [
+        "text",
+        "denken"
+      ],
+      "werkzeuge": [],
+      "skills": [],
+      "systemtext": "Assistenten/cloud-denker.md",
+      "anzahl_wissensquellen": 0
+    },
+    {
+      "id": "aporia-manager",
+      "version": 1,
+      "art": "team",
+      "rechte": "R1",
+      "modell": "qwen3:14b",
+      "modellfaehigkeiten": [
+        "text",
+        "deutsch",
+        "werkzeuge"
+      ],
+      "werkzeuge": [
+        "subagents"
+      ],
+      "skills": [],
+      "systemtext": "Assistenten/aporia-manager.md",
+      "anzahl_wissensquellen": 0
+    },
+    {
+      "id": "aporia-rechercheur",
+      "version": 1,
+      "art": "team",
+      "rechte": "R1",
+      "modell": "qwen3:14b",
+      "modellfaehigkeiten": [
+        "text",
+        "deutsch",
+        "lang_kontext"
+      ],
+      "werkzeuge": [],
+      "skills": [],
+      "systemtext": "Assistenten/aporia-rechercheur.md",
+      "anzahl_wissensquellen": 1
+    },
+    {
+      "id": "aporia-pruefer",
+      "version": 1,
+      "art": "team",
+      "rechte": "R1",
+      "modell": "qwen3:14b",
+      "modellfaehigkeiten": [
+        "text",
+        "deutsch",
+        "lang_kontext"
+      ],
+      "werkzeuge": [],
+      "skills": [],
+      "systemtext": "Assistenten/aporia-pruefer.md",
+      "anzahl_wissensquellen": 1
+    },
+    {
+      "id": "aporia-pruefer-gruendlich",
+      "version": 1,
+      "art": "team",
+      "rechte": "R1",
+      "modell": "qwen3:32b",
+      "modellfaehigkeiten": [
+        "text",
+        "deutsch",
+        "denken"
+      ],
+      "werkzeuge": [],
+      "skills": [],
+      "systemtext": "Assistenten/aporia-pruefer.md",
+      "anzahl_wissensquellen": 1
+    },
+    {
+      "id": "aporia-auswerter",
+      "version": 1,
+      "art": "team",
+      "rechte": "R1",
+      "modell": "qwen3:14b",
+      "modellfaehigkeiten": [
+        "text",
+        "deutsch"
+      ],
+      "werkzeuge": [],
+      "skills": [],
+      "systemtext": "Assistenten/aporia-auswerter.md",
+      "anzahl_wissensquellen": 1
+    },
+    {
+      "id": "agent-waechter",
+      "version": 1,
+      "art": "hintergrund",
+      "rechte": "R0",
+      "modell": "qwen3:14b",
+      "modellfaehigkeiten": [
+        "text",
+        "deutsch"
+      ],
+      "werkzeuge": [],
+      "skills": [],
+      "systemtext": "Assistenten/agent-waechter.md",
+      "anzahl_wissensquellen": 1
+    },
+    {
+      "id": "agent-reflexion",
+      "version": 1,
+      "art": "hintergrund",
+      "rechte": "R0",
+      "modell": "qwen3:14b",
+      "modellfaehigkeiten": [
+        "text",
+        "deutsch"
+      ],
+      "werkzeuge": [],
+      "skills": [],
+      "systemtext": "Assistenten/agent-reflexion.md",
+      "anzahl_wissensquellen": 0
+    },
+    {
+      "id": "lehrer",
+      "version": 1,
+      "art": "hintergrund",
+      "rechte": "R0",
+      "modell": "claude-code",
+      "modellfaehigkeiten": [
+        "text",
+        "deutsch",
+        "code",
+        "denken"
+      ],
+      "werkzeuge": [],
+      "skills": [],
+      "systemtext": "NEXUS/lernbuch.py",
+      "anzahl_wissensquellen": 0
+    }
+  ],
+  "modellprofile": [
+    {
+      "id": "aporia-planer",
+      "base": "qwen3:14b",
+      "aktiv": true,
+      "prompt_sha256": "cef8c77e3daf65e183b7f499a69829d6257ee7a6394fb38ec66c5a71ca28934a",
+      "tools": [
+        "bild_video",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben"
+      ],
+      "knowledge_count": 1,
+      "parameter": {
+        "temperature": 0.4,
+        "function_calling": "legacy",
+        "num_predict": 4096
+      }
+    },
+    {
+      "id": "aporia-coder",
+      "base": "qwen2.5-coder:14b",
+      "aktiv": true,
+      "prompt_sha256": "e16b6472967e41599560bc54b4f49dcb814be477d32bc152e7a73e72fb67e9cb",
+      "tools": [
+        "bild_video",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben"
+      ],
+      "knowledge_count": 1,
+      "parameter": {
+        "temperature": 0.2,
+        "function_calling": "legacy"
+      }
+    },
+    {
+      "id": "allgemein",
+      "base": "llama3.2:3b",
+      "aktiv": true,
+      "prompt_sha256": "2d34e9cfb09fc33a3a7d3a4364698f2419a2c486fb7bded4455e0f9f5031d231",
+      "tools": [],
+      "knowledge_count": 0,
+      "parameter": {
+        "temperature": 0.6,
+        "function_calling": "legacy"
+      }
+    },
+    {
+      "id": "aporia-rechercheur",
+      "base": "qwen3:14b",
+      "aktiv": true,
+      "prompt_sha256": "c2bb30e1730ffbe9a06382c74315d974c5fd01aeee05e81f3667e57cbb3c66dc",
+      "tools": [],
+      "knowledge_count": 1,
+      "parameter": {
+        "temperature": 0.2,
+        "function_calling": "legacy",
+        "num_predict": 4096
+      }
+    },
+    {
+      "id": "aporia-pruefer",
+      "base": "qwen3:14b",
+      "aktiv": true,
+      "prompt_sha256": "7073e93249314e54ae3fb0a7c37a365dd6295d487e91105850bde343515d7b6f",
+      "tools": [],
+      "knowledge_count": 1,
+      "parameter": {
+        "temperature": 0.1,
+        "function_calling": "legacy",
+        "num_predict": 4096
+      }
+    },
+    {
+      "id": "aporia-auswerter",
+      "base": "qwen3:14b",
+      "aktiv": true,
+      "prompt_sha256": "b4053b06fd0cd5dbd62411e503af4878044080149b34cd29f0877705e34ea613",
+      "tools": [],
+      "knowledge_count": 1,
+      "parameter": {
+        "temperature": 0.5,
+        "function_calling": "legacy",
+        "num_predict": 4096
+      }
+    },
+    {
+      "id": "aporia-manager",
+      "base": "qwen3:14b",
+      "aktiv": true,
+      "prompt_sha256": "043186fe0a22f0cf1a72f2f34146eaa9aee11ac91f07dd98059097fed88c504b",
+      "tools": [],
+      "knowledge_count": 0,
+      "parameter": {
+        "temperature": 0.3,
+        "function_calling": "native",
+        "num_predict": 4096
+      }
+    },
+    {
+      "id": "cloud-denker",
+      "base": "cloud.auto:smart",
+      "aktiv": true,
+      "prompt_sha256": "8f40c8ae67a703ec1d7a65e0d275e014944b1d8c93db257c3463f2ef4200dfea",
+      "tools": [
+        "bild_video",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "temperature": 0.4,
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "aporia-pruefer-gruendlich",
+      "base": "qwen3:32b",
+      "aktiv": true,
+      "prompt_sha256": "7073e93249314e54ae3fb0a7c37a365dd6295d487e91105850bde343515d7b6f",
+      "tools": [],
+      "knowledge_count": 1,
+      "parameter": {
+        "temperature": 0.1,
+        "function_calling": "legacy",
+        "num_ctx": 8192,
+        "num_predict": 4096
+      }
+    },
+    {
+      "id": "projekt-assistent",
+      "base": "qwen3:14b",
+      "aktiv": true,
+      "prompt_sha256": "73bd505bf9d2c8fe61a66ebad1ca8afccc8c04fa5566b2fcb5fe6f9d7f156c1d",
+      "tools": [
+        "bild_video",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "temperature": 0.3,
+        "function_calling": "legacy",
+        "num_predict": 4096
+      }
+    },
+    {
+      "id": "agent-waechter",
+      "base": "qwen3:14b",
+      "aktiv": true,
+      "prompt_sha256": "765b8f8b0099dcc7fc7811809bbce2e1e67acd6dc5d5949427f1622ccbb8d2f2",
+      "tools": [],
+      "knowledge_count": 0,
+      "parameter": {
+        "temperature": 0.2,
+        "function_calling": "legacy",
+        "num_predict": 4096
+      }
+    },
+    {
+      "id": "grafik-assistent",
+      "base": "qwen3:14b",
+      "aktiv": true,
+      "prompt_sha256": "a2ace96c6106b530bdcd63fc0b26835c48d9e71d1f711a8575a3b104f4575a93",
+      "tools": [
+        "bild_video",
+        "blender_3d",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben",
+        "wissen_internet"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "temperature": 0.2,
+        "function_calling": "native",
+        "num_predict": 8192
+      }
+    },
+    {
+      "id": "agent-reflexion",
+      "base": "qwen3:14b",
+      "aktiv": true,
+      "prompt_sha256": "aa01fd2fc05d3befc25c95099a92b9a41e7a4d6369a3bf06d8da1403e62a7261",
+      "tools": [],
+      "knowledge_count": 0,
+      "parameter": {
+        "temperature": 0.2,
+        "function_calling": "legacy",
+        "num_predict": 4096
+      }
+    },
+    {
+      "id": "automationen-assistent",
+      "base": "qwen3:14b",
+      "aktiv": true,
+      "prompt_sha256": "306a532fa5b037ad3d82f0db510c56379545384e90b2d0fd500c8e65ce8bffdf",
+      "tools": [
+        "bild_video",
+        "blender_3d",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben",
+        "wissen_internet"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "temperature": 0.1,
+        "function_calling": "native",
+        "num_predict": 4096
+      }
+    },
+    {
+      "id": "qwen3:14b",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "blender_3d",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben",
+        "wissen_internet"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "qwen3:32b",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "blender_3d",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben",
+        "wissen_internet"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "qwen2.5-coder:14b",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "blender_3d",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben",
+        "wissen_internet"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "legacy"
+      }
+    },
+    {
+      "id": "llama3.2:3b",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [],
+      "knowledge_count": 0,
+      "parameter": {}
+    },
+    {
+      "id": "cloud.auto",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "cloud.auto:smart",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "blender_3d",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben",
+        "wissen_internet"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "cloud.auto:fast",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "blender_3d",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben",
+        "wissen_internet"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "auto-werkzeuge",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "legacy"
+      }
+    },
+    {
+      "id": "musik-studio",
+      "base": "qwen3:14b",
+      "aktiv": true,
+      "prompt_sha256": "5f19320532c0636c4037470feda0c8640a7c2d9eb7ed9e93ef2dc83bc96eba13",
+      "tools": [
+        "bild_video",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "temperature": 0.3,
+        "function_calling": "legacy",
+        "num_predict": 4096
+      }
+    },
+    {
+      "id": "aporia_team",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [],
+      "knowledge_count": 0,
+      "parameter": {}
+    },
+    {
+      "id": "agenten_waechter",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [],
+      "knowledge_count": 0,
+      "parameter": {}
+    },
+    {
+      "id": "reflexion",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [],
+      "knowledge_count": 0,
+      "parameter": {}
+    },
+    {
+      "id": "auto",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "blender_3d",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben",
+        "wissen_internet"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "gemini-3.8-flash",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "blender_3d",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben",
+        "wissen_internet"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "openai/gpt-oss-120b",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "blender_3d",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben",
+        "wissen_internet"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "openai/gpt-oss-20b",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "recursive/flint-v1.1:free",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "baidu/ernie-5.5-flash-preview:free",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "particle-ai/particle-1:free",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "nvidia/nemotron-3.5-super-vl:free",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "nvidia/nemotron-3.5-lightning:free",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "blender_3d",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben",
+        "wissen_internet"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "google/gemma-4-26b-a4b-it:free",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "google/gemma-4-31b-it:free",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "blender_3d",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben",
+        "wissen_internet"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "openrouter/free",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "blender_3d",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben",
+        "wissen_internet"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "deepseek-ai/deepseek-v4.1-flash",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [
+        "bild_video",
+        "blender_3d",
+        "code_editor",
+        "musik_sound",
+        "nexus_steuerung",
+        "ordnerfreigaben",
+        "wissen_internet"
+      ],
+      "knowledge_count": 0,
+      "parameter": {
+        "function_calling": "native"
+      }
+    },
+    {
+      "id": "bge-m3:latest",
+      "base": null,
+      "aktiv": true,
+      "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools": [],
+      "knowledge_count": 0,
+      "parameter": {}
+    }
+  ],
+  "lokale_modelle": [
+    "bge-m3:latest",
+    "llama3.2:3b",
+    "qwen2.5-coder:14b",
+    "qwen3:14b",
+    "qwen3:32b"
+  ],
+  "tools": [
+    {
+      "id": "ordnerfreigaben",
+      "aktiv": true,
+      "funktionen": [
+        "freigaben_anzeigen",
+        "ordner_entfernen",
+        "ordner_freigeben"
+      ]
+    },
+    {
+      "id": "nexus_steuerung",
+      "aktiv": true,
+      "funktionen": [
+        "betrieb_anzeigen",
+        "datei_schreiben",
+        "dateien_anzeigen",
+        "modus_setzen",
+        "not_aus",
+        "not_aus_aufheben",
+        "vorab_freigeben",
+        "vorab_widerrufen"
+      ]
+    },
+    {
+      "id": "musik_sound",
+      "aktiv": true,
+      "funktionen": [
+        "applio_oberflaeche",
+        "applio_status",
+        "applio_stimme_umwandeln",
+        "bibliotheksbeat_rendern",
+        "instrument_aendern",
+        "letzte_sounds",
+        "modelle_entladen",
+        "musik_erzeugen",
+        "projekt_aktion",
+        "sound_anpassen",
+        "sound_bearbeiten",
+        "sound_bewerten",
+        "sound_erzeugen",
+        "sound_ins_projekt",
+        "sounds_suchen",
+        "spur_mischen",
+        "stimme_aufnehmen",
+        "stimme_erzeugen",
+        "stueck_komponieren",
+        "stueck_veredeln"
+      ]
+    },
+    {
+      "id": "code_editor",
+      "aktiv": true,
+      "funktionen": [
+        "code_ausfuehren",
+        "code_projekt_anlegen",
+        "code_projekte",
+        "code_speichern",
+        "gelerntes_anzeigen",
+        "gelerntes_freigeben",
+        "im_editor_oeffnen",
+        "lokale_modelle_pruefen"
+      ]
+    },
+    {
+      "id": "bild_video",
+      "aktiv": true,
+      "funktionen": [
+        "bild_erzeugen",
+        "comfy_fenster_oeffnen",
+        "comfy_nodes_suchen",
+        "comfy_umbauen",
+        "comfy_workflow_zeigen",
+        "video_erzeugen",
+        "werk_bewerten",
+        "werk_pruefen"
+      ]
+    },
+    {
+      "id": "wissen_internet",
+      "aktiv": true,
+      "funktionen": [
+        "internet_suchen",
+        "seite_lesen",
+        "wissen_ausbauen",
+        "wissen_nachschlagen",
+        "wissen_stand"
+      ]
+    },
+    {
+      "id": "blender_3d",
+      "aktiv": true,
+      "funktionen": [
+        "asset_an_waenden",
+        "asset_bibliothek_scan",
+        "asset_browser_platzieren",
+        "asset_browser_suchen",
+        "asset_importieren",
+        "asset_kataloge",
+        "asset_lager_einsortieren",
+        "asset_sortieren",
+        "asset_speichern",
+        "asset_vorschauen_erneuern",
+        "blender_bild",
+        "blender_rueckgaengig",
+        "blender_stand",
+        "current_file_asset_captures",
+        "current_file_assets",
+        "current_file_capture_status",
+        "current_file_einsortieren",
+        "export_vorbereiten",
+        "geometrie_knoten",
+        "knoten_suchen",
+        "material_machen",
+        "modell_bauen",
+        "modelle_holen",
+        "modelle_platzieren",
+        "orm_packen",
+        "outliner_aendern",
+        "outliner_lesen",
+        "stadt_bauen",
+        "szenenbezug",
+        "texturen_backen",
+        "viele_bearbeiten"
+      ]
+    }
+  ],
+  "pipes_filter": [
+    [
+      "aporia_team",
+      "pipe",
+      1,
+      0
+    ],
+    [
+      "themen_router",
+      "filter",
+      1,
+      1
+    ],
+    [
+      "agenten_waechter",
+      "pipe",
+      1,
+      0
+    ],
+    [
+      "reflexion",
+      "pipe",
+      1,
+      0
+    ],
+    [
+      "auto",
+      "pipe",
+      1,
+      0
+    ]
+  ],
+  "automationen": {
+    "aktivierte_zeitplaene": 3,
+    "historische_laeufe_status_success": 9
+  },
+  "auftragsstatus": [],
+  "wissen": {
+    "file": 350,
+    "knowledge": 14,
+    "knowledge_file": 121,
+    "skill": 5
+  },
+  "hardware": {
+    "disks": [
+      {
+        "Size": 498901970944,
+        "SizeRemaining": 204173283328,
+        "volume_nummer": 1
+      },
+      {
+        "Size": 2048363855872,
+        "SizeRemaining": 431789613056,
+        "volume_nummer": 2
+      },
+      {
+        "Size": 2000397791232,
+        "SizeRemaining": 226865111040,
+        "volume_nummer": 3
+      },
+      {
+        "Size": 1999902801920,
+        "SizeRemaining": 814159298560,
+        "volume_nummer": 4
+      },
+      {
+        "Size": 1000202272768,
+        "SizeRemaining": 439047680000,
+        "volume_nummer": 5
+      }
+    ],
+    "processes": [
+      {
+        "Name": "Code",
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 72769536,
+        "PrivateBytes": 124497920,
+        "ThreadCount": 87,
+        "IOReadBytesPersec": 0,
+        "IOWriteBytesPersec": 0,
+        "ElapsedTime": 270
+      },
+      {
+        "Name": "Code#1",
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 4861952,
+        "PrivateBytes": 9650176,
+        "ThreadCount": 7,
+        "IOReadBytesPersec": 0,
+        "IOWriteBytesPersec": 0,
+        "ElapsedTime": 270
+      },
+      {
+        "Name": "Code#2",
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 61616128,
+        "PrivateBytes": 148905984,
+        "ThreadCount": 49,
+        "IOReadBytesPersec": 0,
+        "IOWriteBytesPersec": 0,
+        "ElapsedTime": 270
+      },
+      {
+        "Name": "Code#3",
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 8839168,
+        "PrivateBytes": 13918208,
+        "ThreadCount": 19,
+        "IOReadBytesPersec": 0,
+        "IOWriteBytesPersec": 0,
+        "ElapsedTime": 270
+      },
+      {
+        "Name": "Code#4",
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 286621696,
+        "PrivateBytes": 335355904,
+        "ThreadCount": 42,
+        "IOReadBytesPersec": 0,
+        "IOWriteBytesPersec": 0,
+        "ElapsedTime": 270
+      },
+      {
+        "Name": "Code#5",
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 117944320,
+        "PrivateBytes": 194551808,
+        "ThreadCount": 24,
+        "IOReadBytesPersec": 0,
+        "IOWriteBytesPersec": 0,
+        "ElapsedTime": 269
+      },
+      {
+        "Name": "Code#6",
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 96788480,
+        "PrivateBytes": 143142912,
+        "ThreadCount": 23,
+        "IOReadBytesPersec": 0,
+        "IOWriteBytesPersec": 0,
+        "ElapsedTime": 269
+      },
+      {
+        "Name": "Code#7",
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 113868800,
+        "PrivateBytes": 159719424,
+        "ThreadCount": 24,
+        "IOReadBytesPersec": 0,
+        "IOWriteBytesPersec": 0,
+        "ElapsedTime": 235
+      },
+      {
+        "Name": "Code#8",
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 30396416,
+        "PrivateBytes": 73158656,
+        "ThreadCount": 26,
+        "IOReadBytesPersec": 0,
+        "IOWriteBytesPersec": 0,
+        "ElapsedTime": 235
+      },
+      {
+        "Name": "Code#9",
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 34402304,
+        "PrivateBytes": 44306432,
+        "ThreadCount": 10,
+        "IOReadBytesPersec": 0,
+        "IOWriteBytesPersec": 0,
+        "ElapsedTime": 234
+      },
+      {
+        "Name": "codex",
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 82997248,
+        "PrivateBytes": 137695232,
+        "ThreadCount": 64,
+        "IOReadBytesPersec": 0,
+        "IOWriteBytesPersec": 0,
+        "ElapsedTime": 54921
+      },
+      {
+        "Name": "codex#1",
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 2121728,
+        "PrivateBytes": 9977856,
+        "ThreadCount": 38,
+        "IOReadBytesPersec": 0,
+        "IOWriteBytesPersec": 0,
+        "ElapsedTime": 54915
+      },
+      {
+        "Name": "codex-code-mode-host",
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 3870720,
+        "PrivateBytes": 10178560,
+        "ThreadCount": 21,
+        "IOReadBytesPersec": 0,
+        "IOWriteBytesPersec": 0,
+        "ElapsedTime": 2961
+      },
+      {
+        "Name": "codex-computer-use-swift",
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 901120,
+        "PrivateBytes": 65028096,
+        "ThreadCount": 51,
+        "IOReadBytesPersec": 0,
+        "IOWriteBytesPersec": 0,
+        "ElapsedTime": 54918
+      },
+      {
+        "Name": "codex-windows-sandbox-service",
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 479232,
+        "PrivateBytes": 3461120,
+        "ThreadCount": 4,
+        "IOReadBytesPersec": 0,
+        "IOWriteBytesPersec": 0,
+        "ElapsedTime": 55371
+      }
+    ],
+    "os": {
+      "Caption": "Microsoft Windows 11 Home",
+      "BuildNumber": "26300"
+    },
+    "ram": 33408696320,
+    "cpu": {
+      "Name": "AMD Ryzen 9 7950X3D 16-Core Processor          ",
+      "NumberOfCores": 16,
+      "NumberOfLogicalProcessors": 32
+    }
+  },
+  "messungen": {
+    "samples": [
+      [
+        1796726103.68,
+        "A",
+        1055,
+        0
+      ],
+      [
+        1796726104.74,
+        "A",
+        1055,
+        0
+      ],
+      [
+        1796726105.8,
+        "A",
+        1055,
+        0
+      ],
+      [
+        1796726106.85,
+        "A",
+        1037,
+        7
+      ],
+      [
+        1796726107.9,
+        "A",
+        1046,
+        0
+      ],
+      [
+        1796726108.94,
+        "A",
+        1046,
+        0
+      ],
+      [
+        1796726109.99,
+        "A",
+        1002,
+        12
+      ],
+      [
+        1796726111.03,
+        "A",
+        1003,
+        0
+      ],
+      [
+        1796726112.09,
+        "A",
+        994,
+        2
+      ],
+      [
+        1796726113.12,
+        "A",
+        988,
+        0
+      ],
+      [
+        1796726114.16,
+        "A",
+        986,
+        0
+      ],
+      [
+        1796726115.2,
+        "A",
+        994,
+        0
+      ],
+      [
+        1796726116.24,
+        "A",
+        994,
+        0
+      ],
+      [
+        1796726117.29,
+        "A",
+        991,
+        2
+      ],
+      [
+        1796726118.34,
+        "A",
+        1008,
+        3
+      ],
+      [
+        1796726119.38,
+        "A",
+        1008,
+        0
+      ],
+      [
+        1796726120.43,
+        "A",
+        1006,
+        20
+      ],
+      [
+        1796726121.47,
+        "A",
+        1329,
+        0
+      ],
+      [
+        1796726122.52,
+        "D",
+        972,
+        0
+      ],
+      [
+        1796726123.57,
+        "D",
+        9728,
+        8
+      ],
+      [
+        1796726124.61,
+        "D",
+        9725,
+        9
+      ],
+      [
+        1796726125.68,
+        "D",
+        9732,
+        9
+      ],
+      [
+        1796726126.73,
+        "D",
+        9733,
+        11
+      ],
+      [
+        1796726127.79,
+        "D",
+        10598,
+        12
+      ],
+      [
+        1796726128.85,
+        "F",
+        10940,
+        1
+      ],
+      [
+        1796726129.92,
+        "F",
+        11618,
+        0
+      ],
+      [
+        1796726130.97,
+        "G",
+        11634,
+        98
+      ],
+      [
+        1796726132.02,
+        "K",
+        10620,
+        0
+      ],
+      [
+        1796726133.07,
+        "K",
+        10620,
+        0
+      ],
+      [
+        1796726134.1,
+        "K",
+        10620,
+        0
+      ]
+    ],
+    "tests": {
+      "chat_seconds": 6.19,
+      "revision0": {
+        "contains_current": true,
+        "contains_previous": false,
+        "dimension": 1024
+      },
+      "allgemein": {
+        "contains_value": true,
+        "seconds": 0.36,
+        "template_found": true,
+        "runtime_model": "qwen3:14b",
+        "configured_base": "llama3.2:3b"
+      },
+      "aporia-pruefer": {
+        "contains_value": false,
+        "seconds": 0.53,
+        "template_found": true,
+        "runtime_model": "qwen3:14b",
+        "configured_base": "qwen3:14b"
+      },
+      "revision1": {
+        "contains_current": true,
+        "contains_previous": false,
+        "dimension": 1024
+      },
+      "remaining_after_delete": 0,
+      "remaining_models": 1
+    },
+    "spalten": [
+      "unixzeit_s",
+      "szenario",
+      "geraete_vram_MiB",
+      "geraete_gpu_prozent"
+    ],
+    "nachkontrolle": {
+      "geraete_vram_MiB": 1005,
+      "belegart": "separate Konsolenablesung nach Ende des Testrunners, außerhalb der gespeicherten Messreihe"
+    }
+  },
+  "fehler_ids": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05"
+  ],
+  "dienste": [
+    {
+      "id": "OpenWebUI",
+      "port": 8080,
+      "status": "kein Listener vor isoliertem Test"
+    },
+    {
+      "id": "Ollama",
+      "port": 11434,
+      "status": "kein Listener vor isoliertem Test"
+    },
+    {
+      "id": "FreeLLMAPI",
+      "port": 3001,
+      "status": "kein Listener vor isoliertem Test"
+    },
+    {
+      "id": "Open Terminal",
+      "port": 8001,
+      "status": "kein Listener vor isoliertem Test"
+    },
+    {
+      "id": "Musik",
+      "port": 8770,
+      "status": "kein Listener vor isoliertem Test"
+    }
+  ],
+  "versionen": {
+    "OpenWebUI": "0.13.5",
+    "Ollama": "0.31.1",
+    "Chroma": "1.5.9",
+    "Docker Engine": "29.10.1",
+    "Docker MCP": "0.44.3"
+  },
+  "berichte": [
+    "NEXUS_IST_STAND_2026-12-08.md",
+    "NEXUS_ARCHITEKTURAUDIT_2026-12-08.md"
+  ],
+  "ergaenzende_pruefung": "2026-12-08T21:01:35+01:00",
+  "rollendifferenz": {
+    "nur_assistent": [
+      "musik-studio"
+    ],
+    "nur_register": [
+      "lehrer"
+    ],
+    "gemeinsame_ids": 14
+  },
+  "installierte_nexus_skills": [
+    "aporia-sitzungsstart",
+    "baustein-zuerst",
+    "baustein-zyklus",
+    "context7-mcp",
+    "ki-zentrale-pflege"
+  ],
+  "isolierte_auftragspruefung": {
+    "test": "NEXUS/tests/ap0205_0206_test.py",
+    "sha256_dateibytes": "b797a268bc9681ca3c410be08442fad2551bad3b37bab0f138b394a77fb68ce5",
+    "bestanden": 32,
+    "gesamt": 32,
+    "modelle_aufgerufen": 0,
+    "datenhaltung": "temporäre SQLite-DB",
+    "wiederaufnahme": "Modul neu geladen, Prozess- und Artefaktstatus über Testfunktionen"
+  },
+  "planpositionen": [
+    {
+      "id": "AP01.01",
+      "anforderung": "Inventar wiederholbar machen",
+      "plan": "AP01/Bauplan.md",
+      "zeile": 118,
+      "abschlussbericht": "AP01/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        210
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP01.02",
+      "anforderung": "Bestehenden Starter erweitern",
+      "plan": "AP01/Bauplan.md",
+      "zeile": 119,
+      "abschlussbericht": "AP01/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        44,
+        50,
+        66
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP01.03",
+      "anforderung": "„Automatisch“ im Chat einrichten",
+      "plan": "AP01/Bauplan.md",
+      "zeile": 120,
+      "abschlussbericht": "AP01/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP01.04",
+      "anforderung": "Kontingentwechsel und Status liefern",
+      "plan": "AP01/Bauplan.md",
+      "zeile": 128,
+      "abschlussbericht": "AP01/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP01.03a",
+      "anforderung": "Bootstrap-Router",
+      "plan": "AP01/Bauplan.md",
+      "zeile": 134,
+      "abschlussbericht": "AP01/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        40,
+        66,
+        68,
+        72
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP01.03b",
+      "anforderung": "Modell- und Anbieterregister",
+      "plan": "AP01/Bauplan.md",
+      "zeile": 153,
+      "abschlussbericht": "AP01/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        119,
+        131,
+        153,
+        210
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP01.03c",
+      "anforderung": "Mehrstufiger Router auf Messwerten",
+      "plan": "AP01/Bauplan.md",
+      "zeile": 172,
+      "abschlussbericht": "AP01/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        192,
+        212
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP01.03d",
+      "anforderung": "Werkzeuge und Bestätigungen unter „Automatisch“",
+      "plan": "AP01/Bauplan.md",
+      "zeile": 191,
+      "abschlussbericht": "AP01/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        99,
+        123
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP01.03e",
+      "anforderung": "Transparenz und Entscheidungsprotokoll",
+      "plan": "AP01/Bauplan.md",
+      "zeile": 210,
+      "abschlussbericht": "AP01/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        68,
+        78
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP01.04a",
+      "anforderung": "Persistentes Kontingent- und Sperrbuch",
+      "plan": "AP01/Bauplan.md",
+      "zeile": 229,
+      "abschlussbericht": "AP01/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        40,
+        163
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP01.04b",
+      "anforderung": "Fehlerklassen und begrenzte Eskalation",
+      "plan": "AP01/Bauplan.md",
+      "zeile": 248,
+      "abschlussbericht": "AP01/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        176
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP02.01",
+      "anforderung": "Vorhandene Arbeitsgrenzen weiterverwenden",
+      "plan": "AP02/Bauplan.md",
+      "zeile": 15,
+      "abschlussbericht": "AP02/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP02.02",
+      "anforderung": "Gateway durchsetzen",
+      "plan": "AP02/Bauplan.md",
+      "zeile": 16,
+      "abschlussbericht": "AP02/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP02.03",
+      "anforderung": "Freigaben und Stopp umsetzen",
+      "plan": "AP02/Bauplan.md",
+      "zeile": 17,
+      "abschlussbericht": "AP02/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        46
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP02.04",
+      "anforderung": "Lesenden Musikstatus anbinden und Executor reparieren",
+      "plan": "AP02/Bauplan.md",
+      "zeile": 18,
+      "abschlussbericht": "AP02/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP02.05",
+      "anforderung": "Auftrags- und Artefaktvertrag umsetzen",
+      "plan": "AP02/Bauplan.md",
+      "zeile": 19,
+      "abschlussbericht": "AP02/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP02.06",
+      "anforderung": "Eine Auftragswarteschlange mit Lastgrenzen betreiben",
+      "plan": "AP02/Bauplan.md",
+      "zeile": 20,
+      "abschlussbericht": "AP02/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP02.01b",
+      "anforderung": "Datenklassen und Filter für persönliche Daten",
+      "plan": "AP02/Bauplan.md",
+      "zeile": 26,
+      "abschlussbericht": "AP02/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        19,
+        21,
+        94
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP02.03b",
+      "anforderung": "Auftragsgebundene Vorabfreigaben",
+      "plan": "AP02/Bauplan.md",
+      "zeile": 45,
+      "abschlussbericht": "AP02/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        19,
+        46
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP02.05a",
+      "anforderung": "Auftragsvertrag v1",
+      "plan": "AP02/Bauplan.md",
+      "zeile": 64,
+      "abschlussbericht": "AP02/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        19,
+        92
+      ],
+      "abnahme_im_audit": "TEILWEISE BESTÄTIGT · isolierte Vertragsprüfung"
+    },
+    {
+      "id": "AP02.06a",
+      "anforderung": "Persistente Warteschlange mit Abhängigkeiten und Ressourcen",
+      "plan": "AP02/Bauplan.md",
+      "zeile": 83,
+      "abschlussbericht": "AP02/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        19,
+        92
+      ],
+      "abnahme_im_audit": "TEILWEISE BESTÄTIGT · isolierte Warteschlange"
+    },
+    {
+      "id": "AP03.01",
+      "anforderung": "Agenten anbinden und zuweisen",
+      "plan": "AP03/Bauplan.md",
+      "zeile": 11,
+      "abschlussbericht": "AP03/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        48
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP03.02",
+      "anforderung": "Code per Prompt schreiben, integrieren und prüfen",
+      "plan": "AP03/Bauplan.md",
+      "zeile": 12,
+      "abschlussbericht": "AP03/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP03.03",
+      "anforderung": "Skills einmal pflegen",
+      "plan": "AP03/Bauplan.md",
+      "zeile": 13,
+      "abschlussbericht": "AP03/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP03.04",
+      "anforderung": "Wissensabgleich an den Originalquellen reparieren",
+      "plan": "AP03/Bauplan.md",
+      "zeile": 14,
+      "abschlussbericht": "AP03/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP03.05",
+      "anforderung": "Natürlichen Sprachdialog abnehmen",
+      "plan": "AP03/Bauplan.md",
+      "zeile": 15,
+      "abschlussbericht": "AP03/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP03.06",
+      "anforderung": "Qualitätsstufen und Lernen aus Korrekturen dokumentieren",
+      "plan": "AP03/Bauplan.md",
+      "zeile": 16,
+      "abschlussbericht": "AP03/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        132,
+        134
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP03.07",
+      "anforderung": "Website bauen und Entwicklungsstand auf GitHub pflegen",
+      "plan": "AP03/Bauplan.md",
+      "zeile": 20,
+      "abschlussbericht": "AP03/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP03.08",
+      "anforderung": "Sicherheitslücken in eigenem Code finden und Korrekturen vorbereiten",
+      "plan": "AP03/Bauplan.md",
+      "zeile": 21,
+      "abschlussbericht": "AP03/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP03.09",
+      "anforderung": "Auftragsverständnis aus dem Kontext und passende Antworten",
+      "plan": "AP03/Bauplan.md",
+      "zeile": 22,
+      "abschlussbericht": "AP03/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP03.01b",
+      "anforderung": "Agentenregister",
+      "plan": "AP03/Bauplan.md",
+      "zeile": 28,
+      "abschlussbericht": "AP03/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        19,
+        63
+      ],
+      "abnahme_im_audit": "FEHLERHAFT · F04 Registerabgleich"
+    },
+    {
+      "id": "AP03.03b",
+      "anforderung": "Skill-Register und Auswahl nach Bedarf",
+      "plan": "AP03/Bauplan.md",
+      "zeile": 47,
+      "abschlussbericht": "AP03/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        19,
+        152,
+        154
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP03.04b",
+      "anforderung": "Wissensarten und gezielter Abruf",
+      "plan": "AP03/Bauplan.md",
+      "zeile": 66,
+      "abschlussbericht": "AP03/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        19,
+        46,
+        152,
+        155
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP03.06a",
+      "anforderung": "Ursachenbezogene Fehlerbewertung",
+      "plan": "AP03/Bauplan.md",
+      "zeile": 85,
+      "abschlussbericht": "AP03/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        19,
+        138,
+        140
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP03.06b",
+      "anforderung": "Lehrer-Schüler-Prüfung und Lernstufen",
+      "plan": "AP03/Bauplan.md",
+      "zeile": 104,
+      "abschlussbericht": "AP03/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        141
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP03.06c",
+      "anforderung": "Leistungsbuch und Agentenauslese",
+      "plan": "AP03/Bauplan.md",
+      "zeile": 123,
+      "abschlussbericht": "AP03/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        142
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP03.09a",
+      "anforderung": "Auftragsprofil aus dem Kontext",
+      "plan": "AP03/Bauplan.md",
+      "zeile": 142,
+      "abschlussbericht": "AP03/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        19,
+        21,
+        90
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP03.09b",
+      "anforderung": "Gedächtnisarchitektur",
+      "plan": "AP03/Bauplan.md",
+      "zeile": 161,
+      "abschlussbericht": "AP03/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        46,
+        152,
+        156
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP03.10",
+      "anforderung": "NEXUS-Benchmark",
+      "plan": "AP03/Bauplan.md",
+      "zeile": 180,
+      "abschlussbericht": "AP03/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        19,
+        104,
+        150
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP04.01",
+      "anforderung": "Audio erzeugen und prüfen",
+      "plan": "AP04/Bauplan.md",
+      "zeile": 15,
+      "abschlussbericht": "AP04/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        37,
+        41
+      ],
+      "abnahme_im_audit": "TEILWEISE BESTÄTIGT · historischer Render"
+    },
+    {
+      "id": "AP04.02",
+      "anforderung": "Blender-Asset per Prompt erstellen und exportieren",
+      "plan": "AP04/Bauplan.md",
+      "zeile": 16,
+      "abschlussbericht": "AP04/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP04.03",
+      "anforderung": "Unreal-Szenen per Prompt bearbeiten, importieren und bauen",
+      "plan": "AP04/Bauplan.md",
+      "zeile": 17,
+      "abschlussbericht": "AP04/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP04.04",
+      "anforderung": "Fachliche Prüfwerte übergeben",
+      "plan": "AP04/Bauplan.md",
+      "zeile": 18,
+      "abschlussbericht": "AP04/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP04.05",
+      "anforderung": "Audacity per Prompt für Tonbearbeitung anbinden",
+      "plan": "AP04/Bauplan.md",
+      "zeile": 19,
+      "abschlussbericht": "AP04/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        37
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP04.06",
+      "anforderung": "Fachliche Qualitätsprofile und Prüfschritte (Planung 06.12.2026)",
+      "plan": "AP04/Bauplan.md",
+      "zeile": 21,
+      "abschlussbericht": "AP04/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        21,
+        23
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP05.01",
+      "anforderung": "ComfyUI-Workflows per Prompt erstellen und verbessern",
+      "plan": "AP05/Bauplan.md",
+      "zeile": 15,
+      "abschlussbericht": "AP05/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        33
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP05.02",
+      "anforderung": "ComfyUI-Aufträge und Ausgaben abbilden",
+      "plan": "AP05/Bauplan.md",
+      "zeile": 16,
+      "abschlussbericht": "AP05/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP05.03",
+      "anforderung": "Videogenerierung in Stufen abnehmen",
+      "plan": "AP05/Bauplan.md",
+      "zeile": 17,
+      "abschlussbericht": "AP05/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        33
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP05.04",
+      "anforderung": "FFmpeg-Schnitt und Bedienung von DaVinci Resolve per Prompt abnehmen",
+      "plan": "AP05/Bauplan.md",
+      "zeile": 18,
+      "abschlussbericht": "AP05/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP05.05",
+      "anforderung": "Medienübergabe und Ressourcenprofil vervollständigen",
+      "plan": "AP05/Bauplan.md",
+      "zeile": 19,
+      "abschlussbericht": "AP05/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP05.06",
+      "anforderung": "Krita per Prompt für Bildbearbeitung anbinden",
+      "plan": "AP05/Bauplan.md",
+      "zeile": 20,
+      "abschlussbericht": "AP05/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP05.07",
+      "anforderung": "Fachliche Qualitätsprofile und Prüfschritte (Planung 06.12.2026)",
+      "plan": "AP05/Bauplan.md",
+      "zeile": 22,
+      "abschlussbericht": "AP05/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        19,
+        21
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP06.01",
+      "anforderung": "Geprüfte Modelle für den Verkauf bündeln",
+      "plan": "AP06/Bauplan.md",
+      "zeile": 11,
+      "abschlussbericht": "AP06/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP06.02",
+      "anforderung": "YouTube, TikTok, Instagram und Facebook für eigene Kanäle anbinden",
+      "plan": "AP06/Bauplan.md",
+      "zeile": 12,
+      "abschlussbericht": "AP06/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP06.03",
+      "anforderung": "Aktienanalyse und kleine Kauf-/Verkaufsorders stufenweise anbinden",
+      "plan": "AP06/Bauplan.md",
+      "zeile": 13,
+      "abschlussbericht": "AP06/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP06.04",
+      "anforderung": "Betriebsansicht und visuelle Berichte erzeugen",
+      "plan": "AP06/Bauplan.md",
+      "zeile": 14,
+      "abschlussbericht": "AP06/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        19,
+        21
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP06.05",
+      "anforderung": "Eigene Verbesserungen und Updates kontrolliert übernehmen",
+      "plan": "AP06/Bauplan.md",
+      "zeile": 15,
+      "abschlussbericht": "AP06/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [
+        19,
+        21
+      ],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP06.06",
+      "anforderung": "Den integrierten Kernbetrieb abnehmen",
+      "plan": "AP06/Bauplan.md",
+      "zeile": 16,
+      "abschlussbericht": "AP06/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    },
+    {
+      "id": "AP06.07",
+      "anforderung": "Märkte und Einnahmemöglichkeiten untersuchen",
+      "plan": "AP06/Bauplan.md",
+      "zeile": 17,
+      "abschlussbericht": "AP06/Abschlussbericht.md",
+      "erwaehnt_in_zeilen": [],
+      "abnahme_im_audit": "NICHT GETESTET · vollständige Einzelabnahme"
+    }
+  ],
+  "befunde": [
+    {
+      "id": "F01",
+      "prioritaet": "P1",
+      "status": "FEHLERHAFT",
+      "nachweis": "Isolierter Sync-Fehlerpfad, Erfolgszähler 1 trotz fehlgeschlagenem Remove"
+    },
+    {
+      "id": "F02",
+      "prioritaet": "P1",
+      "status": "TEILWEISE BESTÄTIGT",
+      "nachweis": "Verarbeitung und Chat-Timeouts historisch zeitgleich, Kausalität offen"
+    },
+    {
+      "id": "F03",
+      "prioritaet": "P1",
+      "status": "FEHLERHAFT",
+      "nachweis": "15 gespeicherte Nachrichten mit Fehlerfeld, Ursachen teilweise offen"
+    },
+    {
+      "id": "F04",
+      "prioritaet": "P1",
+      "status": "FEHLERHAFT",
+      "nachweis": "musik-studio fehlt im Rollenregister, Abweichung vom vorhandenen Registertest E2"
+    },
+    {
+      "id": "F05",
+      "prioritaet": "P1",
+      "status": "FEHLERHAFT",
+      "nachweis": "Isolierte Team-Pipe und Warteschlange: MAENGEL, Status erledigt, Ergebnisreferenz leer"
+    }
+  ],
+  "frontend_versuch": {
+    "produktiver_http_zugriff": "NICHT VERFÜGBAR",
+    "windows_fehler": 10061,
+    "tests_collection_angelegt": false
+  },
+  "pruefung_registrierter_schnittstellen": {
+    "db_implementierungen_identisch_zur_quelle": 12,
+    "tool_methodennamen_identisch": 83,
+    "gepruefte_modul_hashes": 82,
+    "testumfang": "Registrierung und Methodenbezeichner, kein Aufruf sämtlicher Methoden"
+  },
+  "http_routen": [
+    {
+      "modul": "musik_api",
+      "methode": "GET",
+      "route": "/nexus/openapi.json",
+      "funktion": "nexus_openapi",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "musik_api",
+      "methode": "POST",
+      "route": "/stimme",
+      "funktion": "stimme",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "musik_api",
+      "methode": "GET",
+      "route": "/stimme/sprecher",
+      "funktion": "sprecherliste",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "musik_api",
+      "methode": "POST",
+      "route": "/musik",
+      "funktion": "musik",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "musik_api",
+      "methode": "POST",
+      "route": "/sfx",
+      "funktion": "sfx",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "musik_api",
+      "methode": "POST",
+      "route": "/anpassen",
+      "funktion": "anpassen",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "musik_api",
+      "methode": "POST",
+      "route": "/bearbeiten",
+      "funktion": "bearbeiten",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "musik_api",
+      "methode": "POST",
+      "route": "/analyse",
+      "funktion": "analyse",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "musik_api",
+      "methode": "POST",
+      "route": "/trennen",
+      "funktion": "trennen",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "musik_api",
+      "methode": "GET",
+      "route": "/suche",
+      "funktion": "suche",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "musik_api",
+      "methode": "GET",
+      "route": "/status",
+      "funktion": "status",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "musik_api",
+      "methode": "POST",
+      "route": "/entladen",
+      "funktion": "entladen",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "musik_api",
+      "methode": "GET",
+      "route": "/datei/{pfad:path}",
+      "funktion": "datei",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "musik_api",
+      "methode": "POST",
+      "route": "/projekte/{projekt}/sprache",
+      "funktion": "generate_speech",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "musik_api",
+      "methode": "POST",
+      "route": "/projekte/{projekt}/sfx",
+      "funktion": "generate_sound_effect",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "musik_api",
+      "methode": "POST",
+      "route": "/projekte/{projekt}/musik",
+      "funktion": "generate_music",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "musik_api",
+      "methode": "POST",
+      "route": "/studio/echt",
+      "funktion": "studio_echt",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "musik_api",
+      "methode": "POST",
+      "route": "/studio/veredeln",
+      "funktion": "studio_veredeln",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "nexus_api",
+      "methode": "GET",
+      "route": "/audio/{projekt}/{pfad:path}",
+      "funktion": "nexus_audio_abrufen",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "nexus_api",
+      "methode": "GET",
+      "route": "/status",
+      "funktion": "nexus_audio_status",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "nexus_api",
+      "methode": "POST",
+      "route": "/projekte",
+      "funktion": "create_audio_project",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "nexus_api",
+      "methode": "GET",
+      "route": "/projekte",
+      "funktion": "list_audio_projects",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "nexus_api",
+      "methode": "GET",
+      "route": "/projekte/{projekt}",
+      "funktion": "open_audio_project",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "nexus_api",
+      "methode": "PUT",
+      "route": "/projekte/{projekt}/timeline",
+      "funktion": "save_audio_timeline",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "nexus_api",
+      "methode": "POST",
+      "route": "/projekte/{projekt}/audio",
+      "funktion": "import_audio",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "nexus_api",
+      "methode": "POST",
+      "route": "/analyse",
+      "funktion": "analyze_audio",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "nexus_api",
+      "methode": "POST",
+      "route": "/projekte/{projekt}/lmms",
+      "funktion": "create_lmms_project",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "nexus_api",
+      "methode": "POST",
+      "route": "/projekte/{projekt}/midi",
+      "funktion": "generate_midi",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "nexus_api",
+      "methode": "POST",
+      "route": "/projekte/{projekt}/lmms/{datei_id}/spuren",
+      "funktion": "render_lmms_tracks",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "nexus_api",
+      "methode": "POST",
+      "route": "/projekte/{projekt}/lmms/{datei_id}/mix",
+      "funktion": "render_lmms_mix",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "nexus_api",
+      "methode": "GET",
+      "route": "/mikrofone",
+      "funktion": "list_audio_devices",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "nexus_api",
+      "methode": "POST",
+      "route": "/projekte/{projekt}/aufnahme",
+      "funktion": "open_voice_recorder",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "nexus_api",
+      "methode": "GET",
+      "route": "/aufnahme/{projekt}",
+      "funktion": "nexus_aufnahme_seite",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "nexus_api",
+      "methode": "POST",
+      "route": "/aufnahme/{projekt}/take",
+      "funktion": "nexus_take_speichern",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "nexus_api",
+      "methode": "POST",
+      "route": "/projekte/{projekt}/stimmvarianten",
+      "funktion": "process_voice_variants",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "nexus_api",
+      "methode": "POST",
+      "route": "/projekte/{projekt}/stimmvarianten/uebernehmen",
+      "funktion": "select_voice_variant",
+      "status": "BESTÄTIGT: Deklaration"
+    },
+    {
+      "modul": "nexus_api",
+      "methode": "POST",
+      "route": "/projekte/{projekt}/export",
+      "funktion": "export_davinci_package",
+      "status": "BESTÄTIGT: Deklaration"
+    }
+  ]
+}

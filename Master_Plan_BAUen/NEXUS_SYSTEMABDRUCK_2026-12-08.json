@@ -5241,5 +5241,43 @@
       "funktion": "export_davinci_package",
       "status": "BESTÄTIGT: Deklaration"
     }
-  ]
+  ],
+  "s0_2026_12_09": {
+    "status": "TEILWEISE BESTÄTIGT",
+    "test_transport": "isolierter Adapter, persistentes Chroma",
+    "basis_abruf": "bernstein",
+    "delta_abruf": "petrol",
+    "wiederholung_schreibaufrufe": 0,
+    "eintraege_nach_wiederholung": 1,
+    "abruf_nach_prozessneustart": true,
+    "lernauftrag_im_geprueften_pfad": false,
+    "produktive_lernwarteschlange_geprueft": false,
+    "anderer_berechtigter_empfaenger_geprueft": false,
+    "uebermittlung_an_nexus": "vollständiger Projektbericht und Delta lokal zur automatischen Übernahme vorgemerkt",
+    "delta": "NEXUS_S0_DELTA_2026-12-09.md",
+    "synthetische_uebermittlung_live": {
+      "status": "BESTÄTIGT",
+      "aufruf": "OpenWebUI API",
+      "korrekte_treffer_je_revision": 1,
+      "wiederholung_schreibaufrufe": 0,
+      "tests_sammlung_bereinigt": true
+    }
+  },
+  "v0a_2026_12_09": {
+    "status": "TEILWEISE BESTÄTIGT",
+    "umfang": "isolierter Komponentenpilot",
+    "simulierte_freigabe": true,
+    "abruf_nach_prozesswechsel": true,
+    "deterministische_anwendung": true,
+    "widerruf_geprueft": true,
+    "rollenluecke": "interner Abruf bei fehlender Rolle; Korrektur nur in temporärer Kopie geprüft",
+    "offen": [
+      "automatische Kandidatenerzeugung",
+      "unabhängige Prüfung",
+      "zweiter authentifizierter Verbraucher",
+      "automatischer Berichtimport"
+    ],
+    "pilot": "nexus_v0a_pilot.py"
+  },
+  "masterplan": "MASTERPLAN_NEXUS_COLLABORATION_LEARNING_V3.2.md"
 }

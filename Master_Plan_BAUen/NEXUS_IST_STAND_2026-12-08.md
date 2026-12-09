@@ -23,3 +23,11 @@ Ein Teamauftrag kann trotz Prüfurteil „MAENGEL“ und fehlender Ergebnisrefer
 | Fehler | 5 Befundgruppen. F01 und F05 isoliert reproduziert, F04 per Registervergleich bestätigt. F02 und F03 betreffen historische Vorfälle mit teilweise offener Ursache. |
 | Architektur | Sechs wesentliche Überschneidungen und vier Kopplungsprobleme im Detailbericht. Kein hier bestätigter P0-Befund. |
 | Abnahme | TEILWEISE BESTÄTIGT. Offene Produktiv-, Last- und Langzeitszenarien im Detailbericht. Keine Implementierungsfreigabe. |
+
+## Ergänzung vom 9. Dezember 2026
+
+S0 bestätigte im isolierten Chroma-Index den Abruf von Ausgangsrevision und Delta, die unveränderte Wiederholung ohne neuen Eintrag sowie den Abruf nach Prozessneustart. Im anschließenden Live-Test nahm OpenWebUI beide synthetischen Revisionen an und lieferte pro Revision genau einen korrekten Treffer. Bei Wiederholung gab es keine weiteren Schreibaufrufe. Der Abruf mit einem zweiten berechtigten Konto und die automatische Übernahme des vollständigen Berichts bleiben offen. Die Übergabe liegt im Projektverzeichnis. [S0-Delta](NEXUS_S0_DELTA_2026-12-09.md)
+
+## Planung und V0a
+
+Der isolierte V0a-Pilot belegt Fehlernachweis, simulierte Freigabe, Abruf nach Prozesswechsel, kontrollierte Anwendung und Widerruf. Die Korrektur für den internen Abruf ohne Rollenangabe wurde in einer temporären Kopie geprüft. Automatische Kandidatenerzeugung, unabhängige Prüfung und Anwendung über eine zweite authentifizierte Rolle stehen aus. Die Reihenfolge und Abnahmebedingungen stehen im [Masterplan V3.2](MASTERPLAN_NEXUS_COLLABORATION_LEARNING_V3.2.md). Die Ergebnisse stehen im [S0- und V0a-Delta](NEXUS_S0_DELTA_2026-12-09.md).

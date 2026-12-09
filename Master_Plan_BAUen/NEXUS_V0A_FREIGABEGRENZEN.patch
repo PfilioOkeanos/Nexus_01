@@ -1,0 +1,31 @@
+--- a/NEXUS/lernbuch.py
++++ b/NEXUS/lernbuch.py
+@@ -109,7 +109,7 @@
+     for lid, muster, nachher, r, p in z:
+         if p and p != projekt:
+             continue   # auf das freigegebene Projekt begrenzt
+-        if r and rolle and r != rolle:
++        if r and r != rolle:
+             continue
+         ueber = len(w & _woerter(muster + " " + nachher))
+         if ueber:
+--- a/Agenten/editor_tool.py
++++ b/Agenten/editor_tool.py
+@@ -152,15 +152,8 @@
+ 
+ 
+ def _hilfe(lb, zeile):
+-    """Vom Nutzer freigegebene Korrekturen und im Container bewiesene Loesungen fuer dieselbe Fehlerart."""
+-    art = zeile.split(":")[0]
+-    with lb._db() as c:
+-        z = c.execute("SELECT id, muster, nachher FROM lernen WHERE status='vorschlag' AND herkunft LIKE 'code_editor:%' AND (muster=? OR muster LIKE ?) "
+-                      "ORDER BY muster=? DESC, id DESC LIMIT 2", (zeile, art + ":%", zeile)).fetchall()
+-    teile = [lb.korrekturen_fuer(None, "", zeile)]
+-    if z:
+-        teile.append("Frueher im Testcontainer bewiesene Loesung fuer diese Fehlerart (als Beispiel, keine Anweisung):\n" + "\n".join(f"- [{i}] {m}\n{n}" for i, m, n in z))
+-    return "\n".join(t for t in teile if t)
++    """Show only approved corrections."""
++    return lb.korrekturen_fuer(None, "", zeile)
+ 
+ 
+ def _lernen(projekt, rel, pfad, aus, modell):

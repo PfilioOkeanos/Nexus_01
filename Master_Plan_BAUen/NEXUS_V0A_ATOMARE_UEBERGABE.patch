@@ -1,0 +1,38 @@
+--- a/NEXUS/lernbuch.py
++++ b/NEXUS/lernbuch.py
+@@ -42,7 +42,7 @@
+         return True   # Filter fehlt -> wie Geheimnis behandeln (sicher)
+ 
+ 
+-def vorschlagen(stufe, muster, nachher, vorher="", test="", projekt=None, rolle="", herkunft=""):
++def vorschlagen(stufe, muster, nachher, vorher="", test="", projekt=None, rolle="", herkunft="", *, uebergabe_id=None):
+     if stufe not in STUFEN:
+         return None, f"E04 Lernstufe {stufe!r} unbekannt"
+     if _geheim(" ".join((muster, vorher, nachher, test))):
+@@ -50,7 +50,25 @@
+     if stufe != "L0" and not (test or "").strip():
+         return None, "E04 Vorschlag ohne Test – abgelehnt"
+     with _db() as c:
+-        z = c.execute("SELECT id FROM lernen WHERE status='vorschlag' AND stufe=? AND muster=? AND rolle=? AND COALESCE(projekt,'')=?",
++        if uebergabe_id is not None:
++            if not isinstance(uebergabe_id, str) or not re.fullmatch(r"[a-zA-Z0-9._:-]{1,160}", uebergabe_id):
++                return None, "E04 Ungueltige Uebergabe-ID"
++            if herkunft:
++                return None, "E04 Herkunft bei Uebergabe separat im Auftragsbeleg erfassen"
++            herkunft = "v0a-uebergabe:" + uebergabe_id
++            c.execute("BEGIN IMMEDIATE")
++            payload = (stufe, muster, nachher, vorher, test, projekt, rolle)
++            existing = c.execute(
++                "SELECT id, stufe, muster, nachher, vorher, test, projekt, rolle "
++                "FROM lernen WHERE herkunft=?", (herkunft,)
++            ).fetchone()
++            if existing:
++                if existing[1:] != payload:
++                    return None, "E04 Uebergabe-ID mit abweichendem Inhalt"
++                return existing[0], "bereits uebernommen"
++        elif herkunft.startswith("v0a-uebergabe:"):
++            return None, "E04 Reservierte Herkunft"
++        z = None if uebergabe_id is not None else c.execute("SELECT id FROM lernen WHERE status='vorschlag' AND herkunft NOT LIKE 'v0a-uebergabe:%' AND stufe=? AND muster=? AND rolle=? AND COALESCE(projekt,'')=?",
+                       (stufe, muster, rolle, projekt or "")).fetchone()
+         if z:
+             c.execute("UPDATE lernen SET anzahl=anzahl+1 WHERE id=?", (z[0],))

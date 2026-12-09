@@ -49,3 +49,83 @@ KOL-F01 ist mit dem aktuellen Nachweisstand fortgeschrieben. KOL-F02/V0a wartet 
 
 **Nächster kleinster Änderungsschritt.** Im isolierten Pilot die Auswahl so korrigieren, dass ein rollengebundener Eintrag nur bei übereinstimmender Rolle erscheint. Danach gleiche, fremde und fehlende Rolle sowie globale Regeln und Widerruf erneut prüfen. Parallel den realen Zugangspfad auf eine vertrauenswürdige Projekt- und Rollenauflösung prüfen. Der Projektbericht samt Delta bleibt lokal vorgemerkt. Produktive Freigabe und vollständige V0a-Abnahme stehen aus.
 Die vorgeschlagene Rollenprüfung wurde anschließend in einer temporären Kopie des Lernbuchs getestet. Der vollständige Komponentenpilot bestand. Fehlende und fremde Rollen erhielten keine rollengebundene Regel. Globale Regeln blieben beim rollenlosen Editor-Aufruf abrufbar. Der Widerruf wirkte weiterhin. Die Änderung ist als geprüfter Vorschlag dokumentiert und noch nicht produktiv übernommen.
+
+## Zwischenbericht · V0a AP08–AP09 · Editorpfad und Freigabe
+
+**Ziel und Planung.** Nach V3.2, 03.02 und AP08, soll der vorhandene Editor einen tatsächlich beobachteten Fehler in einen Lernkandidaten überführen. Wiederverwendet werden Editor, Fehlerbuch, Lernbuch und administrativer Bestätigungsdialog.
+
+**Verstehen und umsetzen.** Ein isolierter Komponententest führte den vorhandenen Editor-Lernpfad und die unveränderte Freigabemethode mit temporärer SQLite-Datenbank aus. Ein Python-Prozess verwarf den JSON-String im Feld anzahl. Ein korrigierter Lauf mit Ganzzahl bestand. Der Editor erzeugte automatisch einen Lernvorschlag. Die Freigabemethode wies einen Benutzer ohne Adminrolle sowie eine abgelehnte Dialogbestätigung ab. Nach simulierter Adminbestätigung war die Regel über das Lernbuch für eine andere übergebene Rollen-ID abrufbar. Die Identität wurde im Test übergeben. Ein authentifizierter OpenWebUI-Dialog und eine zweite interaktive Sitzung sind noch nachzuweisen. Der erste Lauf meldete nach den funktionalen Prüfungen einen Windows-Dateisperrfehler beim Aufräumen, das Pilotverzeichnis wurde nach Prozessende bereinigt.
+
+**Prüfen, verbessern und absichern.** Der Editor zeigte einen Kandidaten vor Freigabe über seine interne Fehlerhilfe als Beispiel an. Zusammen mit dem früheren Befund zum Abruf ohne Rollen-ID ergibt sich die Änderung in NEXUS_V0A_FREIGABEGRENZEN.patch. Die Korrektur nutzt für die Editorhilfe die vorhandene freigegebene Sicht des Lernbuchs und verlangt für rollengebundene Hinweise eine passende Rollen-ID. Die temporäre Kopie bestand die Prüfungen für zurückgehaltene Vorschläge, freigegebene globale Regeln, passende, abweichende und fehlende Rollen-ID sowie Widerruf. Der Patch ist zur unabhängigen Prüfung hinterlegt. Die produktive Registrierung der Editor-Tools und die produktive Lernkonfiguration wurden nicht geändert.
+
+**Status und nächste Aktion.** Kandidatenerzeugung durch einen bestehenden NEXUS-Erzeuger ist im Komponententest bestätigt. Fachliche Prüfung des Pilotartefakts erfolgte deterministisch. Ausstehend sind ein unabhängiger Durchlauf, eine authentifizierte Freigabe, der Aufgabenlauf eines zweiten berechtigten Verbrauchers und die automatische Übernahme dieser Übergabe mit Revisionsbeleg. Der Editor erzeugt derzeit allgemeine Vorschläge und hält das Paar aus Fehler und Korrektur vorläufig im Prozessspeicher. Der Pilot kann daher weder projektbezogene Aufnahme noch Wiederaufnahme vor der Kandidatenerstellung bestätigen. Für den nächsten Lauf nur synthetische, freigabefähige Daten im isolierten Projekt verwenden. Der V0a-Stand bleibt teilweise bestätigt. Übergabe-ID NEXUS-V0A-20261209-EDITOR, lokal zur Übernahme vorgemerkt. Basisrevision des Projektberichts ist 9b541bf.
+
+## Zwischenbericht · AP09 · Wiederaufnahme und erneute Patchprüfung
+
+**Ziel und Planung.** Den Neustart vor der Kandidatenerzeugung prüfen und den bereits vorhandenen Freigabe-Patch gegen den aktuellen Quellstand erneut testen. Grundlage sind Masterplan V3.2, 03.04, AP09 und 21.05.
+
+**Verstehen und prüfen.** Derselbe JSON-Pilot wurde mit dem bestehenden Editorpfad in drei getrennten Python-Prozessen und mit gemeinsamer temporärer SQLite-Datenbank ausgeführt. Nur der dritte Lauf führte Fehler und Korrektur im selben Prozess aus.
+
+| Probe | Kandidaten | Beobachtung |
+|---|---:|---|
+| Prozess 1 · Fehler | 0 | Der Fehler wurde erfasst. |
+| Prozess 2 · Nach Neustart korrigiert | 0 | Der korrekte Lauf wurde dem vorherigen Fehler nicht zugeordnet. |
+| Kontrolllauf · Fehler und Korrektur im selben Prozess | 1 | Der bestehende Pfad erzeugte den Kandidaten. |
+
+Der Editor korreliert Dateipfad, Fehlerzeile und vorherigen Inhalt über OFFEN im Prozessspeicher. Die gespeicherte Fehlerreferenz stellt diese Zuordnung nicht wieder her. Das ist der bestätigte Blocker für die Wiederaufnahme vor der Kandidatenerzeugung. Bereits gespeicherte Kandidaten waren im früheren Pilot nach einem Prozesswechsel abrufbar.
+
+**Verbessern und absichern.** Der vorhandene Freigabe-Patch wurde in einer temporären Kopie des aktuellen Quellstands angewendet. Auf Windows benötigte die Kontextprüfung wegen der unterschiedlichen Zeilenenden die Git-Option für tolerante Leerraumprüfung. Der Funktionslauf bestätigte, dass Editorhilfe nur freigegebene Regeln liefert, globale Regeln weiterhin verfügbar bleiben, Rollen- und Projektgrenzen greifen und ein Widerruf wirksam ist. Die Testdaten wurden mit den temporären Verzeichnissen bereinigt.
+
+**Kleinste nächste Änderung.** Im vorhandenen Auftragsweg einen wiederaufnehmbaren Bezug von Fehler-ID und freigegebener Arbeitskopie zur Korrektur speichern. Vor Kandidatenanlage die Basisrevision, aktuelle Berechtigung und Validatorbelege prüfen. Wiederholungen anhand derselben Fehler- und Korrekturreferenz erkennen. Der vorgeschlagene Nachweis umfasst Neustart zwischen Fehler und Korrektur, zweimalige Zustellung, Verwechslung zweier Projekte und widerrufenen Zugriff. Eine neue Datenbank oder Speicherung ungeprüfter Quelltexte wurde für diesen Schritt nicht angesetzt.
+
+**Übergabestatus.** NEXUS-V0A-20261209-RESTART, Basis 9b541bf, lokal vorgemerkt. V0a bleibt teilweise bestätigt. Die Änderung zur Wiederaufnahme ist entworfen. Produktive Freigabe, unabhängige Abnahme und der authentifizierte zweite Verbraucher sind weiterhin offen.
+
+## Zwischenbericht · AP09 · Dauerhafter Fehlerbezug im V0a-Pilot
+
+**Ziel, Planung und Struktur.** Der erweiterte Pilot nutzt den bestehenden Auftrags-Checkpoint für Fehlerbuch-ID, Referenz auf eine isolierte Arbeitskopie und SHA-256 der fehlerhaften Basisrevision. Das Lernbuch speichert die Herkunft aus Auftrag, Fehler und korrigierter Revision. Diese Herkunft dient im seriellen Pilot als Empfangsreferenz. Es gibt keine zusätzliche Datenbank.
+
+**Umsetzung und Prüfung.** Prozess 1 validierte die fehlerhafte JSON-Datei und schrieb die Belege in den dauerhaft gespeicherten Auftrag. Prozess 2 lud Auftrag und Referenzen aus derselben temporären Datenbank, prüfte die Basis und validierte die korrigierte Datei. Zwei identische Zustellungen lieferten dieselbe Kandidaten-ID. Das Lernbuch enthielt genau einen Vorschlag. Prozess 3 las die nach simulierter Freigabe gespeicherte Regel, wendete sie auf eine neue Eingabe an und prüfte den Widerruf. Alle drei Prozesse liefen erfolgreich. Die temporären Daten wurden bereinigt.
+
+**Grenzen und nächster Schritt.** Der Pilot verwendet feste Testidentitäten. Die Produktionsintegration muss aktuelle Berechtigungen aus dem authentifizierten Auftragskontext beziehen und die Deduplizierung atomar machen. Der serielle Herkunftsabgleich ist kein Nachweis für konkurrierende Zustellung. Die produktive Editorfunktion verwendet weiterhin ihren flüchtigen Fehlerzustand. Der frühere Befund zum Abruf ohne Rollen-ID bleibt im unveränderten Bestand sichtbar und ist durch den vorbereiteten Patch gesondert abgesichert.
+
+**Übergabe.** NEXUS-V0A-20261209-CHECKPOINT, Basis 9b541bf, lokal vorgemerkt. Nächster Abnahmeschritt ist die Integration am tatsächlichen Editor-Auftrag mit authentifizierter Rolle und atomarer Wiederholung, anschließend unabhängiger Durchlauf.
+
+## Zwischenbericht · AP09 / T118 · Gleichzeitige Zustellung
+
+**Ziel und Umsetzung.** Im bestehenden Lernbuch eine optionale, stabile Übergabe-ID prüfen. Der Entwurf verwendet die vorhandene SQLite-Tabelle und das Feld herkunft. Eine unmittelbare SQLite-Schreibtransaktion sperrt die Prüfung und Kandidatenanlage gemeinsam. Gleiche ID und gleicher Inhalt geben die bestehende Kandidaten-ID zurück. Gleiche ID und geänderter Inhalt ergeben einen Konflikt. Der bisherige Aufruf bleibt ohne Übergabe-ID verfügbar.
+
+**Prüfergebnis.** Sechs getrennte Python-Prozesse starteten über eine gemeinsame Testschranke und übermittelten dieselbe Korrektur an eine temporäre Kopie des Lernbuchs. Alle erhielten dieselbe Kandidaten-ID. Die Datenbank enthielt einen Kandidaten. Eine erneute Zustellung nach simulierter Freigabe gab ebenfalls dieselbe ID zurück. Abweichender Inhalt mit derselben ID wurde abgewiesen. Die temporären Daten wurden bereinigt.
+
+**Einordnung und nächste Aktion.** T118 ist für die Kandidatenanlage teilweise nachgewiesen. Die neue Schnittstelle ist als NEXUS_V0A_ATOMARE_UEBERGABE.patch abgelegt. Für die Abnahme fehlt der Aufruf durch den tatsächlichen Editor-Auftrag mit serverseitig bestimmter Projekt- und Rollenidentität und dauerhaftem Übernahmebeleg. Der Konflikttest umfasst die Lernbuchoperation. Berichtimport, Einbettung und Wiederanlauf während der Indexierung sind noch offen. Übergabe NEXUS-V0A-20261209-ATOMIC, Basis 9b541bf, lokal vorgemerkt.
+
+## Zwischenbericht · AP08/AP09 · Integrierter Lernbuch- und Auftragsnachweis
+
+**Ziel und Umsetzung.** Der vorhandene Pilot wendet jetzt beide geprüften Patches auf eine temporäre Kopie des aktuellen NEXUS-Quellstands an. Die serielle Abfrage des Lernbuchs vor der Kandidatenanlage wurde durch den atomaren Aufruf mit stabiler Übergabe-ID ersetzt. Die ID bindet Auftrag und Fehler. Der Validatornachweis enthält die Prüfsumme der Korrektur. Der vorhandene Auftrags-Checkpoint führt Übergabeinhalt und Kandidaten-ID als Übernahmebeleg. Der Status des Fachauftrags wird dabei nicht als fachlich abgeschlossen gesetzt.
+
+**Geprüft.** Drei getrennte Prozesse führten Fehlererfassung, Wiederaufnahme mit Kandidatenanlage, simulierte Freigabe und Folgeauftrag aus. Der dritte Prozess las den Übernahmebeleg aus SQLite. Die identische Übergabe ergab dieselbe freigegebene Kandidaten-ID. Ein geänderter Nachweis mit derselben ID wurde abgewiesen. Die neue Eingabe bestand den Validator mit Lernregel. Abruf aus einem fremden Projekt, mit abweichender Rolle und ohne Rolle blieb leer. Nach Widerruf war die Regel auch für die berechtigte Rolle nicht mehr abrufbar.
+
+**Abnahme und Restarbeit.** Projekt und Rollen wurden im Pilot vorgegeben. Der tatsächliche Editor prüft die Benutzerbestätigung vor Ausführung und übergibt bisher nur Projektnamen, Datei, Laufresultat und Modell-ID an seine Lernfunktion. Nächste Integration ist die Bindung an einen serverseitig bestimmten Auftrag und dessen Projekt- und Rollenidentität. Außerdem ist die Wiederaufnahme bei einem Ausfall zwischen Kandidatenanlage und Schreiben des Übernahmebelegs gesondert abzunehmen. Freigabe über OpenWebUI, zweiter authentifizierter Verbraucher und automatischer Projektberichtimport bleiben offen. Übergabe NEXUS-V0A-20261209-INTEGRATED, Basis 9b541bf, lokal vorgemerkt.
+
+## Zwischenbericht · AP09 / T118 · Abbruch vor dem Übernahmebeleg
+
+**Ziel und Durchführung.** Der erweiterte Pilot beendet den zweiten Kindprozess gezielt mit Exitcode 73, nachdem das Lernbuch den Kandidaten dauerhaft gespeichert hat und bevor der Auftrags-Checkpoint für den Übernahmebeleg geschrieben wird. Der Prozess für die Wiederaufnahme prüft, dass nur der ursprüngliche Fehler-Checkpoint vorhanden ist, und übermittelt dieselbe validierte Korrektur erneut.
+
+**Ergebnis.** Die wiederholte Übermittlung lieferte denselben Kandidaten mit Status bereits uebernommen. Das Lernbuch enthielt weiterhin einen einzigen Vorschlag. Der neue Prozess schrieb den fehlenden Übernahmebeleg und prüfte anschließend die simulierte Freigabe. Ein weiterer Prozess las den Beleg, prüfte Wiederholung und Inhaltskonflikt, verwendete die Regel für eine neue Eingabe und bestätigte den Widerruf. Alle vier erwarteten Prozessausgänge wurden geprüft. Der Pilot arbeitet mit temporärer SQLite-Datenbank und den beiden vorbereiteten Patches.
+
+**Nächste Abnahmegrenze.** Die laufende OpenWebUI enthält den Editor und genau ein eingerichtetes Konto mit Adminrolle. Der Editor fordert für die Ausführung derzeit Adminrechte und verwendet die Modell-ID als Rollenparameter. Eine zweite Agentenrolle unter demselben Konto ist vom Test mit einem getrennten berechtigten Konto zu unterscheiden. Für den realen Zugriffspfad muss der Editor den bereits freigegebenen Lauf mit einer serverseitig bestimmten Auftrags-ID, Projektzuordnung und Rolle verknüpfen. Der Funktionsnachweis des Piloten allein prüft diese Bindung nicht. Der nächste Live-Durchlauf braucht einen isolierten Editor-Arbeitsbereich und eine echte Bestätigung im OpenWebUI-Dialog.
+
+**Übergabe.** NEXUS-V0A-20261209-RECOVERY, Basis 9b541bf, lokal vorgemerkt. Der Teilfall Verlust des Übernahmebelegs ist bestanden. Vollständiges T118, Projektberichtimport und V0a-Live-Abnahme bleiben offen.
+
+## Zwischenbericht · Live-Abnahme AP07/AP10
+
+**Bestätigt.** OpenWebUI meldete HTTP 200 am Health-Endpunkt. Knowledge- und Tool-Listen antworteten ohne Zugang mit 401 und mit dem vorhandenen berechtigten Zugang mit 200. Der vorhandene Wissensadapter übermittelte Kopien des aktuellen Ist-Stands und Deltas in eine private temporäre Sammlung. Beide Dokumente wurden anhand ihrer jeweiligen Testmarkierung über die reguläre Retrieval-API tatsächlich wiedergefunden. Die Sammlung wurde erfolgreich gelöscht und die Uploads wurden bereinigt. Dies belegt die Live-Übertragung und den Abruf beider Berichte über den vorhandenen Adapter. Die automatische Auslösung nach Fachabschluss und der dauerhafte Übernahmebeleg sind damit noch nicht belegt.
+
+**Blocker für AP10.** Der registrierte Editor stimmt im AST mit der installierten Quelldatei überein. Beide verwenden für Fehler und Korrektur weiterhin OFFEN im Prozessspeicher. Die atomare Übergabe aus dem Pilot ist im laufenden Lernbuch nicht vorhanden. Es existiert nur ein Administratorkonto. Daher fehlen der laufende Editor-Auftrag mit dauerhaftem Übergabevertrag, die echte Freigabe und der Abruf durch einen zweiten authentifizierten Empfänger.
+
+**Fortsetzung nach V3.2.** Zuerst den Editor-Auftrag an den geprüften Checkpoint und die atomare Lernbuchübergabe anbinden. Dann die Rücknahme der Installation und die negative Zugriffsprüfung mit einer isolierten Testidentität prüfen. AP10 bleibt offen. Die nachfolgenden Phasen setzen laut Masterplan die bestätigte Foundation voraus. Übergabe NEXUS-V0A-LIVE-REPORT, Basis 9b541bf, Live-Abruf bestätigt und Prüfbericht lokal fortgeschrieben.
+
+## Zwischenbericht · AP09 · Bestehende Editoraufrufe und Übergabe-IDs
+
+Der Kompatibilitätstest prüft die alte und neue Kandidatenanlage am selben Fehlermuster. Der bisherige Editoraufruf bündelt weiterhin eigene Vorschläge. Er verändert jetzt keinen Kandidaten, der an einen V0a-Übernahmebeleg gebunden ist. Wiederholung über die V0a-ID lieferte dieselbe ID und ließ die Kandidatenzahl unverändert. Anschließend bestand der vollständige isolierte Vier-Prozess-Pilot erneut, einschließlich Abbruch vor dem Beleg, Wiederaufnahme und Widerruf.
+
+Veröffentlichungsstand: Zwischenberichte, beide geprüften Patches und wiederholbarer Pilot. Übergabe NEXUS-V0A-20261209-COMPAT, Basis 9b541bf. Die Patches liegen zur Integration vor. Das installierte Editor-Tool besitzt weiterhin keinen autoritativen Auftragsbezug für seinen Lernhook. Der nächste Live-AP verlangt diese Bindung und danach einen echten Bestätigungsdialog sowie einen zweiten authentifizierten Empfänger.

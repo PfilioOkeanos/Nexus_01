@@ -1,0 +1,191 @@
+--- a/Agenten/editor_tool.py
++++ b/Agenten/editor_tool.py
+@@ -10,11 +10,13 @@
+ 
+ import asyncio
+ import importlib.util
++import hashlib
+ import json
+ import os
+ import re
+ import shutil
+ import subprocess
++import sqlite3
+ 
+ RICHTLINIE = r"E:\AI Programms\VERwaltungs_Zentrale\KI_Daten\NEXUS\richtlinie.py"
+ FREIGABEN = r"E:\AI Programms\VERwaltungs_Zentrale\KI_Daten\Launcher\freigaben.json"
+@@ -138,9 +140,6 @@
+     return f"{kopf}. Ausgabe:\n{aus[-MAX_AUSGABE:] or '(keine)'}"
+ 
+ 
+-OFFEN = {}   # (Projekt, Datei) -> (Fehlerzeile, alter Inhalt) bis zum naechsten erfolgreichen Lauf
+-
+-
+ def _nexus(name):
+     spec = importlib.util.spec_from_file_location("nexus_" + name, os.path.join(os.path.dirname(RICHTLINIE), name + ".py"))
+     m = importlib.util.module_from_spec(spec)
+@@ -148,38 +147,113 @@
+     return m
+ 
+ 
+-FEHLERZEILE = re.compile(r"^[\w.]*(Error|Exception|Warning|not found)\b", re.I)
+-
+-
+-def _hilfe(lb, zeile):
+-    """Show only approved corrections."""
+-    return lb.korrekturen_fuer(None, "", zeile)
+-
+-
+-def _lernen(projekt, rel, pfad, aus, modell):
+-    """NEXUS AP03.06: Fehler ins Fehlerbuch; Fehler und danach erfolgreicher Lauf -> Lernvorschlag (gilt erst nach Freigabe des Nutzers)."""
++def _lernkontext(ordner, ziel, user, model):
++    """Lernen nur fuer die serverseitig registrierte Arbeitskopie und Identitaet."""
++    if not user or user.get("role") != "admin" or not user.get("id"):
++        return None
++    config = os.path.join(os.path.dirname(RICHTLINIE), "editor_lernkontext.json")
+     try:
+-        lb = _nexus("lernbuch")
+-        with open(pfad, encoding="utf-8", errors="replace") as f:
+-            inhalt = f.read(20000)
+-        if aus.startswith("Fehler, Code"):
+-            zeile = aus.strip().splitlines()[-1][:200]
+-            if not FEHLERZEILE.match(zeile):
+-                return ""
+-            OFFEN[(projekt, rel)] = (zeile, inhalt)
+-            _nexus("fehlerbuch").erfassen("code_editor", "Programmfehler", beleg=zeile, modell=modell, klasse="code")
+-            return "\n\n" + _hilfe(lb, zeile)
+-        if aus.startswith("Erfolgreich") and (projekt, rel) in OFFEN:
+-            import difflib
+-            zeile, alt = OFFEN.pop((projekt, rel))
+-            diff = [z for z in difflib.unified_diff(alt.splitlines(), inhalt.splitlines(), lineterm="", n=0) if z[:1] in "+-" and z[:3] not in ("+++", "---")]
+-            if diff:
+-                nr, code = lb.vorschlagen("L1", zeile, "\n".join(diff)[:600], vorher=zeile, test=f"{rel} laeuft danach fehlerfrei", herkunft="code_editor:" + modell)
+-                if nr:
+-                    return f"\n\nGelernt (Vorschlag Nr. {nr}): Loesung fuer '{zeile[:80]}'. Gilt fuer alle Modelle, sobald der Nutzer sie freigibt."
+-    except Exception as e:   # noqa: BLE001 - Lernen darf die Arbeit nie stoppen
+-        print(f"NEXUS Lernen: {type(e).__name__}: {e}")
+-    return ""
++        with open(config, encoding="utf-8") as file:
++            scopes = json.load(file)
++    except (OSError, ValueError):
++        return None
++    normal = lambda value: os.path.normcase(os.path.realpath(value))
++    for scope in scopes:
++        if (normal(scope["ordner"]), normal(scope["datei"]), scope["benutzer"], scope["modell"]) != (
++            normal(ordner), normal(ziel), user["id"], (model or {}).get("id")
++        ):
++            continue
++        role = _nexus("rollen").rolle(scope["rolle"])
++        if not role or role["rechte"] not in ("R2", "R3", "R4", "R5"):
++            return None
++        if _rl().entscheide("editor.ausfuehren", "ausfuehren", "R2", [ordner], "code",
++                           rolle=scope["rolle"])["status"] == "gesperrt":
++            return None
++        return scope
++    return None
++
++
++def _lerncheckpoint(orders, job_id, key, evidence):
++    with orders._db() as connection:
++        connection.execute("BEGIN IMMEDIATE")
++        row = connection.execute("SELECT daten FROM auftraege WHERE id=?", (job_id,)).fetchone()
++        if not row:
++            return False
++        job = json.loads(row[0])
++        checkpoints = job.setdefault("checkpoints", [])
++        for item in checkpoints:
++            saved = item["stand"]
++            if isinstance(saved, dict) and key in saved:
++                return saved == evidence
++        now = orders._zeit()
++        checkpoints.append({"zeit": now, "stand": evidence})
++        connection.execute("UPDATE auftraege SET daten=?, geaendert=? WHERE id=?",
++                           (json.dumps(job, ensure_ascii=False), now, job_id))
++    return True
++
++
++def _lernen(scope, ziel, aus, vorher):
++    """Wertet die JSON-Ausgabe mit dem autorisierten Validator aus."""
++    with open(ziel, "rb") as file:
++        if hashlib.sha256(file.read()).hexdigest() != vorher:
++            return ""
++    start, _, output = aus.partition("\n")
++    if not start.startswith("Erfolgreich beendet"):
++        return ""
++    try:
++        result = json.loads(output)
++    except ValueError:
++        return ""
++    if not isinstance(result, dict) or set(result) != {"anzahl"}:
++        return ""
++    orders = _nexus("auftraege")
++    learning = _nexus("lernbuch")
++    data = {
++        "ziel": "Editor JSON-Anzahl validieren", "projekt_id": scope["projekt"],
++        "rolle": scope["rolle"], "quelle": "code_editor",
++        "schluessel": orders.schluessel_aus("editor-v0a", scope["id"], scope["benutzer"],
++                                             scope["projekt"], scope["rolle"], scope["datei"]),
++    }
++    try:
++        job, code = orders.anlegen(data)
++    except sqlite3.IntegrityError:
++        job, code = orders.anlegen(data)
++    if not job or (code and not code.startswith("J04")):
++        return ""
++    checkpoints = [entry["stand"] for entry in job.get("checkpoints", [])
++                   if isinstance(entry.get("stand"), dict)]
++    if type(result["anzahl"]) is not int:
++        if not checkpoints:
++            errors = _nexus("fehlerbuch")
++            error_key = orders.schluessel_aus("editor-fehler", job["auftrag_id"], vorher)
++            failure, _ = errors.erfassen("code_editor", "Programmfehler",
++                                          beleg="JSON-Validator: anzahl ist keine Ganzzahl",
++                                          auftrag_id=job["auftrag_id"], rolle=scope["rolle"],
++                                          schluessel=error_key)
++            if failure is None:
++                with errors._db() as connection:
++                    row = connection.execute(
++                        "SELECT id FROM fehler WHERE schluessel=?", (error_key,)).fetchone()
++                    failure = row[0] if row else None
++            if failure is not None:
++                _lerncheckpoint(orders, job["auftrag_id"], "fehler", {
++                    "fehler": failure, "basis": vorher, "arbeitskopie": scope["id"]})
++        return "\nJSON-Validator: anzahl ist keine Ganzzahl."
++    if not checkpoints or checkpoints[0]["basis"] == vorher:
++        return ""
++    evidence = checkpoints[0]
++    receipt = f'editor:{job["auftrag_id"]}:{evidence["fehler"]}'
++    candidate, code = learning.vorschlagen(
++        "L1", "JSON anzahl Ganzzahl", "anzahl als JSON-Ganzzahl ausgeben.",
++        test=f"JSON-Validator bestanden; Korrektur SHA-256 {vorher}",
++        projekt=job["projekt_id"], rolle=job["rolle"], uebergabe_id=receipt)
++    if not candidate:
++        return f"\nLernuebergabe abgewiesen: {code}"
++    if not _lerncheckpoint(orders, job["auftrag_id"], "uebergabe", {
++        "uebergabe": receipt, "kandidat": candidate, "korrektur": vorher
++    }):
++        return "\nUebernahmebeleg ausstehend."
++    return f"\nLernvorschlag Nr. {candidate} wartet auf unabhaengige Pruefung und Freigabe."
+ 
+ 
+ class Tools:
+@@ -268,8 +342,18 @@
+             nein = await self._frei("ausfuehren", ordner, "Code ausfuehren?", f"{rel} aus {ordner}\n\nLaeuft im Container, hoechstens {LAUFZEIT_S} s. Er sieht nur die freigegebenen Ordner.", __user__, __event_call__, __model__, __metadata__)
+             if nein:
+                 return nein
++            scope = _lernkontext(ordner, ziel, __user__, __model__)
++            vorher = None
++            if scope:
++                with open(ziel, "rb") as file:
++                    vorher = hashlib.sha256(file.read()).hexdigest()
+             aus = await asyncio.to_thread(_lauf, cpfad, rel)
+-            return aus + await asyncio.to_thread(_lernen, projekt, rel, ziel, aus, str((__model__ or {}).get("id") or ""))
++            try:
++                if scope and scope == _lernkontext(ordner, ziel, __user__, __model__):
++                    aus += await asyncio.to_thread(_lernen, scope, ziel, aus, vorher)
++            except (OSError, ValueError, sqlite3.Error):
++                aus += "\nLernuebergabe ausstehend."
++            return aus
+         except (ValueError, OSError) as e:
+             return str(e)
+ 

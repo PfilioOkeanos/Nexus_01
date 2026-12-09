@@ -1,0 +1,59 @@
+--- a/Wissen/_Werkzeuge/openwebui_wissen_einspielen.py
++++ b/Wissen/_Werkzeuge/openwebui_wissen_einspielen.py
+@@ -109,11 +109,13 @@
+         print(f"Sammlung '{SAMMLUNG}' geleert, wird komplett neu befuellt.")
+         stand = {}
+     dateien_stand = stand.get("dateien", {})
++    ausstehend = stand.get("ausstehend", {})
+ 
+     def stand_sichern():
+         zwischen = STAND.with_name(f"{STAND.name}.{uuid.uuid4().hex}.tmp")
+         try:
+-            zwischen.write_text(json.dumps({"_sammlung": kid, "dateien": dateien_stand}, indent=1,
++            zwischen.write_text(json.dumps({"_sammlung": kid, "dateien": dateien_stand,
++                                           "ausstehend": ausstehend}, indent=1,
+                                            ensure_ascii=False), encoding="utf-8")
+             zwischen.replace(STAND)
+         finally:
+@@ -145,9 +147,31 @@
+                 anfrage("POST", f"/api/v1/knowledge/{kid}/file/remove", {"file_id": alt["id"]})
+                 del dateien_stand[name]
+                 stand_sichern()
+-            fid = hochladen(pfad)["id"]
+-            anfrage("POST", f"/api/v1/knowledge/{kid}/file/add", {"file_id": fid})
++            pending = ausstehend.get(name)
++            if pending is None:
++                ausstehend[name] = pending = {"sha": h, "phase": "upload_offen"}
++                stand_sichern()
++                pending.update({"id": hochladen(pfad)["id"], "phase": "datei_gespeichert"})
++                stand_sichern()
++            if pending["sha"] != h or not pending.get("id"):
++                raise RuntimeError("Ausstehende Revision oder Upload-Antwort muss abgeglichen werden")
++            fid = pending["id"]
++            if pending["phase"] == "datei_gespeichert":
++                pending["phase"] = "add_offen"
++                stand_sichern()
++                anfrage("POST", f"/api/v1/knowledge/{kid}/file/add", {"file_id": fid})
++            else:
++                listing = anfrage("GET", f"/api/v1/knowledge/{kid}/files")
++                files = listing if isinstance(listing, list) else listing.get("items", listing.get("files", []))
++                if not any(item.get("id") == fid for item in files):
++                    raise RuntimeError("Add-Ausgang offen: Datei nicht in Sammlungsansicht nachgewiesen")
++                result = anfrage("POST", "/api/v1/retrieval/query/collection",
++                                 {"collection_names": [kid], "query": pfad.stem, "k": 20})
++                if not any(meta and meta.get("file_id") == fid
++                           for group in result.get("metadatas", []) for meta in group):
++                    raise RuntimeError("Add-Ausgang offen: Indexabruf nicht nachgewiesen")
+             dateien_stand[name] = {"sha": h, "id": fid}
++            del ausstehend[name]
+             neu += 1
+             print(f"{'AKT ' if alt else 'NEU '} {name} ({time.time() - t:.1f}s)")
+         except Exception as e:
+@@ -155,6 +179,7 @@
+             print(f"FEHL {name}: {e}")
+         stand_sichern()
+ 
++    fehler.extend(name for name in ausstehend if name not in aktuell)
+     stand_sichern()
+     print(f"Abgleich fertig: {neu} neu/aktualisiert, {entfernt} entfernt, "
+           f"{len(aktuell) - neu - sum(name in aktuell for name in fehler)} unveraendert, {len(fehler)} Fehler.", *fehler)

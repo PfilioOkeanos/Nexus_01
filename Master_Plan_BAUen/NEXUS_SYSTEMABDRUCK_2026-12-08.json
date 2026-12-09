@@ -5287,6 +5287,7 @@
     "automatischer_fachabschlussimport": "OFFEN",
     "berichtbeleg": "A-db9b6fabb59a",
     "freigabepruefung_v0a": "installiert; isoliert geprueft",
-    "allgemeiner_editor": "separates Arbeitspaket"
+    "allgemeiner_editor": "separates Arbeitspaket",
+    "knowledge_add_antwortverlust": "LIVE BESTÄTIGT: Datei-ID vor Add persistiert; Abruf belegt, ein Upload, ein Add"
   }
 }

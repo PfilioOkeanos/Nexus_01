@@ -1,0 +1,77 @@
+--- a/NEXUS/aenderungen.py
++++ b/NEXUS/aenderungen.py
+@@ -11,6 +11,7 @@
+   risiko: gering | sicherheitskern | rechte | kosten | produktives_modell | architektur
+   tests: Befehle als Liste, {wurzel} = Wurzel der zu prüfenden Fassung (TEST-Kopie bzw. Betrieb), {python} = dieser Interpreter
+ """
++import hashlib
+ import json, os, shutil, sqlite3, subprocess, sys, tempfile, time, uuid
+ from pathlib import Path
+ 
+@@ -49,9 +50,11 @@
+     return {"status": z[0], "manifest": json.loads(z[1]), "dateien": json.loads(z[2]), "test": z[3], "freigabe": z[4], "verlauf": json.loads(z[5])}
+ 
+ 
+-def _setzen(aid, status, notiz, **felder):
++def _setzen(aid, status, notiz, *, dateihashes=None, **felder):
+     a = _lesen(aid)
+     verlauf = a["verlauf"] + [{"zeit": _zeit(), "status": status, "notiz": notiz[:500]}]
++    if dateihashes is not None:
++        verlauf[-1]["dateihashes"] = dateihashes
+     sets = ", ".join(["status=?", "verlauf=?"] + [f"{k}=?" for k in felder])
+     with _db() as c:
+         c.execute(f"UPDATE aenderungen SET {sets} WHERE id=?", (status, json.dumps(verlauf, ensure_ascii=False), *felder.values(), aid))
+@@ -103,6 +106,20 @@
+     return ok, "; ".join(berichte)
+ 
+ 
++def _dateihashes(wurzel, dateien):
++    return {rel: hashlib.sha256((wurzel / rel).read_bytes()).hexdigest() for rel in dateien}
++
++
++def _teststand_stimmt(aid, eintrag):
++    tests = [punkt for punkt in eintrag["verlauf"] if punkt["status"] == "getestet"]
++    if not tests or not tests[-1].get("dateihashes"):
++        return False
++    try:
++        return tests[-1]["dateihashes"] == _dateihashes(ABLAGE / aid / "neu", eintrag["dateien"])
++    except OSError:
++        return False
++
++
+ def testen(aid):
+     a = _lesen(aid)
+     if not a:
+@@ -118,8 +135,13 @@
+     for rel in a["dateien"]:
+         (test / rel).parent.mkdir(parents=True, exist_ok=True)
+         shutil.copy2(ABLAGE / aid / "neu" / rel, test / rel)
++    dateihashes = _dateihashes(test, a["dateien"])
+     ok, bericht = _tests_laufen(a["manifest"]["tests"], test)
+-    _setzen(aid, "getestet" if ok else "test_fehlgeschlagen", bericht, test=bericht)
++    if ok and (dateihashes != _dateihashes(test, a["dateien"])
++               or dateihashes != _dateihashes(ABLAGE / aid / "neu", a["dateien"])):
++        ok, bericht = False, "U06 Testdateien oder Entwurf wurden veraendert"
++    _setzen(aid, "getestet" if ok else "test_fehlgeschlagen", bericht,
++            test=bericht, dateihashes=dateihashes if ok else None)
+     return ok, bericht
+ 
+ 
+@@ -133,6 +155,8 @@
+         return f"U03 Risiko {a['manifest']['risiko']}: gesonderte Freigabe nötig"
+     if a["status"] != "getestet":
+         return f"U02 Status {a['status']} – erst bestandener Test"
++    if not _teststand_stimmt(aid, a):
++        return "U06 Entwurf stimmt nicht mit dem Teststand ueberein – erneut testen"
+     _setzen(aid, "freigegeben", f"bestätigt {bestaetigt_um}{' (gesondert)' if gesondert else ''}", freigabe=str(bestaetigt_um))
+     return ""
+ 
+@@ -143,6 +167,8 @@
+         return False, "U01 unbekannt"
+     if a["status"] != "freigegeben":
+         return False, ("U02 ohne bestandenen Test" if a["status"] in ("vorbereitet", "test_fehlgeschlagen") else f"U04 Status {a['status']} – keine Freigabe")
++    if not _teststand_stimmt(aid, a):
++        return False, "U06 Entwurf stimmt nicht mit dem Teststand ueberein – erneut testen"
+     sicherung = ABLAGE / aid / "vorher"
+     for rel in a["dateien"]:   # Sicherung des letzten gültigen Stands (fehlende Datei wird als 'neu' vermerkt)
+         q = _sicher(rel)

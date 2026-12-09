@@ -1,0 +1,55 @@
+--- a/NEXUS/lernbuch.py
++++ b/NEXUS/lernbuch.py
+@@ -10,6 +10,7 @@
+   lehrer_bewerten(material, aufruf, ...) -> Lehrerurteil (Claude Code/Codex); E02 gescheitert/Limit, E03 Geheimnis
+ Modelle bewerten sich nie ausschließlich selbst: Lehrer != Arbeiter, deterministische Tests haben Vorrang.
+ """
++import hashlib
+ import json, os, re, sqlite3, sys, time
+ 
+ HIER = os.path.dirname(os.path.abspath(__file__))
+@@ -100,6 +101,35 @@
+         return cur.lastrowid, ""
+ 
+ 
++def _gepruefte_uebergabe(connection, lid):
++    row = connection.execute(
++        "SELECT stufe,muster,nachher,vorher,test,projekt,rolle,herkunft FROM lernen WHERE id=?", (lid,)
++    ).fetchone()
++    if not (row[7] or "").startswith("v0a-uebergabe:"):
++        return True
++    receipt = row[7].removeprefix("v0a-uebergabe:")
++    if not connection.execute(
++        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='auftraege'"
++    ).fetchone():
++        return False
++    fingerprint = hashlib.sha256(json.dumps(row, ensure_ascii=False).encode("utf-8")).hexdigest()
++    for (data,) in connection.execute("SELECT daten FROM auftraege WHERE daten LIKE ?", (f"%{receipt}%",)):
++        job = json.loads(data)
++        if job.get("projekt_id") != row[5]:
++            continue
++        evidence = [point.get("stand") for point in job.get("checkpoints", [])]
++        proofs = [item for item in evidence if isinstance(item, dict) and item.get("kandidat") == lid]
++        for item in proofs:
++            if item.get("uebergabe") != receipt or not item.get("revision"):
++                continue
++            if any(proof.get("pruefung") == "PASS"
++                   and proof.get("inhalt_sha256") == fingerprint
++                   and proof.get("revision") == item["revision"]
++                   and proof.get("pruefer") for proof in proofs):
++                return True
++    return False
++
++
+ def freigeben(lid, bestaetigt_um):
+     """Übernahme nur nach Nutzerfreigabe: bestaetigt_um = Zeitpunkt der Bestätigung im Dialog (wie richtlinie.vorab_anlegen)."""
+     if not bestaetigt_um:
+@@ -113,6 +143,8 @@
+             return "E04 L5 (Feintuning) nur über AP06.05 – nicht hier"
+         if z[1] != "vorschlag":
+             return f"E04 Status {z[1]} – nicht freigebbar"
++        if not _gepruefte_uebergabe(c, lid):
++            return "E04 Kein passender unabhaengiger Pruefbeleg"
+         c.execute("UPDATE lernen SET status='freigegeben', freigabe=? WHERE id=?", (str(bestaetigt_um), lid))
+     return ""
+ 

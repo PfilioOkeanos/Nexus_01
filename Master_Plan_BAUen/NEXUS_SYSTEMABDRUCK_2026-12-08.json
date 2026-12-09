@@ -5279,5 +5279,14 @@
     ],
     "pilot": "nexus_v0a_pilot.py"
   },
-  "masterplan": "MASTERPLAN_NEXUS_COLLABORATION_LEARNING_V3.2.md"
+  "masterplan": "MASTERPLAN_NEXUS_COLLABORATION_LEARNING_V3.2.md",
+  "v0a_abschlussstand": {
+    "basis": "4a09667",
+    "interner_lerntransfer": "BESTÄTIGT",
+    "kandidat": 4,
+    "automatischer_fachabschlussimport": "OFFEN",
+    "berichtbeleg": "A-db9b6fabb59a",
+    "freigabepruefung_v0a": "installiert; isoliert geprueft",
+    "allgemeiner_editor": "separates Arbeitspaket"
+  }
 }

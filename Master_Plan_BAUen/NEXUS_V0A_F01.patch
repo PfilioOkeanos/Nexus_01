@@ -1,0 +1,43 @@
+--- a/Wissen/_Werkzeuge/openwebui_wissen_einspielen.py
++++ b/Wissen/_Werkzeuge/openwebui_wissen_einspielen.py
+@@ -117,7 +117,9 @@
+         try:
+             anfrage("POST", f"/api/v1/knowledge/{kid}/file/remove", {"file_id": dateien_stand[name]["id"]})
+         except Exception as e:
+-            print(f"Hinweis: {name} liess sich nicht entfernen: {e}")
++            fehler.append(name)
++            print(f"FEHL {name}: Entfernen fehlgeschlagen: {e}")
++            continue
+         del dateien_stand[name]
+         entfernt += 1
+         print(f"ENTF {name}")
+@@ -130,10 +132,7 @@
+         t = time.time()
+         try:
+             if alt:
+-                try:
+-                    anfrage("POST", f"/api/v1/knowledge/{kid}/file/remove", {"file_id": alt["id"]})
+-                except Exception:
+-                    pass
++                anfrage("POST", f"/api/v1/knowledge/{kid}/file/remove", {"file_id": alt["id"]})
+             fid = hochladen(pfad)["id"]
+             anfrage("POST", f"/api/v1/knowledge/{kid}/file/add", {"file_id": fid})
+             dateien_stand[name] = {"sha": h, "id": fid}
+@@ -148,7 +147,7 @@
+     STAND.write_text(json.dumps({"_sammlung": kid, "dateien": dateien_stand}, indent=1, ensure_ascii=False),
+                      encoding="utf-8")
+     print(f"Abgleich fertig: {neu} neu/aktualisiert, {entfernt} entfernt, "
+-          f"{len(aktuell) - neu - len(fehler)} unveraendert, {len(fehler)} Fehler.", *fehler)
++          f"{len(aktuell) - neu - sum(name in aktuell for name in fehler)} unveraendert, {len(fehler)} Fehler.", *fehler)
+     return 1 if fehler else 0
+ 
+ 
+@@ -165,6 +164,8 @@
+ 
+ def main_mit_selbsttest():
+     code = main()
++    if code:
++        return code
+     if selbsttest():
+         print(f"SELBSTTEST ok: Suche in '{SAMMLUNG}' liefert Treffer.")
+         return code

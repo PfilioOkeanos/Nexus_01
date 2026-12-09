@@ -1,0 +1,14 @@
+--- a/Agenten/aporia_team_pipe.py
++++ b/Agenten/aporia_team_pipe.py
+@@ -197,7 +197,10 @@
+                    f"## Auswertung – Erkenntnisse UNGEPRÜFT ({self.valves.AUSWERTER})\n{auswertung}\n\n"
+                    f"## Auftragsbuch\nThema: {', '.join(themen) or 'vom Filter je Agent bestimmt'}\n\n{tabelle}\n")
+         datei = self._speichern(frage, antwort + "\n## Prüfverlauf\n" + "\n\n".join(verlauf) + "\n")
+-        self._nexus_ende(auftrag_id, True, f"Auftragsbuch/{datei}" if datei else None, urteil)
++        if not datei:
++            self._nexus_ende(auftrag_id, False, None, "AUFTRAGSBUCH_FEHLT")
++            return antwort + "\n\nAuftragsbuch konnte nicht gespeichert werden."
++        self._nexus_ende(auftrag_id, urteil == "BESTANDEN", f"Auftragsbuch/{datei}", urteil)
+         return antwort
+ 
+     # ---------- NEXUS AP02.05a/06a: jeder Teamlauf als Auftrag v1 über die Warteschlange (nie blockierend) ----------

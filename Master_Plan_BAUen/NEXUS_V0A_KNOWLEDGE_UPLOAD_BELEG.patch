@@ -1,0 +1,81 @@
+--- a/Wissen/_Werkzeuge/openwebui_wissen_einspielen.py
++++ b/Wissen/_Werkzeuge/openwebui_wissen_einspielen.py
+@@ -12,11 +12,13 @@
+     --warten     bis zu 5 Minuten warten, bis Open WebUI erreichbar ist (fuer den Autostart)
+ """
+ import hashlib
++import msvcrt
+ import json
+ import sys
+ import time
+ import urllib.error
+ import urllib.request
++import urllib.parse
+ import uuid
+ from pathlib import Path
+ 
+@@ -61,9 +63,10 @@
+         raise RuntimeError(f"{methode} {pfad} -> HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:400]}")
+ 
+ 
+-def hochladen(datei: Path):
++def hochladen(datei: Path, referenz=None):
++    name = f"{referenz}-{datei.name}" if referenz else datei.name
+     grenze = uuid.uuid4().hex
+-    teile = (f"--{grenze}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{datei.name}\"\r\n"
++    teile = (f"--{grenze}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{name}\"\r\n"
+              f"Content-Type: text/markdown\r\n\r\n").encode("utf-8") + datei.read_bytes() + f"\r\n--{grenze}--\r\n".encode()
+     return anfrage("POST", "/api/v1/files/?process=true&process_in_background=false", roh=teile,
+                    typ=f"multipart/form-data; boundary={grenze}")
+@@ -89,7 +92,35 @@
+     return next((k["id"] for k in eintraege or [] if k.get("name") == SAMMLUNG), None)
+ 
+ 
++def upload_wiederfinden(pfad, pending):
++    name = f"{pending['referenz']}-{pfad.name}"
++    records = anfrage("GET", "/api/v1/files/user/search?filename=" + urllib.parse.quote(name, safe=""))
++    matches = [row for row in records if row.get("filename") == name]
++    if len(matches) != 1:
++        raise RuntimeError("Upload-Empfang nicht eindeutig")
++    record = matches[0]
++    fid = record["id"]
++    request = urllib.request.Request(f"{BASIS}/api/v1/files/{fid}/content",
++                                     headers={"Authorization": f"Bearer {KEY}"})
++    with urllib.request.urlopen(request, timeout=30) as response:
++        digest = hashlib.sha256(response.read(pfad.stat().st_size + 1)).hexdigest()
++    if digest != pending["sha"]:
++        raise RuntimeError("Upload-Fingerabdruck stimmt nicht")
++    return fid
++
++
+ def main():
++    with STAND.with_name(STAND.name + ".lock").open("a+b") as lock:
++        lock.seek(0)
++        try:
++            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
++        except OSError:
++            print("Wissensabgleich bereits aktiv.")
++            return 1
++        return _abgleichen()
++
++
++def _abgleichen():
+     if "--warten" in sys.argv:
+         warten_auf_webui()
+     if "--embedding" in sys.argv:
+@@ -149,9 +180,12 @@
+                 stand_sichern()
+             pending = ausstehend.get(name)
+             if pending is None:
+-                ausstehend[name] = pending = {"sha": h, "phase": "upload_offen"}
+-                stand_sichern()
+-                pending.update({"id": hochladen(pfad)["id"], "phase": "datei_gespeichert"})
++                ausstehend[name] = pending = {"sha": h, "phase": "upload_offen", "referenz": "nexus-" + uuid.uuid4().hex}
++                stand_sichern()
++                pending.update({"id": hochladen(pfad, pending["referenz"])["id"], "phase": "datei_gespeichert"})
++                stand_sichern()
++            if pending["sha"] == h and pending.get("referenz") and not pending.get("id"):
++                pending.update({"id": upload_wiederfinden(pfad, pending), "phase": "datei_gespeichert"})
+                 stand_sichern()
+             if pending["sha"] != h or not pending.get("id"):
+                 raise RuntimeError("Ausstehende Revision oder Upload-Antwort muss abgeglichen werden")

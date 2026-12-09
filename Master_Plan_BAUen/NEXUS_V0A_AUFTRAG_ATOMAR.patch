@@ -1,0 +1,26 @@
+--- a/NEXUS/auftraege.py
++++ b/NEXUS/auftraege.py
+@@ -68,15 +68,15 @@
+     d.setdefault("sicherheitsklasse", "R1")
+     if not d.get("schluessel"):
+         d["schluessel"] = schluessel_aus(d.get("quelle", ""), d.get("ziel", ""), d.get("rolle", ""), time.time())
++    fehler = pruefen({k: v for k, v in d.items() if k != "auftrag_id"})
+     with _db() as c:
+-        z = c.execute("SELECT daten FROM auftraege WHERE schluessel=?", (d["schluessel"],)).fetchone()
+-        if z:
+-            return json.loads(z[0]), "J04 Schlüssel vorhanden – vorhandener Auftrag"
+-    fehler = pruefen({k: v for k, v in d.items() if k != "auftrag_id"})
+-    if fehler:
+-        return None, "J01 " + "; ".join(fehler)
+-    d["auftrag_id"] = d.get("auftrag_id") or "A-" + uuid.uuid4().hex[:12]
+-    with _db() as c:
++        c.execute("BEGIN IMMEDIATE")
++        row = c.execute("SELECT daten FROM auftraege WHERE schluessel=?", (d["schluessel"],)).fetchone()
++        if row:
++            return json.loads(row[0]), "J04 Schlüssel vorhanden – vorhandener Auftrag"
++        if fehler:
++            return None, "J01 " + "; ".join(fehler)
++        d["auftrag_id"] = d.get("auftrag_id") or "A-" + uuid.uuid4().hex[:12]
+         c.execute("INSERT INTO auftraege VALUES (?,?,?,?,?,?)", (d["auftrag_id"], d["schluessel"], d["status"],
+                   json.dumps(d, ensure_ascii=False), _zeit(), _zeit()))
+     return d, ""

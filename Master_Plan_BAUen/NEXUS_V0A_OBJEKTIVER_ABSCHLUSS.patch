@@ -1,0 +1,205 @@
+--- a/NEXUS/auftraege.py
++++ b/NEXUS/auftraege.py
+@@ -7,12 +7,40 @@
+ """
+ import hashlib, json, os, re, sqlite3, sys, time, uuid
+ 
++from pathlib import Path
++
+ HIER = os.path.dirname(os.path.abspath(__file__))
+ DB = os.environ.get("NEXUS_DB", os.path.join(HIER, "nexus.db"))
+ SCHEMA = os.path.join(HIER, "vertraege", "auftrag.schema.json")
+ UEBERGAENGE = {"neu": {"wartend", "laeuft", "abgebrochen"}, "wartend": {"laeuft", "abgebrochen", "pausiert"},
+                "laeuft": {"erledigt", "fehlgeschlagen", "wartend", "pausiert", "abgebrochen"},
+                "pausiert": {"wartend", "abgebrochen"}, "fehlgeschlagen": {"wartend"}, "erledigt": set(), "abgebrochen": set()}
++
++
++OBJEKTIVER_VALIDATOR = "nexus.auftragsvertrag/1"
++
++
++def objektiver_beleg(auftrag, ref):
++    """Prueft das persistierte Ergebnis mit der vorab gebundenen Version."""
++    beleg = {"validator": auftrag["pruefstrategie"], "pruefer": "NEXUS Auftragskern",
++             "auftrag": auftrag["auftrag_id"], "ergebnis_ref": ref, "status": "fehlgeschlagen"}
++    if auftrag["pruefstrategie"] != OBJEKTIVER_VALIDATOR:
++        return dict(beleg, fehler=["Unbekannte Validatorversion"])
++    try:
++        if not ref:
++            raise ValueError("Ergebnis fehlt")
++        content = Path(ref).read_bytes()
++        beleg["sha256"] = hashlib.sha256(content).hexdigest()
++        text = content.decode("utf-8").replace("\r\n", "\n").strip()
++        if text.startswith("```json\n") and text.endswith("\n```"):
++            text = text[8:-4]
++        result = json.loads(text)
++        if not isinstance(result, dict):
++            raise ValueError("JSON-Objekt erwartet")
++        errors = pruefen(result)
++    except (OSError, ValueError):
++        errors = ["Ergebnis fehlt oder ist kein lesbares JSON-Objekt"]
++    return dict(beleg, fehler=errors, status="fehlgeschlagen" if errors else "bestaetigt")
+ 
+ 
+ def _db():
+@@ -103,6 +131,8 @@
+             return None, "J01 Auftrag unbekannt"
+         if status != d["status"] and status not in UEBERGAENGE.get(d["status"], set()):
+             return d, f"J01 Übergang {d['status']} -> {status} nicht erlaubt"
++        if status == "erledigt" and (d.get("pruefstrategie") or "").startswith("nexus.auftragsvertrag/"):
++            return d, "J01 Objektiver Abschluss muss ueber die Warteschlange erfolgen"
+         d["status"] = status
+         if ergebnis_ref:
+             d.setdefault("ergebnis_refs", []).append(ergebnis_ref)
+--- a/NEXUS/warteschlange.py
++++ b/NEXUS/warteschlange.py
+@@ -38,9 +38,12 @@
+ 
+ def _auftraege():
+     sys.path.insert(0, HIER)
+-    import auftraege
+-    auftraege.DB = DB
+-    return auftraege
++    from importlib.util import module_from_spec, spec_from_file_location
++    spec = spec_from_file_location("nexus_auftraege_aktiv", os.path.join(HIER, "auftraege.py"))
++    module = module_from_spec(spec)
++    spec.loader.exec_module(module)
++    module.DB = DB
++    return module
+ 
+ 
+ def _zyklus(c, neu_id, von):
+@@ -144,11 +147,23 @@
+ 
+ def fertig(aid, ok, ergebnis_ref=None, grund=""):
+     a = _auftraege()
+-    budget = (a.lesen(aid) or {}).get("wiederholungsbudget", 3)
+-    with _db() as c:
++    with _db() as c:
++        c.execute("BEGIN IMMEDIATE")
++        row = c.execute("SELECT daten FROM auftraege WHERE id=?", (aid,)).fetchone()
++        job = json.loads(row[0]) if row else None
+         z = c.execute("SELECT status, versuche FROM warteschlange WHERE id=?", (aid,)).fetchone()
+         if not z or z[0] != "laeuft":
+-            return f"J04 Auftrag läuft nicht (Status {z[0] if z else 'fehlt'})"
++            return f"J04 Auftrag laeuft nicht (Status {z[0] if z else 'fehlt'})"
++        budget = (job or {}).get("wiederholungsbudget", 3)
++        strategy = (job or {}).get("pruefstrategie") or ""
++        if strategy.startswith("nexus.auftragsvertrag/"):
++            if job["status"] != "laeuft":
++                return "J04 Auftragskern meldet keinen laufenden Auftrag"
++            proof = a.objektiver_beleg(job, ergebnis_ref)
++            ok = bool(ok) and proof["status"] == "bestaetigt"
++            checkpoint = {"fachpruefung": proof, "modellurteil": grund}
++        else:
++            checkpoint = {"fachpruefung": {"status": "ungeprueft"}, "modellurteil": grund}
+         _freigeben(c, aid)
+         if ok:
+             neu, code = "erledigt", ""
+@@ -156,9 +171,16 @@
+             neu, code = "wartend", f"Wiederholung {z[1]}/{budget}"
+         else:
+             neu, code = "fehlgeschlagen", f"J05 Wiederholungsbudget aufgebraucht ({z[1]}/{budget})"
+-        c.execute("UPDATE warteschlange SET status=?, grund=?, geaendert=? WHERE id=?", (neu, f"{code} {grund}".strip(), _zeit(), aid))
+-    if a.lesen(aid):
+-        a.status_setzen(aid, neu, ergebnis_ref=ergebnis_ref, checkpoint=code or "erledigt")
++        now = _zeit()
++        c.execute("UPDATE warteschlange SET status=?, grund=?, geaendert=? WHERE id=?",
++                  (neu, f"{code} {grund}".strip(), now, aid))
++        if job:
++            job["status"] = neu
++            if ergebnis_ref:
++                job.setdefault("ergebnis_refs", []).append(ergebnis_ref)
++            job.setdefault("checkpoints", []).append({"zeit": now, "stand": checkpoint})
++            c.execute("UPDATE auftraege SET status=?, daten=?, geaendert=? WHERE id=?",
++                      (neu, json.dumps(job, ensure_ascii=False), now, aid))
+     return code
+ 
+ 
+@@ -173,7 +195,8 @@
+             bericht.append((aid, "läuft weiter")); continue
+         ref = ergebnis_vorhanden(ext) if ergebnis_vorhanden else None
+         if ref:
+-            fertig(aid, True, ref); bericht.append((aid, "erledigt (Ergebnis vorhanden)")); continue
++            code = fertig(aid, True, ref)
++            bericht.append((aid, code or "erledigt (Ergebnis vorhanden)")); continue
+         with _db() as c:
+             _freigeben(c, aid)
+             c.execute("UPDATE warteschlange SET status='wartend', grund='Neustart ohne Prozess', geaendert=? WHERE id=?", (_zeit(), aid))
+--- a/Agenten/aporia_team_pipe.py
++++ b/Agenten/aporia_team_pipe.py
+@@ -139,7 +139,14 @@
+                 frage = frage[m.end():].strip() or frage
+         arbeiter, arbeitsfrage = self._arbeiter_waehlen(frage)
+         await self._status(__event_emitter__, f"Thema: {', '.join(themen) or '–'} ({themengrund})")
+-        auftrag_id = self._nexus_start(frage, arbeiter, themen)   # NEXUS AP02.05a/06a
++        marker = "validierung: auftragsvertrag "
++        objektiv = frage.lower().startswith(marker)
++        if objektiv:
++            frage = frage[len(marker):].strip()
++            arbeiter, arbeitsfrage = self._arbeiter_waehlen(frage)
++        auftrag_id = self._nexus_start(frage, arbeiter, themen, objektiv)   # NEXUS AP02.05a/06a
++        if objektiv and not auftrag_id:
++            return "Objektiver Auftrag konnte nicht gestartet werden."
+         korrektur = self._nexus_korrekturen(arbeiter, themen, frage)   # NEXUS AP03.06b: bestätigte L1/L2
+         if korrektur:
+             arbeitsfrage = f"{korrektur}\n\n{arbeitsfrage}"
+@@ -200,8 +207,18 @@
+         if not datei:
+             self._nexus_ende(auftrag_id, False, None, "AUFTRAGSBUCH_FEHLT")
+             return antwort + "\n\nAuftragsbuch konnte nicht gespeichert werden."
+-        self._nexus_ende(auftrag_id, urteil == "BESTANDEN", f"Auftragsbuch/{datei}", urteil)
+-        return antwort
++        ref = f"Auftragsbuch/{datei}"
++        if objektiv:
++            artefakt = Path(self.valves.AUFTRAGSBUCH_ORDNER) / f"{auftrag_id}.json"
++            try:
++                with artefakt.open("x", encoding="utf-8") as file:
++                    file.write(ergebnis)
++                ref = str(artefakt)
++            except OSError:
++                ref = None
++        status = self._nexus_ende(auftrag_id, urteil == "BESTANDEN", ref, urteil)
++        return antwort + (f"\n\nObjektiver Abschluss: {status or 'bestätigt'}."
++                          if objektiv else "\n\nFachstatus: objektiv ungeprüft.")
+ 
+     # ---------- NEXUS AP02.05a/06a: jeder Teamlauf als Auftrag v1 über die Warteschlange (nie blockierend) ----------
+     NEXUS_ORDNER = r"E:\AI Programms\VERwaltungs_Zentrale\KI_Daten\NEXUS"
+@@ -213,17 +230,22 @@
+         spec.loader.exec_module(mod)
+         return mod
+ 
+-    def _nexus_start(self, frage, arbeiter, themen):
++    def _nexus_start(self, frage, arbeiter, themen, objektiv=False):
+         try:
+             au, ws = self._nexus_mod("auftraege"), self._nexus_mod("warteschlange")
+             projekt = themen[0] if themen and themen[0] in ("APORIA", "HANDEL", "KIZ") else "keins"
+             d, _ = au.anlegen({"ziel": frage[:500], "rolle": arbeiter, "sicherheitsklasse": "R1", "projekt_id": projekt,
+                                "pruefstrategie": f"{self.valves.PRUEFER}, bis {self.valves.MAX_NACHBESSERUNGEN} Nachbesserungen",
++                               **({"pruefstrategie": au.OBJEKTIVER_VALIDATOR,
++                                   "erwartete_ergebnisse": ["Ein JSON-Objekt gemäß Auftragsschema v1"],
++                                   "akzeptanzkriterien": ["NEXUS Auftragskern meldet keine Schemafehler"]}
++                                  if objektiv else {}),
+                                "quelle": "aporia_team", "wiederholungsbudget": 0})
+             if not d:
+                 return None
+-            ws.einreihen(d["auftrag_id"], profil="llm32b" if "gruendlich" in str(self.valves.PRUEFER) else "llm14b")
+-            ws.starten(d["auftrag_id"], f"team-{datetime.now():%Y%m%d%H%M%S}")
++            code = ws.einreihen(d["auftrag_id"], profil="llm32b" if "gruendlich" in str(self.valves.PRUEFER) else "llm14b")
++            if code or ws.starten(d["auftrag_id"], f"team-{datetime.now():%Y%m%d%H%M%S}"):
++                return None
+             return d["auftrag_id"]
+         except Exception:
+             return None
+@@ -240,9 +262,9 @@
+         if not auftrag_id:
+             return
+         try:
+-            self._nexus_mod("warteschlange").fertig(auftrag_id, ok, ref, urteil)
+-        except Exception:
+-            pass
++            return self._nexus_mod("warteschlange").fertig(auftrag_id, ok, ref, urteil)
++        except Exception:
++            return "Speicherung des Abschlusses fehlgeschlagen"
+ 
+     def _speichern(self, frage: str, antwort: str):
+         try:

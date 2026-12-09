@@ -1,0 +1,49 @@
+--- a/Wissen/_Werkzeuge/openwebui_wissen_einspielen.py
++++ b/Wissen/_Werkzeuge/openwebui_wissen_einspielen.py
+@@ -110,6 +110,15 @@
+         stand = {}
+     dateien_stand = stand.get("dateien", {})
+ 
++    def stand_sichern():
++        zwischen = STAND.with_name(f"{STAND.name}.{uuid.uuid4().hex}.tmp")
++        try:
++            zwischen.write_text(json.dumps({"_sammlung": kid, "dateien": dateien_stand}, indent=1,
++                                           ensure_ascii=False), encoding="utf-8")
++            zwischen.replace(STAND)
++        finally:
++            zwischen.unlink(missing_ok=True)
++
+     aktuell = {p.name: p for p in sorted(ORDNER.iterdir()) if p.is_file()}
+     fehler, neu, entfernt = [], 0, 0
+ 
+@@ -121,6 +130,7 @@
+             print(f"FEHL {name}: Entfernen fehlgeschlagen: {e}")
+             continue
+         del dateien_stand[name]
++        stand_sichern()
+         entfernt += 1
+         print(f"ENTF {name}")
+ 
+@@ -133,6 +143,8 @@
+         try:
+             if alt:
+                 anfrage("POST", f"/api/v1/knowledge/{kid}/file/remove", {"file_id": alt["id"]})
++                del dateien_stand[name]
++                stand_sichern()
+             fid = hochladen(pfad)["id"]
+             anfrage("POST", f"/api/v1/knowledge/{kid}/file/add", {"file_id": fid})
+             dateien_stand[name] = {"sha": h, "id": fid}
+@@ -141,11 +153,9 @@
+         except Exception as e:
+             fehler.append(name)
+             print(f"FEHL {name}: {e}")
+-        STAND.write_text(json.dumps({"_sammlung": kid, "dateien": dateien_stand}, indent=1, ensure_ascii=False),
+-                         encoding="utf-8")
++        stand_sichern()
+ 
+-    STAND.write_text(json.dumps({"_sammlung": kid, "dateien": dateien_stand}, indent=1, ensure_ascii=False),
+-                     encoding="utf-8")
++    stand_sichern()
+     print(f"Abgleich fertig: {neu} neu/aktualisiert, {entfernt} entfernt, "
+           f"{len(aktuell) - neu - sum(name in aktuell for name in fehler)} unveraendert, {len(fehler)} Fehler.", *fehler)
+     return 1 if fehler else 0

@@ -5295,6 +5295,7 @@
       "negativ": "A-c6bcad04e970",
       "positiv": "A-d75dc7e90421"
     },
-    "knowledge_upload_antwortverlust": "Live verified; owner lookup, source SHA-256, one Upload, one Add; manifest lock verified"
+    "knowledge_upload_antwortverlust": "Live verified; owner lookup, source SHA-256, one Upload, one Add; manifest lock verified",
+    "entwicklungs_vormerkung": "Staged and component-tested; trusted binding producer and project revision activation open"
   }
 }

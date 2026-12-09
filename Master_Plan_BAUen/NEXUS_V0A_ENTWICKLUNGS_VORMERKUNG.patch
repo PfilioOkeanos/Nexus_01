@@ -1,0 +1,45 @@
+--- a/NEXUS/warteschlange.py
++++ b/NEXUS/warteschlange.py
+@@ -143,6 +143,29 @@
+ def _freigeben(c, aid):
+     c.execute("DELETE FROM reservierungen WHERE id=?", (aid,))
+     c.execute("DELETE FROM sperren_arbeitsbereich WHERE id=?", (aid,))
++
++
++def _entwicklungsuebergabe(job, proof):
++    """Erzeugt einen Import-Checkpoint aus Bindung und Fachbeleg eines Vertrauenspfads."""
++    binding = job.get("entwicklungsbindung")
++    if not isinstance(binding, dict) or proof.get("status") != "bestaetigt":
++        return None
++    if binding.get("projekt") != job.get("projekt_id") or binding.get("rolle") != job.get("rolle"):
++        return None
++    required = ("uebergabe_id", "basis", "revision", "sammlung", "bericht", "delta", "entwicklungstest")
++    if not all(binding.get(key) for key in required) or binding["basis"] == binding["revision"]:
++        return None
++    test = binding["entwicklungstest"]
++    if not isinstance(test, dict) or not test.get("pruefer") or test.get("status") != "PASS":
++        return None
++    if test.get("ergebnis_sha256") != proof.get("sha256") or test.get("revision") != binding["revision"]:
++        return None
++    for key in ("bericht", "delta"):
++        ref = binding[key]
++        if not isinstance(ref, dict) or not ref.get("ref") or not ref.get("sha256"):
++            return None
++    return {"wissensuebergabe": "ausstehend", "auftrag": job["auftrag_id"],
++            "bindung": binding, "fachpruefung": proof}
+ 
+ 
+ def fertig(aid, ok, ergebnis_ref=None, grund=""):
+@@ -178,7 +201,11 @@
+             job["status"] = neu
+             if ergebnis_ref:
+                 job.setdefault("ergebnis_refs", []).append(ergebnis_ref)
+-            job.setdefault("checkpoints", []).append({"zeit": now, "stand": checkpoint})
++            checkpoints = job.setdefault("checkpoints", [])
++            checkpoints.append({"zeit": now, "stand": checkpoint})
++            handover = _entwicklungsuebergabe(job, checkpoint["fachpruefung"]) if neu == "erledigt" else None
++            if handover:
++                checkpoints.append({"zeit": now, "stand": handover})
+             c.execute("UPDATE auftraege SET status=?, daten=?, geaendert=? WHERE id=?",
+                       (neu, json.dumps(job, ensure_ascii=False), now, aid))
+     return code

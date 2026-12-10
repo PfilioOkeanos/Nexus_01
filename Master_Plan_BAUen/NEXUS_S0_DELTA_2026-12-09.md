@@ -321,3 +321,29 @@ Jede andere Änderung macht die Freigabe ungültig, auch ein gemischter Commit. 
 **Installation.** Gesichert ist der Stand vor der Änderung in KI_Daten\NEXUS\Sicherung_V0aBedienung_20261210_221238 und Sicherung_V0aAutomatisch_20261210_222221 (Quelldateien, nexus.db, Registrierungen). Installiert sind die Pipe auto (Standardmodell unverändert), die Steuerung 1.3.0 mit 12 Funktionen und das Prüfwerkzeug. Die registrierten Fassungen stimmen im Syntaxbaum mit den Dateien überein. Der Patch NEXUS_V0A_AUTOMATISCH.patch lässt sich auf die Sicherungen anwenden. Rückweg: Dateien und Registrierungen aus den Sicherungen zurückspielen.
 
 **Offen.** Die persönliche Bestätigung über „Automatisch“ steht aus. Testauftrag ist A-a203e748b066 (neu, ohne Freigabe, Basis gültig). T120 bleibt offen.
+
+## Live-Nachweis mit persönlicher Bestätigung · A-a203e748b066
+
+Am 10.12.2026 um 22:37 hat der Nutzer im Modell „Automatisch“ entwicklung_freigeben für A-a203e748b066 aufgerufen und den Bestätigungsdialog selbst bestätigt. Der Auftrag wurde nicht manuell in der Datenbank bearbeitet und der Import nicht von Hand ausgelöst.
+
+**Ablauf.** Die Pipe leitete den Aufruf an cloud.auto:smart weiter. Das Modell rief die NEXUS-Steuerung auf. Nach der Zustimmung entstand die Vorabfreigabe Nr. 1: Werkzeug nexus.kiz_entwicklung, nur dieser Auftrag, Projekt KIZ, 120 Minuten. Danach lief die Kette automatisch:
+1. Ausführung (aporia-coder): Journaleintrag U-20261210223740-822e9e, isoliert getestet.
+2. Unabhängige Prüfung (aporia-pruefer): PASS für Revision 31b70f65470b.
+3. Fachabschluss mit Übergabe, Knowledge-Import mit Empfangsbeleg.
+4. Abruf durch aporia-planer.
+
+Die Antwort an das Chatmodell enthielt nur Kennungen und Zählwerte.
+
+**Unabhängige Nachprüfung.** Die Nachprüfung lief um 22:39, außerhalb des Chats:
+- Der Auftrag ist erledigt.
+- Die Freigabe bindet aporia-coder, die Prüferrolle aporia-pruefer, Basis 99d15f7 und die Übergabe knowledge:KIZ:A-a203e748b066.
+- Die Checkpoints lauten gestartet, fachpruefung, wissensuebergabe und abruf_bestaetigt.
+- Der Journaleintrag ist getestet, sein Teststand ist unverändert.
+- Die Prüfbindung wurde unabhängig neu berechnet und ist identisch mit der gespeicherten.
+- Bericht und Delta liegen laut Empfangsbeleg in der privaten KIZ-Sammlung.
+- Ein erneuter Abruf als aporia-planer liefert Auftrag und Revision mit einem Retrieval-Auszug, der den Auftrag nennt.
+- Die Basis gilt nach dem Berichtscommit b78fe60 weiter.
+
+Gesichert sind das Protokoll und ein Datenbankabzug in KI_Daten\NEXUS\Nachweise. Damit ist Auftragsschritt 6 erfüllt: Ausführen, unabhängig prüfen, Nachweis sichern, Abschluss und Übergabe, automatischer Import, Abruf und Empfangsbeleg sowie Abruf durch einen anderen Agenten.
+
+**Beobachtungen.** Der Klassifikator lief diesmal lokal und brauchte 17,1 s, weil qwen3:14b erst geladen werden musste. Ein M02-Rückfall trat nicht auf. Das Modell openai/gpt-oss-120b wurde übersprungen, weil der Verlauf 39 640 Zeichen über der Grenze von 16 000 lag. Das galt schon in einem neuen Chat, vermutlich wegen der langen System- und Skilltexte. Das ist ein Folgepunkt für die Modellwahl, kein Fehler des Entwicklungsablaufs. Die Vorabfreigabe Nr. 1 läuft um 00:37 ab. Sie wirkt nur auf den bereits erledigten Auftrag. T120 bleibt offen.

@@ -1,0 +1,1785 @@
+diff --git a/Agenten/nexus_entwicklungspruefung_installieren.py b/Agenten/nexus_entwicklungspruefung_installieren.py
+new file mode 100644
+index 0000000..9e06bc8
+--- /dev/null
++++ b/Agenten/nexus_entwicklungspruefung_installieren.py
+@@ -0,0 +1,48 @@
++"""Installiert bzw. aktualisiert das Werkzeug 'NEXUS Entwicklungspruefung' in Open WebUI (NEXUS V0a).
++Aufruf:  python nexus_entwicklungspruefung_installieren.py
++Das Werkzeug gehoert dem Admin (Besitzer des API-Schluessels) und ist nicht fuer andere Benutzer freigegeben.
++"""
++import ast
++import json
++import sys
++import urllib.error
++import urllib.request
++from pathlib import Path
++
++sys.stdout.reconfigure(encoding="utf-8", errors="replace")
++HIER = Path(__file__).resolve().parent
++KEY = (HIER.parent / "Wissen" / "_Werkzeuge" / "openwebui_api_key.txt").read_text(encoding="utf-8").strip()
++TID = "nexus_entwicklungspruefung"
++QUELLE = HIER / "nexus_entwicklungspruefung_tool.py"
++
++
++def anfrage(methode, pfad, daten=None):
++    req = urllib.request.Request("http://localhost:8080" + pfad,
++                                 data=json.dumps(daten).encode("utf-8") if daten is not None else None,
++                                 headers={"Authorization": f"Bearer {KEY}", "Content-Type": "application/json"},
++                                 method=methode)
++    try:
++        with urllib.request.urlopen(req, timeout=60) as r:
++            t = r.read().decode("utf-8")
++            return json.loads(t) if t else None
++    except urllib.error.HTTPError as e:
++        if e.code in (401, 404) and methode == "GET":
++            return None
++        raise RuntimeError(f"{methode} {pfad} -> HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:400]}")
++
++
++inhalt = QUELLE.read_text(encoding="utf-8")
++ast.parse(inhalt)  # Syntaxfehler sofort, sonst laeuft unbemerkt die alte Version weiter
++form = {"id": TID, "name": "NEXUS Entwicklungspruefung", "content": inhalt,
++        "meta": {"description": "Getrennte Pruefoperation des APORIA-Pruefers fuer freigegebene KIZ-Entwicklungsauftraege"}}
++if anfrage("GET", f"/api/v1/tools/id/{TID}"):
++    anfrage("POST", f"/api/v1/tools/id/{TID}/update", form)
++    print("Werkzeug aktualisiert.")
++else:
++    anfrage("POST", "/api/v1/tools/create", form)
++    print("Werkzeug angelegt.")
++t = anfrage("GET", f"/api/v1/tools/id/{TID}")
++specs = [s.get("name") for s in (t or {}).get("specs", [])]
++print("Funktionen:", specs)
++if sorted(specs) != ["entwicklung_pruefen"]:
++    sys.exit("FEHLER: erwartete Funktionen fehlen")
+diff --git a/Agenten/nexus_entwicklungspruefung_tool.py b/Agenten/nexus_entwicklungspruefung_tool.py
+new file mode 100644
+index 0000000..c419fbb
+--- /dev/null
++++ b/Agenten/nexus_entwicklungspruefung_tool.py
+@@ -0,0 +1,58 @@
++"""
++title: NEXUS Entwicklungspruefung
++author: KI-Zentrale NEXUS V0a
++version: 1.0.0
++description: Getrennte Pruefoperation des APORIA-Pruefers. Kontrolliert die tatsaechlichen Artefakte eines freigegebenen KIZ-Entwicklungsauftrags, bindet den Pruefbeleg an den Auftrag und stoesst die Wissensuebernahme an. Keine Editor-, Admin- oder Schreibrechte fuer das Modell.
++"""
++import asyncio
++import importlib
++import json
++import os
++import subprocess
++import sys
++
++KERN = os.environ.get("NEXUS_KERN", r"E:\AI Programms\VERwaltungs_Zentrale\KI_Daten\NEXUS")
++_KERNMODULE = ("richtlinie", "rollen", "datenfilter", "auftraege", "aenderungen", "warteschlange",
++               "entwicklungspruefung", "entwicklungsausfuehrung", "entwicklungsimport")
++
++
++def _nexus(name):
++    for n in _KERNMODULE:
++        sys.modules.pop(n, None)
++    if KERN not in sys.path:
++        sys.path.insert(0, KERN)
++    return importlib.import_module(name)
++
++
++def _kernsperre():
++    """Eine Sperre fuer alle NEXUS-Werkzeuge im Open-WebUI-Prozess (Modulcache, sys.argv des Adapters)."""
++    import threading
++    import types
++    ns = sys.modules.setdefault("_nexus_kernsperre", types.SimpleNamespace(lock=threading.RLock()))
++    return ns.lock
++
++
++def _im_kern(modulname, funktion, *args):
++    """Laedt das Kernmodul frisch und ruft die Funktion unter der gemeinsamen Sperre auf (im Worker-Thread)."""
++    with _kernsperre():
++        return getattr(_nexus(modulname), funktion)(*args)
++
++
++class Tools:
++    def __init__(self):
++        pass
++
++    async def entwicklung_pruefen(self, auftrag_id: str, __user__: dict = None, __model__: dict = None) -> str:
++        """
++        Prueft Ergebnis, Bericht und Delta eines freigegebenen KIZ-Entwicklungsauftrags unabhaengig vom ausfuehrenden
++        Agenten (Zielrevision, Fingerabdruecke, Journaltest, objektiver Validator), bindet den Pruefbeleg an den
++        Auftrag, schliesst ihn fachlich ab und uebernimmt Bericht und Delta in das autorisierte Wissen.
++        :param auftrag_id: Auftrags-ID (A-...)
++        """
++        try:
++            # ausserhalb des Eventloops: der Import spricht per HTTP mit genau diesem Open-WebUI-Server
++            ergebnis = await asyncio.to_thread(_im_kern, "entwicklungspruefung", "pruefen", str(auftrag_id).strip(),
++                                               __user__, __model__)
++        except (PermissionError, ValueError, OSError, KeyError, RuntimeError, subprocess.SubprocessError) as exc:
++            return f"Pruefung abgelehnt: {exc}"
++        return json.dumps(ergebnis, ensure_ascii=False, indent=1)
+diff --git a/Agenten/nexus_steuerung_installieren.py b/Agenten/nexus_steuerung_installieren.py
+index 26ba51b..702b444 100644
+--- a/Agenten/nexus_steuerung_installieren.py
++++ b/Agenten/nexus_steuerung_installieren.py
+@@ -44,5 +44,6 @@ else:
+ t = anfrage("GET", f"/api/v1/tools/id/{TID}")
+ specs = [s.get("name") for s in (t or {}).get("specs", [])]
+ print("Funktionen:", specs)
+-if sorted(specs) != ["betrieb_anzeigen", "datei_schreiben", "dateien_anzeigen", "modus_setzen", "not_aus", "not_aus_aufheben", "vorab_freigeben", "vorab_widerrufen"]:
++if sorted(specs) != ["betrieb_anzeigen", "datei_schreiben", "dateien_anzeigen", "entwicklung_abbrechen", "entwicklung_ausfuehren", "entwicklung_freigeben",
++                     "entwicklungsstand_abrufen", "modus_setzen", "not_aus", "not_aus_aufheben", "vorab_freigeben", "vorab_widerrufen"]:
+     sys.exit("FEHLER: erwartete Funktionen fehlen")
+diff --git a/Agenten/nexus_steuerung_tool.py b/Agenten/nexus_steuerung_tool.py
+index 675907e..60adcbc 100644
+--- a/Agenten/nexus_steuerung_tool.py
++++ b/Agenten/nexus_steuerung_tool.py
+@@ -1,19 +1,24 @@
+ """
+ title: NEXUS-Steuerung (Freigaben, Not-Aus, Dateien)
+ author: KI-Zentrale NEXUS AP02.03
+-version: 1.1.0
++version: 1.2.0
+ description: Zeigt den Betriebszustand, schaltet Not-Aus und Modus, verwaltet Vorabfreigaben und liest/schreibt Dateien in den freigegebenen Ordnern. Jede Aktion mit Wirkung braucht die Bestaetigung des Nutzers im Browser oder eine vom Nutzer erteilte Vorabfreigabe.
+ """
+ # NEXUS AP02.03/03b (06.12.2026). Die Regeln stehen in KI_Daten\NEXUS\richtlinie.py (eine Stelle fuer alle Werkzeuge).
+ # Freigegebene Ordner = Freigaben aus Baustein 11 (Launcher\freigaben.json). Das Modell kann keinen Dialog selbst
+ # bestaetigen und keine Vorabfreigabe ohne Dialog anlegen.
+ 
++import asyncio
++import importlib
+ import importlib.util
++import subprocess
+ import json
+ import os
++import sys
+ import time
+ 
+ RICHTLINIE = r"E:\AI Programms\VERwaltungs_Zentrale\KI_Daten\NEXUS\richtlinie.py"
++KERN = os.environ.get("NEXUS_KERN", os.path.dirname(RICHTLINIE))
+ FREIGABEN = r"E:\AI Programms\VERwaltungs_Zentrale\KI_Daten\Launcher\freigaben.json"
+ MAX_SCHREIBEN = 200_000   # Zeichen je Datei
+ MAX_LESEN = 20_000
+@@ -26,6 +31,38 @@ def _rl():
+     return mod
+ 
+ 
++_KERNMODULE = ("richtlinie", "rollen", "datenfilter", "auftraege", "aenderungen", "warteschlange",
++               "entwicklungspruefung", "entwicklungsausfuehrung", "entwicklungsimport")
++
++
++def _nexus(name):
++    """Lädt NEXUS-Kernmodule bei jedem Aufruf vom aktuellen Quellstand (kein veralteter Modulcache im WebUI-Prozess)."""
++    for n in _KERNMODULE:
++        sys.modules.pop(n, None)
++    if KERN not in sys.path:
++        sys.path.insert(0, KERN)
++    return importlib.import_module(name)
++
++
++def _kernsperre():
++    """Eine Sperre fuer alle NEXUS-Werkzeuge im Open-WebUI-Prozess (Modulcache, sys.argv des Adapters)."""
++    import threading
++    import types
++    ns = sys.modules.setdefault("_nexus_kernsperre", types.SimpleNamespace(lock=threading.RLock()))
++    return ns.lock
++
++
++def _kern_wert(modulname, name):
++    with _kernsperre():
++        return getattr(_nexus(modulname), name)
++
++
++def _im_kern(modulname, funktion, *args):
++    """Laedt das Kernmodul frisch und ruft die Funktion unter der gemeinsamen Sperre auf (im Worker-Thread)."""
++    with _kernsperre():
++        return getattr(_nexus(modulname), funktion)(*args)
++
++
+ def _freigaben():
+     with open(FREIGABEN, encoding="utf-8") as f:
+         return json.load(f).get("freigaben", [])
+@@ -217,3 +254,87 @@ class Tools:
+             d.write(inhalt)
+         weg = f" (Vorabfreigabe {e['vorab_id']})" if e.get("vorab_id") else " (bestaetigt)"
+         return f"Geschrieben: {p}, {len(inhalt)} Zeichen{weg}."
++
++
++    async def entwicklung_freigeben(self, auftrag_id: str = "", __user__: dict = None, __model__: dict = None,
++                                    __event_call__=None) -> str:
++        """
++        Legt den synthetischen KIZ-Entwicklungsauftrag an (oder nimmt die angegebene Auftrags-ID) und fragt den
++        Nutzer im Browser, ob genau dieser Auftrag fuer den APORIA-Coder freigegeben wird. Ohne Zustimmung im Dialog
++        entsteht keine Freigabe. Verwende das bei "Entwicklungsauftrag freigeben" oder "entwicklung_freigeben".
++        :param auftrag_id: Vorhandene Auftrags-ID (A-...) oder leer fuer den neuen KIZ-Testauftrag
++        """
++        sperre = _nur_admin(__user__)
++        if sperre:
++            return sperre
++        uid, rolle = str((__user__ or {}).get("id") or ""), _rolle(__model__)
++        try:
++            # Kernaufrufe ausserhalb des Eventloops (Git, SQLite) – Open WebUI bleibt ansprechbar
++            aid = str(auftrag_id or "").strip() or (await asyncio.to_thread(
++                _im_kern, "auftraege", "entwicklungsauftrag_vorbereiten", uid))["auftrag_id"]
++            plan = await asyncio.to_thread(_im_kern, "auftraege", "entwicklungsdialog", aid, uid, rolle)
++            job = await asyncio.to_thread(_im_kern, "auftraege", "lesen", aid) or {}
++            minuten = await asyncio.to_thread(_kern_wert, "auftraege", "FREIGABE_MINUTEN")
++            if job.get("entwicklungsabsicht"):
++                return f"Auftrag {aid} ist bereits freigegeben (Vorabfreigabe Nr. {job['entwicklungsabsicht']['vorab_id']})."
++            text = (f"Auftrag: {aid}\nBenutzer-ID: {uid}\nAgentenrolle: {plan['rolle']} · Pruefer: {plan['prueferrolle']}\n"
++                    f"Projekt: {plan['projekt']}\nBasisrevision: {plan['basis'][:12]}\n"
++                    f"Erlaubte Bereiche:\n- " + "\n- ".join(plan["artefakte"].values()) +
++                    f"\nPruefverfahren: {', '.join(plan['pruefverfahren'])}\nKnowledge-Ziel: {plan['sammlung']}\n"
++                    f"Uebergabe-ID: {plan['uebergabe_id']}\nGueltig {minuten} Minuten, nur dieser Auftrag. "
++                    f"Widerruf jederzeit mit vorab_widerrufen oder Not-Aus.")
++            if not await _rl().frage_nutzer(__event_call__, "KIZ-Entwicklungsauftrag freigeben?", text):
++                return f"Nicht bestaetigt. Keine Entwicklungsfreigabe fuer {aid}."
++            g = await asyncio.to_thread(_im_kern, "auftraege", "entwicklungsdialog_bestaetigt", aid, uid, rolle, plan)
++        except (PermissionError, ValueError, OSError, KeyError, subprocess.SubprocessError) as ex:
++            return f"Entwicklungsfreigabe abgelehnt: {ex}"
++        return (f"Entwicklungsfreigabe fuer {aid} erteilt (Vorabfreigabe Nr. {g['vorab_id']}, bis "
++                f"{time.strftime('%H:%M', time.localtime(g['gueltig_bis']))}). Naechster Schritt: entwicklung_ausfuehren {aid}.")
++
++    async def entwicklung_ausfuehren(self, auftrag_id: str, __user__: dict = None, __model__: dict = None) -> str:
++        """
++        Fuehrt einen bereits im Dialog freigegebenen KIZ-Entwicklungsauftrag aus: erzeugt Ergebnis, Bericht und Delta
++        im Aenderungsjournal und testet sie isoliert. Schliesst den Auftrag NICHT ab; das macht der APORIA-Pruefer.
++        :param auftrag_id: Auftrags-ID (A-...) aus entwicklung_freigeben
++        """
++        sperre = _nur_admin(__user__)
++        if sperre:
++            return sperre
++        try:
++            uid = await asyncio.to_thread(_im_kern, "entwicklungsausfuehrung", "ausfuehren", str(auftrag_id).strip(),
++                                          str((__user__ or {}).get("id") or ""), _rolle(__model__))
++        except (PermissionError, ValueError, OSError, RuntimeError, subprocess.SubprocessError) as ex:
++            return f"Entwicklungsauftrag nicht ausgefuehrt: {ex}"
++        return (f"Auftrag {auftrag_id}: Entwurf {uid} im Aenderungsjournal erstellt und getestet. Die unabhaengige "
++                f"Pruefung erfolgt im Assistenten APORIA-Pruefer mit entwicklung_pruefen {auftrag_id}.")
++
++    async def entwicklungsstand_abrufen(self, __user__: dict = None, __model__: dict = None) -> str:
++        """
++        Zeigt den zuletzt uebernommenen KIZ-Entwicklungsstand (Auftrag, Revision, Wissensdateien) und ruft ihn
++        tatsaechlich aus der Knowledge-Sammlung ab. Verwende das bei "aktueller Entwicklungsstand KIZ".
++        """
++        sperre = _nur_admin(__user__)
++        if sperre:
++            return sperre
++        try:
++            s = await asyncio.to_thread(_im_kern, "entwicklungsimport", "stand_abrufen", _rolle(__model__),
++                                        str((__user__ or {}).get("id") or ""))
++        except (PermissionError, ValueError, OSError, RuntimeError, subprocess.SubprocessError) as ex:
++            return f"Entwicklungsstand nicht abrufbar: {ex}"
++        return json.dumps(s, ensure_ascii=False, indent=1)
++
++    async def entwicklung_abbrechen(self, auftrag_id: str, __user__: dict = None) -> str:
++        """
++        Bricht einen eigenen offenen KIZ-Entwicklungsauftrag ab: Freigabe widerrufen, Sperren freigeben.
++        Danach kann mit entwicklung_freigeben ein neuer Auftrag angelegt werden (verringert nur Rechte).
++        :param auftrag_id: Auftrags-ID (A-...)
++        """
++        sperre = _nur_admin(__user__)
++        if sperre:
++            return sperre
++        try:
++            await asyncio.to_thread(_im_kern, "auftraege", "entwicklung_abbrechen", str(auftrag_id).strip(),
++                                    str((__user__ or {}).get("id") or ""))
++        except (PermissionError, ValueError, OSError) as ex:
++            return f"Nicht abgebrochen: {ex}"
++        return f"Auftrag {auftrag_id} abgebrochen, Freigabe widerrufen."
+diff --git a/Assistenten/assistenten_einrichten.py b/Assistenten/assistenten_einrichten.py
+index be1084d..4987fdf 100644
+--- a/Assistenten/assistenten_einrichten.py
++++ b/Assistenten/assistenten_einrichten.py
+@@ -105,6 +105,8 @@ WERKZEUGE_ASSISTENT = {aid: NEXUS_WERKZEUGE for aid in
+ # Lesezugriff auf Projektinhalte – die Cloud sieht nur Beschreibung und Ergebnispfade; Ablegen in Ordner nur mit
+ # Bestaetigung (R2). Die uebrigen PC-Werkzeuge (nexus_steuerung, ordnerfreigaben) bleiben fuer Cloud gesperrt.
+ WERKZEUGE_ASSISTENT["musik-studio"] = ["musik_sound", "ordnerfreigaben"]
++# NEXUS V0a (10.12.2026): der Pruefer erhaelt nur die getrennte Pruefoperation, keine Editor-/Steuerungsrechte.
++WERKZEUGE_ASSISTENT["aporia-pruefer"] = ["nexus_entwicklungspruefung"]
+ for _gid in ("cloud.auto", "cloud.auto:smart", "cloud.auto:fast"):
+     # code_editor (AP03.10): liest keine Dateien, schreibt und startet nur nach Bestaetigung und nur in freigegebenen Ordnern
+     WERKZEUGE_GRUNDMODELL[_gid] = ["musik_sound", "code_editor"]
+diff --git a/NEXUS/aenderungen.py b/NEXUS/aenderungen.py
+index 67b725b..bdf533d 100644
+--- a/NEXUS/aenderungen.py
++++ b/NEXUS/aenderungen.py
+@@ -11,6 +11,7 @@ Manifest: art, beschreibung, herkunft, version_alt, version_neu, kompatibilitaet
+   risiko: gering | sicherheitskern | rechte | kosten | produktives_modell | architektur
+   tests: Befehle als Liste, {wurzel} = Wurzel der zu prüfenden Fassung (TEST-Kopie bzw. Betrieb), {python} = dieser Interpreter
+ """
++from contextlib import nullcontext
+ import hashlib
+ import json, os, shutil, sqlite3, subprocess, sys, tempfile, time, uuid
+ from pathlib import Path
+@@ -67,7 +68,7 @@ def _sicher(rel):
+     return p
+ 
+ 
+-def vorbereiten(manifest, dateien):
++def vorbereiten(manifest, dateien, *, verbindung=None):
+     fehlt = [k for k in PFLICHT if not manifest.get(k)]
+     if fehlt or not dateien:
+         return None, f"U01 Manifest unvollständig: {', '.join(fehlt) or 'keine Dateien'}"
+@@ -82,7 +83,7 @@ def vorbereiten(manifest, dateien):
+         z = entwurf / rel
+         z.parent.mkdir(parents=True, exist_ok=True)
+         z.write_text(inhalt, encoding="utf-8", newline="")
+-    with _db() as c:
++    with (nullcontext(verbindung) if verbindung is not None else _db()) as c:
+         c.execute("INSERT INTO aenderungen VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                   (aid, _zeit(), manifest["art"], "vorbereitet", manifest["risiko"], manifest["version_neu"],
+                    json.dumps(manifest, ensure_ascii=False), json.dumps(sorted(dateien)), "", "", _git(),
+diff --git a/NEXUS/auftraege.py b/NEXUS/auftraege.py
+index 2a1fc8a..044d130 100644
+--- a/NEXUS/auftraege.py
++++ b/NEXUS/auftraege.py
+@@ -6,6 +6,7 @@
+   schluessel_aus(*teile)      -> stabiler Idempotenz-Schlüssel
+ """
+ import hashlib, json, os, re, sqlite3, sys, time, uuid
++import subprocess
+ 
+ from pathlib import Path
+ 
+@@ -18,6 +19,212 @@ UEBERGAENGE = {"neu": {"wartend", "laeuft", "abgebrochen"}, "wartend": {"laeuft"
+ 
+ 
+ OBJEKTIVER_VALIDATOR = "nexus.auftragsvertrag/1"
++PILOT_ROLLE = "aporia-coder"
++PILOT_PRUEFER = "aporia-pruefer"
++PILOT_WERKZEUG = "nexus.kiz_entwicklung"
++PILOT_VORBELEG = "A-db9b6fabb59a"
++FREIGABE_MINUTEN = 120
++
++
++def _richtlinie():
++    """Gleiche Datenbank wie der Auftragskern (auch im Test über NEXUS_DB)."""
++    if HIER not in sys.path:
++        sys.path.insert(0, HIER)
++    import richtlinie
++    richtlinie.DB = DB
++    richtlinie.betrieb()            # legt fehlende Tabellen außerhalb der Schreibtransaktion an
++    return richtlinie
++
++
++def _pilot_basis():
++    """Aktuelle Basisrevision des Projektstands (Git-Commit des Planungsrepositorys)."""
++    repo = os.environ.get("NEXUS_GIT", r"E:\AI Programms\VSCODE PLANUNG\OPENWEBUI TRAINING")
++    try:
++        revision = subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "HEAD^{commit}"],
++                                  check=True, capture_output=True, text=True, timeout=10).stdout.strip()
++    except (OSError, subprocess.SubprocessError) as ex:
++        raise PermissionError(f"Basisrevision nicht lesbar ({type(ex).__name__})") from None
++    if not re.fullmatch(r"[a-f0-9]{40,64}", revision):
++        raise ValueError("Keine eindeutige Git-Basisrevision")
++    return revision
++
++
++def _pilot_sammlung(c):
++    """Autorisiertes Knowledge-Ziel = private KIZ-Sammlung mit bestätigtem Abruf (Beleg A-db9b6fabb59a)."""
++    row = c.execute("SELECT daten FROM auftraege WHERE id=?", (PILOT_VORBELEG,)).fetchone()
++    if row:
++        beleg = json.loads(row[0])
++        for cp in beleg.get("checkpoints", []):
++            stand = cp["stand"]
++            if (isinstance(stand, dict) and stand.get("phase") == "abruf_bestaetigt"
++                    and stand.get("projekt") == "KIZ" and stand.get("sammlung")):
++                return str(uuid.UUID(stand["sammlung"]))
++    raise PermissionError("Bestaetigtes privates Knowledge-Ziel fuer KIZ fehlt")
++
++
++def _pilot_rechte(c):
++    row = c.execute("SELECT daten FROM rollen WHERE id=?", (PILOT_ROLLE,)).fetchone()
++    rechte = json.loads(row[0]) if row else {}
++    if "nexus_steuerung" not in rechte.get("werkzeuge", []) or rechte.get("rechte") not in {"R2", "R3", "R4"}:
++        raise PermissionError("Aktuelles Rollenregister erlaubt die Entwicklungsoperation nicht")
++    betrieb = dict(c.execute("SELECT schluessel,wert FROM betrieb"))
++    if betrieb.get("notaus") == "an" or betrieb.get("modus", "WORK") != "WORK":
++        raise PermissionError("Der KIZ-Entwicklungsauftrag benoetigt WORK ohne Not-Aus")
++
++
++def entwicklungsauftrag_vorbereiten(benutzer_id):
++    """Interner Einstieg fuer die authentifizierte Steuerung. Legt den Auftrag an, erteilt aber keine Freigabe."""
++    if not isinstance(benutzer_id, str) or not benutzer_id.strip():
++        raise PermissionError("Authentifizierter Eigentuemer fehlt")
++    basis = _pilot_basis()
++    _richtlinie()
++    with _db() as c:
++        c.execute("BEGIN IMMEDIATE")
++        _pilot_rechte(c)
++        sammlung = _pilot_sammlung(c)
++        for generation in range(1000):     # abgeschlossene, abgebrochene oder tote Auftraege -> neue Generation
++            schluessel = schluessel_aus("KIZ-Entwicklung-v1", benutzer_id, basis, sammlung, generation)
++            row = c.execute("SELECT daten FROM auftraege WHERE schluessel=?", (schluessel,)).fetchone()
++            if not row:
++                break
++            job = json.loads(row[0])
++            if job.get("entwicklungsvorlage", {}).get("benutzer_id") != benutzer_id:
++                raise PermissionError("Auftragsschluessel ist bereits anderweitig vergeben")
++            if job["status"] in ("neu", "wartend", "laeuft"):
++                if not job.get("entwicklungsabsicht"):
++                    return job
++                try:
++                    aktive_entwicklungsabsicht(c, job, basis)
++                    return job                 # laufender Auftrag mit gueltiger Freigabe
++                except PermissionError as ex:
++                    _beenden(c, job, f"Freigabe nicht mehr gueltig: {ex}")
++        else:
++            raise PermissionError("Zu viele Entwicklungsauftraege fuer diese Basis")
++        aid = "A-" + uuid.uuid4().hex[:12]
++        job = {"auftrag_id": aid, "quelle": "NEXUS-Steuerung", "schluessel": schluessel,
++               "ziel": "Synthetischen KIZ-Entwicklungsauftrag validieren und seinen Projektbericht uebergeben",
++               "projekt_id": "KIZ", "rolle": PILOT_ROLLE, "status": "neu", "sicherheitsklasse": "R2",
++               "pruefstrategie": OBJEKTIVER_VALIDATOR, "wiederholungsbudget": 1,
++               "erwartete_ergebnisse": ["Auftragsvertrag als JSON", "Projektbericht und Delta als Markdown"],
++               "akzeptanzkriterien": ["Objektiver Auftragsvalidator", "Getrennter Journaltest und Hashvergleich"]}
++        fehler = pruefen(job)
++        if fehler:
++            raise ValueError("; ".join(fehler))
++        bereich = "Wissen/V0a_KIZ/" + aid
++        job["entwicklungsvorlage"] = {
++            "auftrag_id": aid, "benutzer_id": benutzer_id, "projekt": "KIZ", "rolle": PILOT_ROLLE,
++            "prueferrolle": PILOT_PRUEFER, "validator": OBJEKTIVER_VALIDATOR,
++            "pruefverfahren": [OBJEKTIVER_VALIDATOR, "nexus.kiz-entwicklungspruefung/1"],
++            "basis": basis, "sammlung": sammlung, "uebergabe_id": "knowledge:KIZ:" + aid,
++            "artefakte": {k: bereich + "/" + n for k, n in (
++                ("ergebnis", "ergebnis.json"), ("bericht", "bericht.md"), ("delta", "delta.md"))}}
++        c.execute("INSERT INTO auftraege VALUES (?,?,?,?,?,?)",
++                  (aid, schluessel, "neu", json.dumps(job, ensure_ascii=False), _zeit(), _zeit()))
++        return job
++
++
++def _beenden(c, job, grund):
++    """Bricht einen offenen Entwicklungsauftrag ab: Status, Warteschlange, Reservierung, Sperre, Freigabe."""
++    job["status"] = "abgebrochen"
++    job.setdefault("checkpoints", []).append({"zeit": _zeit(), "stand": {"abgebrochen": grund[:300]}})
++    c.execute("UPDATE auftraege SET status='abgebrochen', daten=?, geaendert=? WHERE id=?",
++              (json.dumps(job, ensure_ascii=False), _zeit(), job["auftrag_id"]))
++    for sql in ("UPDATE warteschlange SET status='abgebrochen', grund=?, geaendert=? WHERE id=?",):
++        try:
++            c.execute(sql, (grund[:300], _zeit(), job["auftrag_id"]))
++        except sqlite3.OperationalError:
++            pass                                   # Warteschlange noch nie benutzt
++    for tabelle in ("reservierungen", "sperren_arbeitsbereich"):
++        try:
++            c.execute(f"DELETE FROM {tabelle} WHERE id=?", (job["auftrag_id"],))
++        except sqlite3.OperationalError:
++            pass
++    vid = (job.get("entwicklungsabsicht") or {}).get("vorab_id")
++    if vid:
++        c.execute("UPDATE vorabfreigaben SET widerrufen=? WHERE id=? AND widerrufen IS NULL",
++                  (f"Abbruch {_zeit()}", vid))
++
++
++def entwicklung_abbrechen(aid, benutzer_id, grund="auf Wunsch des Nutzers"):
++    """Beendet einen offenen Entwicklungsauftrag des Eigentuemers (verringert nur Rechte, daher ohne Rueckfrage)."""
++    _richtlinie()
++    with _db() as c:
++        c.execute("BEGIN IMMEDIATE")
++        row = c.execute("SELECT daten FROM auftraege WHERE id=?", (aid,)).fetchone()
++        job = json.loads(row[0]) if row else {}
++        if (job.get("entwicklungsvorlage") or {}).get("benutzer_id") != benutzer_id or not benutzer_id:
++            raise PermissionError("Kein eigener Entwicklungsauftrag")
++        if job["status"] not in ("neu", "wartend", "laeuft", "pausiert", "fehlgeschlagen"):
++            raise PermissionError(f"Auftrag ist {job['status']} und kann nicht abgebrochen werden")
++        _beenden(c, job, grund)
++    return job
++
++
++def _pilot_kontext(c, job, benutzer_id, rolle):
++    plan = (job or {}).get("entwicklungsvorlage") or {}
++    if (not benutzer_id or benutzer_id != plan.get("benutzer_id") or rolle != PILOT_ROLLE
++            or job.get("rolle") != rolle or plan.get("rolle") != rolle or job.get("projekt_id") != "KIZ"
++            or plan.get("projekt") != "KIZ" or plan.get("auftrag_id") != job.get("auftrag_id")
++            or plan.get("validator") != job.get("pruefstrategie") or plan.get("prueferrolle") != PILOT_PRUEFER):
++        raise PermissionError("Kein passender eigentuemergebundener KIZ-Entwicklungsauftrag")
++    _pilot_rechte(c)
++    if plan.get("sammlung") != _pilot_sammlung(c):
++        raise PermissionError("KIZ-Zielsammlung hat sich geaendert")
++    return plan
++
++
++def entwicklungsdialog(aid, benutzer_id, rolle):
++    """Liefert den Plan, der im Bestaetigungsdialog angezeigt wird."""
++    _richtlinie()
++    with _db() as c:
++        row = c.execute("SELECT daten FROM auftraege WHERE id=?", (aid,)).fetchone()
++        job = json.loads(row[0]) if row else {}
++        plan = _pilot_kontext(c, job, benutzer_id, rolle)
++        if job.get("status") not in {"neu", "wartend", "laeuft"}:
++            raise PermissionError("Auftrag ist nicht mehr offen")
++        if _pilot_basis() != plan["basis"]:
++            raise PermissionError("Basisrevision hat sich geaendert")
++        return plan
++
++
++def aktive_entwicklungsabsicht(c, job, basis=None):
++    """Gültige, nicht widerrufene Entwicklungsfreigabe zum Auftrag, deren Basis noch der aktuelle Projektstand ist."""
++    grant = job.get("entwicklungsabsicht") or {}
++    plan = _pilot_kontext(c, job, grant.get("benutzer_id"), grant.get("rolle"))
++    if any(grant.get(k) != v for k, v in plan.items()):
++        raise PermissionError("Entwicklungsfreigabe passt nicht zum Auftrag")
++    row = c.execute("SELECT auftragstyp,projekt,werkzeuge,gueltig_bis,widerrufen FROM vorabfreigaben WHERE id=?",
++                    (grant.get("vorab_id"),)).fetchone()
++    if (not row or row[0] != job["auftrag_id"] or row[1] != "KIZ" or json.loads(row[2]) != [PILOT_WERKZEUG]
++            or row[3] != grant.get("gueltig_bis") or row[3] <= time.time() or row[4] is not None):
++        raise PermissionError("Entwicklungsfreigabe fehlt, ist abgelaufen oder widerrufen")
++    if (basis or _pilot_basis()) != plan["basis"]:
++        raise PermissionError("Basisrevision hat sich seit der Freigabe geaendert")
++    return grant
++
++
++def entwicklungsdialog_bestaetigt(aid, benutzer_id, rolle, angezeigter_plan):
++    """Nur nach ausdruecklicher Zustimmung im Browserdialog der NEXUS-Steuerung aufrufen."""
++    richtlinie = _richtlinie()
++    basis = _pilot_basis()
++    with _db() as c:
++        c.execute("BEGIN IMMEDIATE")
++        row = c.execute("SELECT daten FROM auftraege WHERE id=?", (aid,)).fetchone()
++        job = json.loads(row[0]) if row else {}
++        plan = _pilot_kontext(c, job, benutzer_id, rolle)
++        if job.get("entwicklungsabsicht"):
++            return aktive_entwicklungsabsicht(c, job, basis)
++        if job["status"] != "neu" or plan != angezeigter_plan or basis != plan["basis"]:
++            raise PermissionError("Auftrag oder Basisrevision seit der Anzeige geaendert")
++        pfade = [str(Path(HIER).parent / rel) for rel in plan["artefakte"].values()]
++        vid = richtlinie.vorab_anlegen(aid, [PILOT_WERKZEUG], pfade, 1, FREIGABE_MINUTEN, _zeit(), "KIZ",
++                                       verbindung=c)
++        bis = c.execute("SELECT gueltig_bis FROM vorabfreigaben WHERE id=?", (vid,)).fetchone()[0]
++        grant = dict(plan, vorab_id=vid, gueltig_bis=bis)
++        job["entwicklungsabsicht"] = grant
++        c.execute("UPDATE auftraege SET daten=?,geaendert=? WHERE id=?",
++                  (json.dumps(job, ensure_ascii=False), _zeit(), aid))
++        return grant
+ 
+ 
+ def objektiver_beleg(auftrag, ref):
+diff --git a/NEXUS/entwicklungsausfuehrung.py b/NEXUS/entwicklungsausfuehrung.py
+new file mode 100644
+index 0000000..95a50f9
+--- /dev/null
++++ b/NEXUS/entwicklungsausfuehrung.py
+@@ -0,0 +1,136 @@
++"""Erzeugt ausschließlich die drei festgelegten synthetischen KIZ-Artefakte."""
++from contextlib import contextmanager
++import hashlib
++import json
++import msvcrt
++import re
++
++import aenderungen
++import auftraege
++import warteschlange
++
++
++def _kontext(c, aid, benutzer_id, rolle, basis=None):
++    row = c.execute("SELECT daten FROM auftraege WHERE id=?", (aid,)).fetchone()
++    if not row:
++        raise ValueError("Auftrag unbekannt")
++    job = json.loads(row[0])
++    absicht = auftraege.aktive_entwicklungsabsicht(c, job, basis)
++    if not (absicht and benutzer_id and absicht["benutzer_id"] == benutzer_id
++            and absicht["rolle"] == rolle == "aporia-coder" and absicht["projekt"] == "KIZ"
++            and absicht["auftrag_id"] == aid):
++        raise PermissionError("Keine aktive Entwicklungsfreigabe für diesen Aufrufer")
++    return job, absicht
++
++
++@contextmanager
++def _sperre(aid):
++    # Windows gibt die Bytebereichssperre auch bei Prozessabbruch wieder frei.
++    aenderungen.ABLAGE.mkdir(parents=True, exist_ok=True)
++    with (aenderungen.ABLAGE / (aid + ".lock")).open("a+b") as lock:
++        lock.seek(0)
++        msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
++        try:
++            yield
++        finally:
++            lock.seek(0)
++            msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
++
++
++def testbefehle(aid, absicht):
++    from entwicklungspruefung import journaltests
++    return journaltests(aid)
++
++
++def _entwurf(job, absicht):
++    aid = job["auftrag_id"]
++    ergebnis = {"auftrag_id": aid, "projekt_id": "KIZ", "rolle": "aporia-coder",
++                "ziel": "Synthetischen KIZ-Entwicklungsstand bereitstellen",
++                "status": "neu", "sicherheitsklasse": "R1",
++                "schluessel": auftraege.schluessel_aus(aid, "ergebnis")}
++    fehler = auftraege.pruefen(ergebnis)
++    if fehler:
++        raise ValueError(", ".join(fehler))
++    inhalt = json.dumps(ergebnis, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
++    revision = hashlib.sha256(inhalt.encode("utf-8")).hexdigest()
++    basis = absicht["basis"]
++    metadaten = f"Auftrag: {aid}\nBasisrevision: {basis}\nZielrevision: {revision}\n"
++    pfade = absicht["artefakte"]
++    dateien = {pfade["ergebnis"]: inhalt,
++               pfade["bericht"]: "# KIZ Entwicklungsbericht\n\n" + metadaten +
++               "\nFür diesen Auftrag wurde das synthetische KIZ-Ergebnis im Auftragsschema v1 erstellt.\n",
++               pfade["delta"]: "# KIZ Entwicklungsdelta\n\n" + metadaten +
++               "\nHinzugekommen ist ein dem Auftrag zugeordnetes Ergebnis für die Rolle aporia-coder.\n"}
++    manifest = {"art": "KIZ-Entwicklungsnachweis", "herkunft": aid, "version_alt": basis,
++                "version_neu": revision, "beschreibung": ergebnis["ziel"], "lizenz": "intern",
++                "kosten": "keine", "rueckweg": "Isolierten Entwurf verwerfen",
++                "risiko": "gering", "tests": testbefehle(aid, absicht)}
++    return manifest, dateien
++
++
++def _starten(aid, uebergabe_id):
++    code = warteschlange._betrieb_sperrt()
++    if code:
++        raise PermissionError(code)
++    with warteschlange._db() as c:
++        row = c.execute("SELECT status, externe_id FROM warteschlange WHERE id=?", (aid,)).fetchone()
++    if row and row == ("laeuft", uebergabe_id):
++        return
++    if not row:
++        code = warteschlange.einreihen(aid, profil="leicht", arbeitsbereich="KIZ/" + aid)
++        if code:
++            raise RuntimeError(code)
++    code = warteschlange.starten(aid, uebergabe_id)
++    if code:
++        raise RuntimeError(code)
++
++
++def ausfuehren(aid, benutzer_id, rolle):
++    """Interner Aufruf aus authentifizierter Steuerung. Liefert die gebundene Journal-ID."""
++    if not re.fullmatch(r"A-[a-zA-Z0-9-]{1,64}", aid):
++        raise ValueError("Ungültige Auftrags-ID")
++    with auftraege._db() as c:
++        _kontext(c, aid, benutzer_id, rolle)
++    with _sperre(aid):
++        with auftraege._db() as c:
++            job, absicht = _kontext(c, aid, benutzer_id, rolle)
++        uid = job.get("aenderung_id")
++        if uid:
++            eintrag = aenderungen._lesen(uid)
++            if eintrag and eintrag["status"] == "getestet":
++                if not aenderungen._teststand_stimmt(uid, eintrag):
++                    raise ValueError("Getesteter Entwurf wurde verändert")
++                return uid
++        _starten(aid, absicht["uebergabe_id"])
++        # Journal und Zuordnung werden in derselben vorhandenen SQLite-DB veröffentlicht.
++        basis = auftraege._pilot_basis()
++        with aenderungen._db() as c:
++            c.execute("BEGIN IMMEDIATE")
++            job, absicht = _kontext(c, aid, benutzer_id, rolle, basis)
++            if job["status"] != "laeuft":
++                raise ValueError("Der Entwicklungsauftrag läuft nicht")
++            uid = job.get("aenderung_id")
++            if not uid:
++                manifest, dateien = _entwurf(job, absicht)
++                uid, code = aenderungen.vorbereiten(manifest, dateien, verbindung=c)
++                if code:
++                    raise ValueError(code)
++                job["aenderung_id"] = uid
++                c.execute("UPDATE auftraege SET daten=?, geaendert=? WHERE id=?",
++                          (json.dumps(job, ensure_ascii=False), auftraege._zeit(), aid))
++        eintrag = aenderungen._lesen(uid)
++        if eintrag and eintrag["status"] == "test_fehlgeschlagen":
++            raise ValueError(f"Journaltest {uid} fehlgeschlagen ({eintrag['test'][:160]}). Auftrag mit "
++                             "entwicklung_abbrechen beenden und neu freigeben.")
++        if not eintrag or eintrag["status"] != "vorbereitet":
++            raise ValueError("Änderung ist nicht zur Prüfung vorbereitet")
++        # Keine nachträglich ersetzten Testbefehle ausführen.
++        manifest, dateien = _entwurf(job, absicht)
++        if eintrag["manifest"] != manifest or set(eintrag["dateien"]) != set(dateien):
++            raise ValueError("Abweichender Änderungsvertrag")
++        with auftraege._db() as c:
++            _kontext(c, aid, benutzer_id, rolle)
++        ok, bericht = aenderungen.testen(uid)
++        if not ok:
++            raise ValueError("Objektiver Entwicklungstest fehlgeschlagen: " + bericht[:180])
++        return uid
+diff --git a/NEXUS/entwicklungsimport.py b/NEXUS/entwicklungsimport.py
+new file mode 100644
+index 0000000..cedb9ff
+--- /dev/null
++++ b/NEXUS/entwicklungsimport.py
+@@ -0,0 +1,209 @@
++# -*- coding: utf-8 -*-
++"""NEXUS V0a (10.12.2026): automatische Übernahme von Bericht und Delta eines objektiv abgeschlossenen,
++autorisierten Entwicklungsauftrags in das autorisierte Knowledge-Ziel über den vorhandenen Adapter
++(Wissen/_Werkzeuge/openwebui_wissen_einspielen.py) – keine neue Datenbank, keine zweite Lernpipeline.
++
++  verarbeiten(aid, adapter=None) -> Übernahmebeleg (dict). Idempotent; wird von der Prüfoperation nach dem
++                                    Fachabschluss automatisch aufgerufen und bei erneutem Prüfaufruf fortgesetzt.
++  stand_abrufen(rolle, benutzer_id, adapter=None) -> aktueller übernommener KIZ-Entwicklungsstand für einen
++                                    anderen berechtigten Agenten, mit tatsächlichem Abruf aus der Sammlung.
++
++Ablauf unter einer Projektsperre (alle konkurrierenden KIZ-Importe): aktive Freigabe (Widerruf, Gültigkeit) ->
++Basisrevision unverändert -> Vormerkung gleich gebundenem Prüfbeleg -> Artefakt-Fingerabdrücke erneut ->
++Adapter (Einzelimport, eigenes Manifest je Auftrag) -> Inhalt der hochgeladenen Dateien per SHA-256, Sammlungs-
++ansicht und Retrieval nachgewiesen -> Übernahmebeleg im Auftrag (phase abruf_bestaetigt).
++"""
++import hashlib
++import importlib.util
++import json
++import msvcrt
++import os
++import sys
++import time
++import urllib.request
++from contextlib import contextmanager
++from pathlib import Path
++
++HIER = os.path.dirname(os.path.abspath(__file__))
++if HIER not in sys.path:
++    sys.path.insert(0, HIER)
++import aenderungen   # noqa: E402
++import auftraege     # noqa: E402
++
++ADAPTER = Path(HIER).parent / "Wissen" / "_Werkzeuge" / "openwebui_wissen_einspielen.py"
++VERBRAUCHER = {"aporia-planer", "aporia-coder"}   # Rollen, die den übernommenen Entwicklungsstand abrufen dürfen
++
++
++def _adapter():
++    spec = importlib.util.spec_from_file_location("nexus_wissen_adapter", ADAPTER)
++    modul = importlib.util.module_from_spec(spec)
++    argv = sys.argv
++    sys.argv = [str(ADAPTER)]          # der Adapter liest beim Import --thema; hier ohne Fremdargumente laden
++    try:
++        spec.loader.exec_module(modul)
++    finally:
++        sys.argv = argv
++    return modul
++
++
++def _inhalt(adapter, fid):
++    laden = getattr(adapter, "inhalt_laden", None)
++    if laden:
++        return laden(fid)
++    req = urllib.request.Request(f"{adapter.BASIS}/api/v1/files/{fid}/content",
++                                 headers={"Authorization": f"Bearer {adapter.KEY}"})
++    with urllib.request.urlopen(req, timeout=30) as r:
++        return r.read(300_000)
++
++
++@contextmanager
++def _projektsperre(projekt):
++    aenderungen.ABLAGE.mkdir(parents=True, exist_ok=True)
++    with (aenderungen.ABLAGE / f"wissensimport_{projekt}.lock").open("a+b") as lock:
++        lock.seek(0)
++        try:
++            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
++        except OSError:
++            raise RuntimeError(f"Wissensimport fuer {projekt} laeuft bereits") from None
++        try:
++            yield
++        finally:
++            lock.seek(0)
++            msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
++
++
++def _stand(job, schluessel, wert):
++    return [cp["stand"] for cp in job.get("checkpoints", [])
++            if isinstance(cp.get("stand"), dict) and cp["stand"].get(schluessel) == wert]
++
++
++def _sha(pfad):
++    return hashlib.sha256(Path(pfad).read_bytes()).hexdigest()
++
++
++def verarbeiten(aid, adapter=None):
++    with _projektsperre("KIZ"):
++        with auftraege._db() as c:
++            row = c.execute("SELECT daten FROM auftraege WHERE id=?", (aid,)).fetchone()
++            job = json.loads(row[0]) if row else {}
++            vormerkungen = _stand(job, "wissensuebergabe", "ausstehend")
++            if job.get("status") != "erledigt" or len(vormerkungen) != 1:
++                raise PermissionError("Keine eindeutige Übergabevormerkung aus einem Fachabschluss")
++            vormerkung = vormerkungen[0]
++            belege = [s for s in _stand(job, "phase", "abruf_bestaetigt")
++                      if s.get("uebergabe") == vormerkung["uebergabe_id"]]
++            if belege:
++                return dict(belege[-1], status="bereits uebernommen")
++            absicht = auftraege.aktive_entwicklungsabsicht(c, job)     # Widerruf, Ablauf, Basisrevision
++        binding = vormerkung["bindung"]
++        if (binding != job.get("entwicklungsbindung") or binding["uebergabe_id"] != absicht["uebergabe_id"]
++                or binding["sammlung"] != absicht["sammlung"] or binding["basis"] != absicht["basis"]):
++            raise PermissionError("Vormerkung passt nicht zur Freigabe oder zum Prüfbeleg")
++        for k in ("ergebnis", "bericht", "delta"):
++            if _sha(binding[k]["ref"]) != binding[k]["sha256"]:
++                raise ValueError(f"{k} wurde nach der Prüfung verändert – Übergabe bleibt ausstehend")
++
++        adapter = adapter or _adapter()
++        kid = binding["sammlung"]
++        dateien = {f"{aid}-{k}.md": Path(binding[k]["ref"]) for k in ("bericht", "delta")}
++        manifest = aenderungen.ABLAGE / f"{aid}.knowledge.json"
++        try:
++            if adapter._abgleichen(einzeldateien=dateien, ziel=kid, manifest=manifest):
++                raise RuntimeError("Knowledge-Adapter meldet offene Dateien – Übergabe bleibt ausstehend")
++            return _nachweisen_und_belegen(aid, adapter, binding, kid, manifest)
++        except Exception:
++            _zuruecknehmen(adapter, kid, manifest)      # nicht nachgewiesene Dateien nicht abrufbar lassen
++            raise
++
++
++def _zuruecknehmen(adapter, kid, manifest):
++    """Kompensation: in diesem Lauf übernommene, aber nicht belegte Dateien wieder aus der Sammlung entfernen."""
++    try:
++        stand = json.loads(manifest.read_text(encoding="utf-8"))
++    except (OSError, ValueError):
++        return
++    for name, eintrag in list(stand.get("dateien", {}).items()):
++        try:
++            adapter.anfrage("POST", f"/api/v1/knowledge/{kid}/file/remove", {"file_id": eintrag["id"]})
++            del stand["dateien"][name]
++        except Exception:   # noqa: BLE001 – bleibt im Manifest und wird beim nächsten Lauf erneut geprüft
++            continue
++    zwischen = manifest.with_suffix(".tmp")
++    zwischen.write_text(json.dumps(stand, ensure_ascii=False, indent=1), encoding="utf-8")
++    zwischen.replace(manifest)
++
++
++def _nachweisen_und_belegen(aid, adapter, binding, kid, manifest):
++    basis = auftraege._pilot_basis()
++    stand = json.loads(manifest.read_text(encoding="utf-8"))
++    nachweis = {}
++    for k in ("bericht", "delta"):
++        eintrag = stand["dateien"].get(f"{aid}-{k}.md") or {}
++        fid = eintrag.get("id")
++        if not fid or eintrag.get("sha") != binding[k]["sha256"]:
++            raise RuntimeError(f"{k}: Manifest ohne passenden Upload")
++        if hashlib.sha256(_inhalt(adapter, fid)).hexdigest() != binding[k]["sha256"]:
++            raise RuntimeError(f"{k}: hochgeladener Inhalt weicht vom Prüfbeleg ab")
++        nachweis[k] = {"id": fid, "sha256": binding[k]["sha256"]}
++    listing = adapter.anfrage("GET", f"/api/v1/knowledge/{kid}/files")
++    files = listing if isinstance(listing, list) else listing.get("items", listing.get("files", []))
++    ids = {f.get("id") for f in files}
++    treffer = adapter.anfrage("POST", "/api/v1/retrieval/query/collection",
++                              {"collection_names": [kid], "query": f"KIZ Entwicklungsbericht Entwicklungsdelta {aid}",
++                               "k": 30}) or {}
++    abgerufen = {m.get("file_id") for g in treffer.get("metadatas", []) for m in g if m}
++    for k, n in nachweis.items():
++        if n["id"] not in ids or n["id"] not in abgerufen:
++            raise RuntimeError(f"{k}: Sammlungsansicht oder Retrieval nicht nachgewiesen")
++
++    beleg = {"phase": "abruf_bestaetigt", "uebergabe": binding["uebergabe_id"], "projekt": "KIZ",
++             "basis": binding["basis"], "revision": binding["revision"], "sammlung": kid,
++             "dateien": nachweis, "journal": binding["entwicklungstest"]["journal_id"],
++             "pruefer": binding["entwicklungstest"]["pruefer"], "zeit": time.strftime("%Y-%m-%d %H:%M:%S")}
++    with auftraege._db() as c:
++        c.execute("BEGIN IMMEDIATE")
++        job = json.loads(c.execute("SELECT daten FROM auftraege WHERE id=?", (aid,)).fetchone()[0])
++        auftraege.aktive_entwicklungsabsicht(c, job, basis)   # Widerruf/Not-Aus/Basis während des Uploads
++        vorhanden = [s for s in _stand(job, "phase", "abruf_bestaetigt") if s.get("uebergabe") == beleg["uebergabe"]]
++        if vorhanden:
++            return dict(vorhanden[-1], status="bereits uebernommen")
++        job["checkpoints"].append({"zeit": beleg["zeit"], "stand": beleg})
++        c.execute("UPDATE auftraege SET daten=?, geaendert=? WHERE id=?",
++                  (json.dumps(job, ensure_ascii=False), auftraege._zeit(), aid))
++    return dict(beleg, status="uebernommen")
++
++
++def stand_abrufen(rolle, benutzer_id, adapter=None):
++    """Für einen anderen berechtigten Agenten: jüngster bestätigter KIZ-Entwicklungsstand plus echter Abruf."""
++    if rolle not in VERBRAUCHER or not benutzer_id:
++        raise PermissionError(f"Rolle {rolle!r} darf den Entwicklungsstand nicht abrufen")
++    with auftraege._db() as c:
++        r = c.execute("SELECT daten FROM rollen WHERE id=?", (rolle,)).fetchone()
++        if not r or "nexus_steuerung" not in json.loads(r[0]).get("werkzeuge", []):
++            raise PermissionError("Rolle ohne Steuerungswerkzeug im Rollenregister")
++        kandidaten = []
++        for (daten,) in c.execute("SELECT daten FROM auftraege WHERE status='erledigt' ORDER BY geaendert DESC"):
++            job = json.loads(daten)
++            plan = job.get("entwicklungsabsicht") or {}
++            if job.get("projekt_id") != "KIZ" or not plan or plan.get("benutzer_id") != benutzer_id:
++                continue
++            belege = [s for s in _stand(job, "phase", "abruf_bestaetigt") if s.get("uebergabe") == plan["uebergabe_id"]]
++            if belege:
++                kandidaten.append((job, belege[-1]))
++        if not kandidaten:
++            raise ValueError("Noch kein übernommener KIZ-Entwicklungsstand")
++        job, beleg = kandidaten[0]
++        if beleg["sammlung"] != auftraege._pilot_sammlung(c):
++            raise PermissionError("Knowledge-Ziel hat sich geändert")
++    adapter = adapter or _adapter()
++    treffer = adapter.anfrage("POST", "/api/v1/retrieval/query/collection",
++                              {"collection_names": [beleg["sammlung"]],
++                               "query": f"KIZ Entwicklungsbericht {job['auftrag_id']}", "k": 30}) or {}
++    ids = {n["id"] for n in beleg["dateien"].values()}
++    auszug = [d for g_d, g_m in zip(treffer.get("documents", []), treffer.get("metadatas", []))
++              for d, m in zip(g_d, g_m) if m and m.get("file_id") in ids]
++    if not auszug:
++        raise RuntimeError("Übernommener Stand im Retrieval nicht abrufbar")
++    return {"auftrag": job["auftrag_id"], "uebergabe": beleg["uebergabe"], "basis": beleg["basis"],
++            "revision": beleg["revision"], "dateien": beleg["dateien"], "abgerufen_von": rolle,
++            "auszug": auszug[0][:600]}
+diff --git a/NEXUS/entwicklungspruefung.py b/NEXUS/entwicklungspruefung.py
+new file mode 100644
+index 0000000..3629804
+--- /dev/null
++++ b/NEXUS/entwicklungspruefung.py
+@@ -0,0 +1,136 @@
++"""Objektive Prüfung des bestätigten synthetischen KIZ-Entwicklungsauftrags."""
++import hashlib
++import json
++import re
++import sys
++from pathlib import Path
++
++# Dieser installierte Prüfer läuft mit -I auch in einer untrusted Testkopie.
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++import aenderungen
++import auftraege
++import richtlinie
++
++ROLLE = "aporia-pruefer"
++TOOL = "nexus_entwicklungspruefung"
++VERFAHREN = "nexus.kiz-entwicklungspruefung/1"
++
++
++def pfade(aid):
++    if not re.fullmatch(r"A-[a-f0-9]{12}", aid):
++        raise ValueError("Keine gültige NEXUS-Auftrags-ID")
++    return {k: f"Wissen/V0a_KIZ/{aid}/{name}" for k, name in
++            (("ergebnis", "ergebnis.json"), ("bericht", "bericht.md"), ("delta", "delta.md"))}
++
++
++def journaltests(aid):
++    pfade(aid)
++    return [["{python}", "-I", str(Path(__file__).resolve()), "{wurzel}", aid]]
++
++
++def artefakte_pruefen(wurzel, aid, basis=None):
++    refs, daten = {}, {}
++    for k, rel in pfade(aid).items():
++        p = wurzel / rel
++        if p.resolve() != wurzel.resolve() / rel or p.stat().st_size > 200_000:
++            raise ValueError("Unzulässige Artefaktreferenz")
++        raw = p.read_bytes()
++        refs[k] = {"ref": str(p.resolve()), "sha256": hashlib.sha256(raw).hexdigest()}
++        daten[k] = raw.decode("utf-8")
++    result = json.loads(daten["ergebnis"])
++    if not isinstance(result, dict) or result.get("projekt_id") != "KIZ" or result.get("auftrag_id") != aid or result.get("rolle") != "aporia-coder":
++        raise ValueError("Ergebnis gehört nicht zum gebundenen KIZ-Auftrag")
++    if auftraege.pruefen(result):
++        raise ValueError("Ergebnis verletzt den objektiven Auftragsvertrag")
++    for k in ("bericht", "delta"):
++        if aid not in daten[k] or refs["ergebnis"]["sha256"] not in daten[k] or (basis and basis not in daten[k]):
++            raise ValueError("Revisions- oder Auftragsbezug im Dokument fehlt")
++    if refs["bericht"]["sha256"] == refs["delta"]["sha256"]:
++        raise ValueError("Bericht und Delta sind identisch")
++    return refs
++
++
++def bindung_pruefen(job, absicht):
++    aid = job["auftrag_id"]
++    uid = job.get("aenderung_id", "")
++    if not re.fullmatch(r"U-[0-9]{14}-[a-f0-9]{6}", uid) or absicht["artefakte"] != pfade(aid):
++        raise ValueError("Journal- oder Artefaktbindung fehlt")
++    journal = aenderungen._lesen(uid)
++    if not journal or journal["status"] != "getestet":
++        raise ValueError("Journal enthält keinen bestandenen Test")
++    manifest = journal["manifest"]
++    if (manifest.get("herkunft") != aid or manifest.get("version_alt") != absicht["basis"]
++            or manifest.get("tests") != journaltests(aid) or manifest.get("testkopie")
++            or sorted(journal["dateien"]) != sorted(pfade(aid).values())):
++        raise ValueError("Journal passt nicht zu Auftrag, Basis oder gebundenem Prüfverfahren")
++    wurzel = aenderungen.ABLAGE / uid / "neu"
++    if wurzel.resolve() != aenderungen.ABLAGE.resolve() / uid / "neu":
++        raise ValueError("Journalablage wurde umgeleitet")
++    refs = artefakte_pruefen(wurzel, aid, absicht["basis"])
++    hashes = {pfade(aid)[k]: ref["sha256"] for k, ref in refs.items()}
++    if journal["verlauf"][-1].get("dateihashes") != hashes:
++        raise ValueError("Artefakte weichen vom getesteten Stand ab")
++    rev = refs["ergebnis"]["sha256"]
++    if rev != manifest.get("version_neu") or rev == absicht["basis"]:
++        raise ValueError("Zielrevision stimmt nicht")
++    beleg = auftraege.objektiver_beleg(job, refs["ergebnis"]["ref"])
++    if beleg.get("status") != "bestaetigt" or beleg.get("sha256") != rev:
++        raise ValueError("Objektiver Validator bestätigt die Ergebnisbytes nicht")
++    return {**{k: absicht[k] for k in ("projekt", "rolle", "uebergabe_id", "basis", "sammlung")},
++            **refs, "revision": rev, "entwicklungstest": {"pruefer": ROLLE, "status": "PASS",
++            "verfahren": VERFAHREN, "revision": rev, "ergebnis_sha256": rev, "journal_id": uid,
++            "journaltest": journal["test"], "fachpruefung": beleg}}
++
++
++def pruefen(aid, user, model, adapter=None):
++    import warteschlange
++    pfade(aid)
++    if (not user or not user.get("id") or not model or model.get("id") != ROLLE):
++        raise PermissionError("Nur authentifizierter APORIA-Prüfer")
++    if richtlinie.entscheide(TOOL, "pruefen", "R1", rolle=ROLLE)["status"] != "erlaubt":
++        raise PermissionError("Prüfoperation durch Richtlinie gesperrt")
++    basis = auftraege._pilot_basis()
++    with auftraege._db() as c:
++        c.execute("BEGIN IMMEDIATE")
++        row = c.execute("SELECT daten FROM auftraege WHERE id=?", (aid,)).fetchone()
++        role = c.execute("SELECT daten FROM rollen WHERE id=?", (ROLLE,)).fetchone()
++        if not row or not role or TOOL not in json.loads(role[0])["werkzeuge"]:
++            raise PermissionError("Prüfoperation fehlt im Rollenregister")
++        job = json.loads(row[0])
++        absicht = auftraege.aktive_entwicklungsabsicht(c, job, basis)
++        if (job.get("projekt_id") != "KIZ" or job["rolle"] != "aporia-coder" or absicht["prueferrolle"] != ROLLE
++                or absicht["benutzer_id"] != user["id"] or job["status"] not in ("laeuft", "erledigt")):
++            raise PermissionError("Prüfung außerhalb des bestätigten Auftrags")
++        binding = bindung_pruefen(job, absicht)
++        binding["entwicklungstest"]["benutzer_id"] = user["id"]
++        alt = job.get("entwicklungsbindung")
++        if alt and alt != binding:
++            raise ValueError("Abweichende Prüfung war bereits gebunden")
++        bereits = job["status"] == "erledigt"
++        if bereits and alt != binding:
++            raise ValueError("Fachabschluss ohne passenden Prüfbeleg")
++        if not bereits:
++            job["entwicklungsbindung"] = binding
++            c.execute("UPDATE auftraege SET daten=?, geaendert=? WHERE id=?",
++                      (json.dumps(job, ensure_ascii=False), auftraege._zeit(), aid))
++    antwort = {"auftrag": aid, "revision": binding["revision"], "journal": binding["entwicklungstest"]["journal_id"],
++               "bericht_sha256": binding["bericht"]["sha256"], "delta_sha256": binding["delta"]["sha256"]}
++    if bereits:
++        antwort["abschluss"] = "bereits erledigt"
++    else:
++        code = warteschlange.fertig(aid, True, binding["ergebnis"]["ref"])
++        if code:
++            return dict(antwort, abschluss="abgelehnt: " + code)
++        antwort["abschluss"] = "erledigt"
++    # Regulärer Ablauf: Nach dem gemeinsam gesicherten Fachabschluss folgt automatisch der Import.
++    import entwicklungsimport
++    try:
++        antwort["uebernahme"] = entwicklungsimport.verarbeiten(aid, adapter=adapter)
++    except (PermissionError, ValueError, OSError, RuntimeError, KeyError) as exc:
++        antwort["uebernahme"] = {"status": "ausstehend", "grund": str(exc)[:300]}
++    return antwort
++
++
++if __name__ == "__main__":
++    artefakte_pruefen(Path(sys.argv[1]), sys.argv[2])
++    print("KIZ-Auftrag, Schema, Ergebnisrevision und getrennte Übergabedokumente geprüft")
+diff --git a/NEXUS/richtlinie.py b/NEXUS/richtlinie.py
+index 1003e12..88acfee 100644
+--- a/NEXUS/richtlinie.py
++++ b/NEXUS/richtlinie.py
+@@ -98,7 +98,7 @@ def _innerhalb(pfad, wurzeln):
+ 
+ 
+ def vorab_anlegen(auftragstyp, werkzeuge, pfade, max_anzahl, gueltig_minuten, bestaetigt_um, projekt="",
+-                  max_risiko="R2"):
++                  max_risiko="R2", *, verbindung=None):
+     """Nur nach Bestätigung des Nutzers aufrufen (bestaetigt_um = Zeitpunkt des Dialogs)."""
+     if not bestaetigt_um:
+         raise PermissionError("F01: Vorabfreigabe nur mit Bestätigung des Nutzers")
+@@ -106,12 +106,16 @@ def vorab_anlegen(auftragstyp, werkzeuge, pfade, max_anzahl, gueltig_minuten, be
+         raise ValueError("F02: Vorabfreigaben gibt es nur bis R2")
+     if not werkzeuge or not pfade or int(max_anzahl) < 1 or not 1 <= int(gueltig_minuten) <= 24 * 60:
+         raise ValueError("F02: Werkzeuge, Pfade, Anzahl >= 1 und Gültigkeit 1–1440 Minuten sind Pflicht")
+-    with _db() as c:
++    def speichern(c):
+         cur = c.execute("INSERT INTO vorabfreigaben (auftragstyp, projekt, pfade, werkzeuge, max_anzahl, gueltig_bis,"
+                         " max_risiko, erteilt_von_nutzer) VALUES (?,?,?,?,?,?,?,?)",
+                         (auftragstyp, projekt, json.dumps([str(p) for p in pfade]), json.dumps(list(werkzeuge)),
+                          int(max_anzahl), time.time() + 60 * int(gueltig_minuten), max_risiko, bestaetigt_um))
+         return cur.lastrowid
++    if verbindung is not None:
++        return speichern(verbindung)
++    with _db() as c:
++        return speichern(c)
+ 
+ 
+ def vorab_widerrufen(vid, von):
+diff --git a/NEXUS/rollen_register.json b/NEXUS/rollen_register.json
+index 971531b..774ba30 100644
+--- a/NEXUS/rollen_register.json
++++ b/NEXUS/rollen_register.json
+@@ -340,7 +340,7 @@
+     "lang_kontext"
+    ],
+    "modell_vorgabe": "qwen3:14b",
+-   "werkzeuge": [],
++   "werkzeuge": ["nexus_entwicklungspruefung"],
+    "rechte": "R1",
+    "skills": [],
+    "wissensquellen": [
+diff --git a/NEXUS/tests/v0a_entwicklungsuebergabe_echt.py b/NEXUS/tests/v0a_entwicklungsuebergabe_echt.py
+new file mode 100644
+index 0000000..73484be
+--- /dev/null
++++ b/NEXUS/tests/v0a_entwicklungsuebergabe_echt.py
+@@ -0,0 +1,98 @@
++# -*- coding: utf-8 -*-
++"""NEXUS V0a (10.12.2026): Entwicklungsimport gegen den echten Open-WebUI-Server.
++Isolierte NEXUS-DB, isoliertes Journal und Git; echter Adapter (Upload, Add, Inhalt, Sammlungsansicht, Retrieval)
++gegen eine temporäre private Sammlung, die am Ende samt Dateien gelöscht wird. Die Zustimmung im Dialog ist hier
++ein Testersatz in der Wegwerf-DB und ersetzt nicht die persönliche Bestätigung im Live-Betrieb.
++Aufruf: python v0a_entwicklungsuebergabe_echt.py <KI_Daten> <Stage>
++"""
++import importlib.util
++import json
++import os
++import shutil
++import subprocess
++import sys
++import tempfile
++import urllib.request
++import uuid
++from pathlib import Path
++
++KD, STAGE = Path(sys.argv[1]), Path(sys.argv[2])
++WZ = KD / "Wissen" / "_Werkzeuge"
++KEY = (WZ / "openwebui_api_key.txt").read_text(encoding="utf-8").strip()
++T = Path(tempfile.mkdtemp(prefix="nexus_v0a_echt_"))
++N = T / "KI_Daten" / "NEXUS"
++N.mkdir(parents=True)
++for p in (KD / "NEXUS").glob("*.py"):
++    shutil.copy2(p, N / p.name)
++shutil.copytree(KD / "NEXUS" / "vertraege", N / "vertraege")
++for p in (STAGE / "NEXUS").glob("*.py"):
++    shutil.copy2(p, N / p.name)
++shutil.copy2(STAGE / "NEXUS" / "rollen_register.json", N / "rollen_register.json")
++repo = T / "repo"
++repo.mkdir()
++subprocess.run(["git", "init", "-q", str(repo)], check=True)
++subprocess.run(["git", "-C", str(repo), "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "b"], check=True)
++os.environ.update(NEXUS_DB=str(T / "n.db"), NEXUS_AENDERUNGEN=str(T / "Aend"), NEXUS_WURZEL=str(N.parent), NEXUS_GIT=str(repo))
++sys.path.insert(0, str(N))
++import auftraege, rollen, richtlinie, entwicklungsausfuehrung, entwicklungspruefung, entwicklungsimport  # noqa: E402
++
++# Stage-Adapter mit dem echten Schlüsselordner laden, ohne den Schlüssel zu kopieren
++tmp_adapter = WZ / f"_v0a_stage_adapter_{uuid.uuid4().hex[:6]}.py"
++shutil.copy2(STAGE / "Wissen" / "_Werkzeuge" / "openwebui_wissen_einspielen.py", tmp_adapter)
++try:
++    entwicklungsimport.ADAPTER = tmp_adapter
++    adapter = entwicklungsimport._adapter()
++finally:
++    tmp_adapter.unlink()
++
++
++def api(m, pfad, daten=None):
++    req = urllib.request.Request("http://localhost:8080" + pfad, method=m,
++                                 data=json.dumps(daten).encode() if daten is not None else None,
++                                 headers={"Authorization": f"Bearer {KEY}", "Content-Type": "application/json"})
++    with urllib.request.urlopen(req, timeout=120) as r:
++        t = r.read().decode()
++        return json.loads(t) if t else None
++
++
++kid = api("POST", "/api/v1/knowledge/create", {"name": "NEXUS V0a Testimport (temporaer)",
++                                                "description": "wird vom Test sofort wieder geloescht"})["id"]
++dateien, ok = [], False
++try:
++    assert rollen.einspielen(str(N / "rollen_register.json"))["ok"]
++    richtlinie.betrieb()
++    with auftraege._db() as c:
++        c.execute("INSERT INTO auftraege VALUES (?,?,?,?,?,?)", (auftraege.PILOT_VORBELEG, "vb", "neu", json.dumps(
++            {"auftrag_id": auftraege.PILOT_VORBELEG, "checkpoints": [{"zeit": "x", "stand": {
++                "phase": "abruf_bestaetigt", "projekt": "KIZ", "sammlung": kid}}]}), "x", "x"))
++    job = auftraege.entwicklungsauftrag_vorbereiten("echt-u1")
++    aid = job["auftrag_id"]
++    plan = auftraege.entwicklungsdialog(aid, "echt-u1", "aporia-coder")
++    auftraege.entwicklungsdialog_bestaetigt(aid, "echt-u1", "aporia-coder", plan)   # Testersatz für den Dialog
++    entwicklungsausfuehrung.ausfuehren(aid, "echt-u1", "aporia-coder")
++    r = entwicklungspruefung.pruefen(aid, {"id": "echt-u1"}, {"id": "aporia-pruefer"}, adapter)
++    print("Prüfung:", r["abschluss"], "| Übernahme:", r["uebernahme"].get("status"), r["uebernahme"].get("grund", ""))
++    dateien = [d["id"] for d in r["uebernahme"].get("dateien", {}).values()]
++    s = entwicklungsimport.stand_abrufen("aporia-planer", "echt-u1", adapter)
++    print("Abruf durch aporia-planer:", s["auftrag"] == aid, "| Auszug enthält Auftrag:", aid in s["auszug"])
++    r2 = entwicklungspruefung.pruefen(aid, {"id": "echt-u1"}, {"id": "aporia-pruefer"}, adapter)
++    liste = api("GET", f"/api/v1/knowledge/{kid}/files")
++    liste = liste if isinstance(liste, list) else liste.get("items", liste.get("files", []))
++    print("Wiederholung:", r2["uebernahme"]["status"], "| Dateien in Sammlung:", len(liste))
++    ok = (r["abschluss"] == "erledigt" and r["uebernahme"]["status"] == "uebernommen" and aid in s["auszug"]
++          and r2["uebernahme"]["status"] == "bereits uebernommen" and len(liste) == 2)
++finally:
++    stand = T / "Aend"
++    for m in stand.glob("*.knowledge.json"):
++        dateien += [e["id"] for e in json.loads(m.read_text(encoding="utf-8")).get("dateien", {}).values()]
++    api("DELETE", f"/api/v1/knowledge/{kid}/delete")
++    for fid in set(dateien):
++        try:
++            api("DELETE", f"/api/v1/files/{fid}")
++        except Exception as ex:   # noqa: BLE001
++            print("Datei nicht gelöscht:", fid, ex)
++    weg = all(k.get("id") != kid for k in (lambda l: l.get("items", l) if isinstance(l, dict) else l)(api("GET", "/api/v1/knowledge/")))
++    print("Temporäre Sammlung gelöscht:", weg, "| Dateien gelöscht:", len(set(dateien)))
++    shutil.rmtree(T, ignore_errors=True)
++print("ECHTTEST BESTANDEN" if ok else "ECHTTEST DURCHGEFALLEN")
++sys.exit(0 if ok else 1)
+diff --git a/NEXUS/tests/v0a_entwicklungsuebergabe_test.py b/NEXUS/tests/v0a_entwicklungsuebergabe_test.py
+new file mode 100644
+index 0000000..a46337f
+--- /dev/null
++++ b/NEXUS/tests/v0a_entwicklungsuebergabe_test.py
+@@ -0,0 +1,444 @@
++# -*- coding: utf-8 -*-
++"""NEXUS V0a (10.12.2026): isolierter Integrationstest der autorisierten Entwicklungsübergabe.
++
++Prüft in einer Wegwerfkopie (eigene SQLite-DB, eigenes Änderungsjournal, eigenes Git-Repository, simulierter
++Knowledge-Adapter) den kleinsten vollständigen Ablauf:
++  Steuerung/Dialog -> Entwicklungsfreigabe -> Ausführung im Änderungsjournal -> getrennte Prüfoperation ->
++  Fachabschluss + Übergabevormerkung -> automatischer Import -> Übernahmebeleg -> Abruf durch anderen Agenten
++und die Negativfälle: kein/abgelehnter Dialog, unberechtigte Rollen und Benutzer, fremdes Projekt, öffentlicher
++Vertrag mit interner Bindung, selbst eingetragener PASS-Beleg, manipulierte Artefakte (vor Prüfung und vor Import),
++widerrufene Freigabe, abweichende Basisrevision, belegte Projektsperre, Ausfall des Adapters, Not-Aus.
++
++Aufruf: python v0a_entwicklungsuebergabe_test.py <KI_Daten-Quelle> [<Overlay-Wurzel>]
++  KI_Daten-Quelle = installierte KI_Daten (nur gelesen); Overlay = Staging-Fassung, die darüber gelegt wird.
++Ausgabe "ALLE TESTS BESTANDEN" oder "DURCHGEFALLEN ...".
++"""
++import asyncio
++import hashlib
++import importlib.util
++import json
++import os
++import shutil
++import sqlite3
++import subprocess
++import sys
++import tempfile
++import uuid
++from pathlib import Path
++
++QUELLE = Path(sys.argv[1]).resolve()
++OVERLAY = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else None
++T = Path(tempfile.mkdtemp(prefix="nexus_v0a_entw_"))
++KD = T / "KI_Daten"
++(KD / "NEXUS").mkdir(parents=True)
++for p in (QUELLE / "NEXUS").glob("*.py"):
++    shutil.copy2(p, KD / "NEXUS" / p.name)
++shutil.copytree(QUELLE / "NEXUS" / "vertraege", KD / "NEXUS" / "vertraege")
++shutil.copy2(QUELLE / "NEXUS" / "rollen_register.json", KD / "NEXUS" / "rollen_register.json")
++(KD / "Agenten").mkdir()
++(KD / "Wissen" / "_Werkzeuge").mkdir(parents=True)
++for rel in ("Agenten/nexus_steuerung_tool.py", "Agenten/nexus_entwicklungspruefung_tool.py",
++            "Wissen/_Werkzeuge/openwebui_wissen_einspielen.py"):
++    if (QUELLE / rel).exists():
++        shutil.copy2(QUELLE / rel, KD / rel)
++if OVERLAY:
++    for p in OVERLAY.rglob("*"):
++        if p.is_file() and "tests" not in p.parts and p.suffix in (".py", ".json"):
++            ziel = KD / p.relative_to(OVERLAY)
++            ziel.parent.mkdir(parents=True, exist_ok=True)
++            shutil.copy2(p, ziel)
++REPO = T / "repo"
++REPO.mkdir()
++
++
++def git(*a):
++    return subprocess.run(["git", "-C", str(REPO), *a], check=True, capture_output=True, text=True).stdout.strip()
++
++
++git("init", "-q")
++git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "basis")
++os.environ.update(NEXUS_DB=str(T / "nexus.db"), NEXUS_AENDERUNGEN=str(T / "Aenderungen"), NEXUS_WURZEL=str(KD),
++                  NEXUS_GIT=str(REPO), NEXUS_KERN=str(KD / "NEXUS"))
++sys.path.insert(0, str(KD / "NEXUS"))
++import auftraege, aenderungen, richtlinie, rollen, warteschlange      # noqa: E402
++import entwicklungsausfuehrung, entwicklungspruefung, entwicklungsimport  # noqa: E402
++
++FEHLER = []
++
++
++def pruefe(name, bedingung, info=""):
++    print(("ok   " if bedingung else "FEHL ") + name + (f" – {info}" if info and not bedingung else ""))
++    if not bedingung:
++        FEHLER.append(name)
++
++
++def wirft(name, fn, art=Exception, enthaelt=""):
++    try:
++        fn()
++    except art as ex:
++        pruefe(name, enthaelt in str(ex), f"falsche Meldung: {ex}")
++        return
++    except Exception as ex:   # noqa: BLE001
++        pruefe(name, False, f"{type(ex).__name__}: {ex}")
++        return
++    pruefe(name, False, "keine Ablehnung")
++
++
++# --- Grundzustand: Rollen, Betrieb, autorisiertes Knowledge-Ziel aus dem Vorbeleg ---
++assert rollen.einspielen(str(KD / "NEXUS" / "rollen_register.json"))["ok"]
++richtlinie.betrieb()
++SAMMLUNG = str(uuid.uuid4())
++with auftraege._db() as c:
++    c.execute("INSERT INTO auftraege VALUES (?,?,?,?,?,?)", (auftraege.PILOT_VORBELEG, "vorbeleg-schluessel", "neu",
++              json.dumps({"auftrag_id": auftraege.PILOT_VORBELEG, "projekt_id": "KIZ", "checkpoints": [
++                  {"zeit": "x", "stand": {"phase": "abruf_bestaetigt", "projekt": "KIZ", "sammlung": SAMMLUNG}}]}),
++              "x", "x"))
++
++
++class Adapter:
++    """Simulierter Knowledge-Adapter mit derselben Schnittstelle wie openwebui_wissen_einspielen."""
++    def __init__(self, ausfall=False):
++        self.ausfall, self.dateien, self.uploads = ausfall, {}, 0
++
++    def _abgleichen(self, *, einzeldateien, ziel, manifest):
++        if self.ausfall:
++            raise RuntimeError("Open WebUI nicht erreichbar (simuliert)")
++        stand = json.loads(manifest.read_text(encoding="utf-8")) if manifest.exists() else {}
++        assert stand.get("_sammlung", ziel) == ziel == SAMMLUNG
++        dateien = stand.get("dateien", {})
++        for name, pfad in einzeldateien.items():
++            h = hashlib.sha256(pfad.read_bytes()).hexdigest()
++            if dateien.get(name, {}).get("sha") != h:
++                fid = str(uuid.uuid4())
++                self.dateien[fid] = pfad.read_bytes()
++                self.uploads += 1
++                dateien[name] = {"sha": h, "id": fid}
++        manifest.write_text(json.dumps({"_sammlung": ziel, "dateien": dateien, "ausstehend": {}}), encoding="utf-8")
++        return 0
++
++    def inhalt_laden(self, fid):
++        return self.dateien[fid]
++
++    def anfrage(self, methode, pfad, daten=None):
++        if pfad.endswith("/file/remove"):
++            self.dateien.pop(daten["file_id"], None)
++            self.entfernt = getattr(self, "entfernt", 0) + 1
++            return {}
++        if pfad.endswith("/files"):
++            return [{"id": f} for f in self.dateien]
++        ids = list(self.dateien)
++        return {"documents": [[self.dateien[f].decode("utf-8") for f in ids]], "metadatas": [[{"file_id": f} for f in ids]]}
++
++
++ADAPTER = Adapter()
++PRUEFER = {"id": "aporia-pruefer"}
++CODER = {"id": "aporia-coder"}
++
++
++def lade_tool(rel):
++    spec = importlib.util.spec_from_file_location("t_" + Path(rel).stem, KD / rel)
++    m = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(m)
++    if hasattr(m, "RICHTLINIE"):
++        m.RICHTLINIE = str(KD / "NEXUS" / "richtlinie.py")
++    return m.Tools()
++
++
++steuerung = lade_tool("Agenten/nexus_steuerung_tool.py")
++
++
++def admin(uid):
++    return {"id": uid, "role": "admin", "name": uid}
++
++
++async def ja(_):
++    return True
++
++
++async def nein(_):
++    return False
++
++
++def tool(methode, **kw):
++    return asyncio.run(getattr(steuerung, methode)(**kw))
++
++
++def job(aid):
++    return auftraege.lesen(aid)
++
++
++def freigabe(uid):
++    antwort = tool("entwicklung_freigeben", __user__=admin(uid), __model__=CODER, __event_call__=ja)
++    aid = next(w for w in antwort.replace(".", " ").split() if w.startswith("A-"))
++    return aid, antwort
++
++
++def pfad_im_journal(aid, art):
++    j = job(aid)
++    return aenderungen.ABLAGE / j["aenderung_id"] / "neu" / j["entwicklungsabsicht"]["artefakte"][art]
++
++
++# === 1. Steuerung und Bestätigungsdialog ===
++r = tool("entwicklung_freigeben", __user__=admin("u1"), __model__=CODER, __event_call__=None)
++pruefe("T01 ohne Browserdialog keine Freigabe", r.startswith("Nicht bestaetigt"), r)
++r = tool("entwicklung_freigeben", __user__=admin("u1"), __model__=CODER, __event_call__=nein)
++pruefe("T02 abgelehnter Dialog keine Freigabe", r.startswith("Nicht bestaetigt"), r)
++A1 = next(d["auftrag_id"] for d in auftraege.liste("neu") if d.get("quelle") == "NEXUS-Steuerung")
++pruefe("T03 Auftrag ohne Entwicklungsabsicht", not job(A1).get("entwicklungsabsicht") and not richtlinie.vorab_liste())
++r = tool("entwicklung_freigeben", __user__=admin("u1"), __model__={"id": "aporia-planer"}, __event_call__=ja)
++pruefe("T04 falsche Agentenrolle abgewiesen", "abgelehnt" in r, r)
++r = tool("entwicklung_freigeben", __user__={"id": "u1", "role": "user"}, __model__=CODER, __event_call__=ja)
++pruefe("T05 Nicht-Admin abgewiesen", r.startswith("Nur Administratoren"), r)
++aid, r = freigabe("u1")
++g = job(aid)["entwicklungsabsicht"]
++pruefe("T06 bestätigte Freigabe gebunden", aid == A1 and g["benutzer_id"] == "u1" and g["rolle"] == "aporia-coder"
++       and g["projekt"] == "KIZ" and g["basis"] == git("rev-parse", "HEAD") and g["sammlung"] == SAMMLUNG
++       and g["uebergabe_id"] == "knowledge:KIZ:" + aid and len(g["artefakte"]) == 3 and g["prueferrolle"] == "aporia-pruefer",
++       json.dumps(g)[:300])
++v = [x for x in richtlinie.vorab_liste() if x["id"] == g["vorab_id"]]
++pruefe("T07 Vorabfreigabe auftragsgebunden und befristet", v and v[0]["auftragstyp"] == aid and v[0]["werkzeuge"] == [auftraege.PILOT_WERKZEUG])
++anz = len(auftraege.liste())
++aid2, _ = freigabe("u1")
++pruefe("T08 wiederholte Freigabe idempotent", aid2 == aid and len(auftraege.liste()) == anz)
++wirft("T09 öffentlicher Vertrag nimmt keine interne Bindung an",
++      lambda: (_ for _ in ()).throw(ValueError(auftraege.anlegen({"ziel": "Fremdbindung", "rolle": "aporia-coder",
++               "entwicklungsbindung": {"status": "PASS"}, "projekt_id": "KIZ"})[1])), ValueError, "J01")
++
++# === 2. Ausführung ===
++wirft("T10 fremder Benutzer darf nicht ausführen", lambda: entwicklungsausfuehrung.ausfuehren(aid, "u2", "aporia-coder"), PermissionError)
++wirft("T11 andere Rolle darf nicht ausführen", lambda: entwicklungsausfuehrung.ausfuehren(aid, "u1", "aporia-planer"), PermissionError)
++wirft("T12 Prüfung vor Ausführung abgewiesen", lambda: entwicklungspruefung.pruefen(aid, admin("u1"), PRUEFER, ADAPTER), PermissionError)
++r = tool("entwicklung_ausfuehren", auftrag_id=aid, __user__=admin("u1"), __model__=CODER)
++uid = job(aid).get("aenderung_id")
++pruefe("T13 Ausführung über Steuerung erstellt getesteten Journaleintrag", uid and aenderungen._lesen(uid)["status"] == "getestet", r)
++pruefe("T14 erneute Ausführung idempotent", entwicklungsausfuehrung.ausfuehren(aid, "u1", "aporia-coder") == uid)
++pruefe("T15 Ausführung schließt nicht ab", job(aid)["status"] == "laeuft")
++
++# === 3. Prüfoperation: Rollen, Benutzer, Projekt, Manipulation ===
++wirft("T16 ausführender Agent darf nicht prüfen", lambda: entwicklungspruefung.pruefen(aid, admin("u1"), CODER, ADAPTER), PermissionError)
++wirft("T17 fremder Benutzer darf nicht prüfen", lambda: entwicklungspruefung.pruefen(aid, admin("u2"), PRUEFER, ADAPTER), PermissionError)
++with auftraege._db() as c:
++    reg = c.execute("SELECT daten FROM rollen WHERE id='aporia-pruefer'").fetchone()[0]
++    c.execute("UPDATE rollen SET daten=? WHERE id='aporia-pruefer'", (json.dumps(dict(json.loads(reg), werkzeuge=[])),))
++wirft("T18 Prüferrolle ohne Prüfwerkzeug abgewiesen", lambda: entwicklungspruefung.pruefen(aid, admin("u1"), PRUEFER, ADAPTER), PermissionError)
++with auftraege._db() as c:
++    c.execute("UPDATE rollen SET daten=? WHERE id='aporia-pruefer'", (reg,))
++roh = sqlite3.connect(os.environ["NEXUS_DB"])
++orig = roh.execute("SELECT daten FROM auftraege WHERE id=?", (aid,)).fetchone()[0]
++with roh:
++    roh.execute("UPDATE auftraege SET daten=? WHERE id=?", (json.dumps(dict(json.loads(orig), projekt_id="APORIA")), aid))
++wirft("T19 fremdes Projekt abgewiesen", lambda: entwicklungspruefung.pruefen(aid, admin("u1"), PRUEFER, ADAPTER), PermissionError)
++with roh:
++    roh.execute("UPDATE auftraege SET daten=? WHERE id=?", (orig, aid))
++b = pfad_im_journal(aid, "bericht")
++original = b.read_bytes()
++b.write_bytes(original + b"\nmanipuliert\n")
++wirft("T20 manipulierter Bericht vor Prüfung abgewiesen", lambda: entwicklungspruefung.pruefen(aid, admin("u1"), PRUEFER, ADAPTER), ValueError)
++b.write_bytes(original)
++e = pfad_im_journal(aid, "ergebnis")
++eo = e.read_bytes()
++e.write_bytes(eo.replace(b'"KIZ"', b'"APORIA"'))
++wirft("T21 manipuliertes Ergebnis abgewiesen", lambda: entwicklungspruefung.pruefen(aid, admin("u1"), PRUEFER, ADAPTER), ValueError)
++e.write_bytes(eo)
++pruefe("T22 nach Ablehnungen kein Fachabschluss", job(aid)["status"] == "laeuft" and not job(aid).get("entwicklungsbindung"))
++
++# === 4. Vollständiger Ablauf über das Prüfwerkzeug ===
++pruef_tool = lade_tool("Agenten/nexus_entwicklungspruefung_tool.py")
++import importlib  # noqa: E402
++_orig_import = importlib.import_module
++
++
++def _import_mit_adapter(name, *a):
++    """Werkzeuge laden den Kern frisch; der simulierte Adapter ersetzt dann den echten Open-WebUI-Adapter."""
++    m = _orig_import(name, *a)
++    _orig_import("entwicklungsimport")._adapter = lambda: ADAPTER
++    return m
++
++
++importlib.import_module = _import_mit_adapter
++r = asyncio.run(pruef_tool.entwicklung_pruefen(auftrag_id=aid, __user__=admin("u1"), __model__=PRUEFER))
++ergebnis = json.loads(r) if r.startswith("{") else {}
++j = job(aid)
++bind = j.get("entwicklungsbindung", {})
++pruefe("T23 Prüfwerkzeug schließt fachlich ab", ergebnis.get("abschluss") == "erledigt" and j["status"] == "erledigt", r[:300])
++pruefe("T24 Prüfbeleg bindet Revision, Fingerabdrücke, Journal und Test",
++       bind.get("revision") == hashlib.sha256(eo).hexdigest() and bind["entwicklungstest"]["journal_id"] == uid
++       and bind["bericht"]["sha256"] == hashlib.sha256(original).hexdigest() and bind["entwicklungstest"]["status"] == "PASS"
++       and bind["entwicklungstest"]["fachpruefung"]["status"] == "bestaetigt" and bind["entwicklungstest"]["benutzer_id"] == "u1")
++vm = [cp["stand"] for cp in j["checkpoints"] if isinstance(cp["stand"], dict) and cp["stand"].get("wissensuebergabe")]
++fa = [cp for cp in j["checkpoints"] if isinstance(cp["stand"], dict) and "fachpruefung" in cp["stand"] and "modellurteil" in cp["stand"]]
++pruefe("T25 Fachabschluss und Vormerkung gemeinsam gesichert", len(vm) == 1 and fa and fa[-1]["zeit"] == [cp for cp in j["checkpoints"]
++       if isinstance(cp["stand"], dict) and cp["stand"].get("wissensuebergabe")][0]["zeit"])
++ub = ergebnis.get("uebernahme", {})
++pruefe("T26 automatischer Import mit Übernahmebeleg", ub.get("status") == "uebernommen" and ADAPTER.uploads == 2, json.dumps(ub)[:300])
++beleg = [cp["stand"] for cp in job(aid)["checkpoints"] if isinstance(cp["stand"], dict) and cp["stand"].get("phase") == "abruf_bestaetigt"]
++pruefe("T27 Übernahmebeleg dauerhaft im Auftrag", len(beleg) == 1 and beleg[0]["uebergabe"] == "knowledge:KIZ:" + aid
++       and set(beleg[0]["dateien"]) == {"bericht", "delta"})
++neu_prozess = subprocess.run([sys.executable, "-c", "import sqlite3,json,sys;d=json.loads(sqlite3.connect(sys.argv[1]).execute("
++                              "'select daten from auftraege where id=?',(sys.argv[2],)).fetchone()[0]);"
++                              "print(sum(1 for c in d['checkpoints'] if isinstance(c['stand'],dict) and c['stand'].get('phase')=='abruf_bestaetigt'))",
++                              os.environ["NEXUS_DB"], aid], capture_output=True, text=True)
++pruefe("T28 Beleg nach Prozesswechsel lesbar", neu_prozess.stdout.strip() == "1", neu_prozess.stderr[-200:])
++r2 = entwicklungspruefung.pruefen(aid, admin("u1"), PRUEFER, ADAPTER)
++pruefe("T29 Wiederholung idempotent ohne zweiten Upload", r2["abschluss"] == "bereits erledigt"
++       and r2["uebernahme"]["status"] == "bereits uebernommen" and ADAPTER.uploads == 2)
++s = entwicklungsimport.stand_abrufen("aporia-planer", "u1", ADAPTER)
++pruefe("T30 anderer berechtigter Agent ruft Entwicklungsstand ab", s["auftrag"] == aid and aid in s["auszug"] and s["revision"] == bind["revision"])
++wirft("T31 unberechtigter Agent erhält keinen Stand", lambda: entwicklungsimport.stand_abrufen("aporia-auswerter", "u1", ADAPTER), PermissionError)
++r = tool("entwicklungsstand_abrufen", __user__=admin("u1"), __model__={"id": "aporia-planer"})
++pruefe("T32 Abruf über Steuerung (Planer)", aid in r and "Entwicklungsstand nicht" not in r, r[:200])
++
++# === 5. Selbst eingetragener PASS-Beleg ===
++a3, _ = freigabe("u3")
++entwicklungsausfuehrung.ausfuehren(a3, "u3", "aporia-coder")
++d3 = json.loads(roh.execute("SELECT daten FROM auftraege WHERE id=?", (a3,)).fetchone()[0])
++ref3 = str(pfad_im_journal(a3, "ergebnis"))
++d3["entwicklungsbindung"] = {"projekt": "KIZ", "rolle": "aporia-coder", "uebergabe_id": "knowledge:KIZ:" + a3,
++                             "basis": d3["entwicklungsabsicht"]["basis"], "revision": "f" * 64, "sammlung": SAMMLUNG,
++                             "bericht": {"ref": "x", "sha256": "1"}, "delta": {"ref": "y", "sha256": "2"},
++                             "ergebnis": {"ref": ref3, "sha256": "f" * 64},
++                             "entwicklungstest": {"pruefer": "aporia-pruefer", "status": "PASS", "revision": "f" * 64,
++                                                  "ergebnis_sha256": "f" * 64, "benutzer_id": "u3"}}
++with roh:
++    roh.execute("UPDATE auftraege SET daten=? WHERE id=?", (json.dumps(d3), a3))
++code = warteschlange.fertig(a3, True, ref3, "PASS laut ausführendem Agenten")
++j3 = job(a3)
++pruefe("T33 selbst eingetragener PASS erzeugt keine Übergabe", j3["status"] != "erledigt" and not any(
++       isinstance(cp["stand"], dict) and cp["stand"].get("wissensuebergabe") for cp in j3["checkpoints"]), code)
++
++# === 6. Widerruf ===
++a4, _ = freigabe("u4")
++entwicklungsausfuehrung.ausfuehren(a4, "u4", "aporia-coder")
++r = tool("vorab_widerrufen", nummer=job(a4)["entwicklungsabsicht"]["vorab_id"], __user__=admin("u4"))
++wirft("T34 widerrufene Freigabe: Prüfung abgewiesen", lambda: entwicklungspruefung.pruefen(a4, admin("u4"), PRUEFER, ADAPTER), PermissionError, "widerrufen")
++wirft("T35 widerrufene Freigabe: Ausführung abgewiesen", lambda: entwicklungsausfuehrung.ausfuehren(a4, "u4", "aporia-coder"), PermissionError)
++
++# === 7. Abweichende Basisrevision, Adapterausfall, Manipulation vor Import, Projektsperre ===
++a5, _ = freigabe("u5")
++git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "fremd")
++wirft("T36 abweichende Revision: Ausführung abgewiesen", lambda: entwicklungsausfuehrung.ausfuehren(a5, "u5", "aporia-coder"), PermissionError, "Basisrevision")
++git("reset", "-q", "--hard", "HEAD~1")
++entwicklungsausfuehrung.ausfuehren(a5, "u5", "aporia-coder")
++ausfall = Adapter(ausfall=True)
++r5 = entwicklungspruefung.pruefen(a5, admin("u5"), PRUEFER, ausfall)
++pruefe("T37 Adapterausfall: Fachabschluss bleibt, Übergabe ausstehend", r5["abschluss"] == "erledigt"
++       and r5["uebernahme"]["status"] == "ausstehend", json.dumps(r5)[:300])
++b5 = pfad_im_journal(a5, "delta")
++o5 = b5.read_bytes()
++b5.write_bytes(o5 + b"x")
++wirft("T38 nach Prüfung verändertes Delta: kein Import", lambda: entwicklungsimport.verarbeiten(a5, ADAPTER), ValueError, "verändert")
++b5.write_bytes(o5)
++git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "fremd2")
++wirft("T39 abweichende Revision vor Import: kein Import", lambda: entwicklungsimport.verarbeiten(a5, ADAPTER), PermissionError, "Basisrevision")
++git("reset", "-q", "--hard", "HEAD~1")
++import msvcrt  # noqa: E402
++with (aenderungen.ABLAGE / "wissensimport_KIZ.lock").open("a+b") as sperre:
++    msvcrt.locking(sperre.fileno(), msvcrt.LK_NBLCK, 1)
++    r = subprocess.run([sys.executable, "-c", "import sys;sys.path.insert(0,sys.argv[1]);import entwicklungsimport as e\n"
++                        "try:\n e.verarbeiten(sys.argv[2])\nexcept RuntimeError as x: print('GESPERRT' if 'bereits' in str(x) else x)",
++                        str(KD / "NEXUS"), a5], capture_output=True, text=True, env=os.environ)
++    sperre.seek(0)
++    msvcrt.locking(sperre.fileno(), msvcrt.LK_UNLCK, 1)
++pruefe("T40 konkurrierender Import durch Projektsperre blockiert", r.stdout.strip() == "GESPERRT", r.stdout + r.stderr[-300:])
++vorher = ADAPTER.uploads
++u5 = entwicklungsimport.verarbeiten(a5, ADAPTER)
++pruefe("T41 Fortsetzung nach Ausfall übernimmt genau einmal", u5["status"] == "uebernommen" and ADAPTER.uploads == vorher + 2)
++
++# === 8. Widerruf nach Fachabschluss, Not-Aus ===
++a6, _ = freigabe("u6")
++entwicklungsausfuehrung.ausfuehren(a6, "u6", "aporia-coder")
++r6 = entwicklungspruefung.pruefen(a6, admin("u6"), PRUEFER, Adapter(ausfall=True))
++richtlinie.vorab_widerrufen(job(a6)["entwicklungsabsicht"]["vorab_id"], "Test")
++wirft("T42 Widerruf nach Fachabschluss stoppt Import", lambda: entwicklungsimport.verarbeiten(a6, ADAPTER), PermissionError, "widerrufen")
++richtlinie.notaus(True, "Test")
++r = tool("entwicklung_freigeben", __user__=admin("u7"), __model__=CODER, __event_call__=ja)
++pruefe("T43 Not-Aus: keine Entwicklungsfreigabe", "abgelehnt" in r and "Not-Aus" in r, r)
++richtlinie.notaus(False, "Test")
++
++# === 9. Befunde der unabhängigen Prüfung ===
++a4b, _ = freigabe("u4")
++w4 = sqlite3.connect(os.environ["NEXUS_DB"]).execute("SELECT status FROM warteschlange WHERE id=?", (a4,)).fetchone()
++sp4 = sqlite3.connect(os.environ["NEXUS_DB"]).execute("SELECT count(*) FROM sperren_arbeitsbereich WHERE id=?", (a4,)).fetchone()[0]
++pruefe("T44 widerrufener Auftrag blockiert nicht: neue Generation, alter abgebrochen, Sperre frei",
++       a4b != a4 and job(a4)["status"] == "abgebrochen" and w4[0] == "abgebrochen" and sp4 == 0)
++r = tool("entwicklung_abbrechen", auftrag_id=a4b, __user__=admin("u4"))
++a4c, _ = freigabe("u4")
++pruefe("T45 Abbruch über Steuerung, danach neuer Auftrag", "abgebrochen" in r and job(a4b)["status"] == "abgebrochen" and a4c not in (a4, a4b), r)
++r = tool("entwicklung_abbrechen", auftrag_id=a4c, __user__=admin("u9"))
++pruefe("T46 fremder Benutzer kann nicht abbrechen", r.startswith("Nicht abgebrochen"), r)
++
++
++class WiderrufImUpload(Adapter):
++    def anfrage(self, methode, pfad, daten=None):
++        if pfad.endswith("/files"):
++            richtlinie.vorab_widerrufen(job(self.aid)["entwicklungsabsicht"]["vorab_id"], "Test im Upload")
++        return super().anfrage(methode, pfad, daten)
++
++
++a8, _ = freigabe("u8")
++entwicklungsausfuehrung.ausfuehren(a8, "u8", "aporia-coder")
++wu = WiderrufImUpload()
++wu.aid = a8
++r8 = entwicklungspruefung.pruefen(a8, admin("u8"), PRUEFER, wu)
++pruefe("T47 Widerruf während Upload: kein Beleg, Dateien wieder entfernt",
++       r8["uebernahme"]["status"] == "ausstehend" and "widerrufen" in r8["uebernahme"]["grund"] and not wu.dateien
++       and not any(isinstance(cp["stand"], dict) and cp["stand"].get("phase") == "abruf_bestaetigt" for cp in job(a8)["checkpoints"]),
++       json.dumps(r8)[:300])
++
++
++class OhneRetrieval(Adapter):
++    def anfrage(self, methode, pfad, daten=None):
++        if "retrieval" in pfad:
++            return {"documents": [[]], "metadatas": [[]]}
++        return super().anfrage(methode, pfad, daten)
++
++
++a10, _ = freigabe("u10")
++entwicklungsausfuehrung.ausfuehren(a10, "u10", "aporia-coder")
++orr = OhneRetrieval()
++r10 = entwicklungspruefung.pruefen(a10, admin("u10"), PRUEFER, orr)
++pruefe("T48 Retrieval nicht nachgewiesen: Übergabe ausstehend, Dateien entfernt", r10["uebernahme"]["status"] == "ausstehend"
++       and not orr.dateien and orr.uploads == 2)
++u10 = entwicklungsimport.verarbeiten(a10, ADAPTER)
++pruefe("T49 späterer Lauf übernimmt sauber", u10["status"] == "uebernommen")
++
++
++class Langsam(Adapter):
++    def _abgleichen(self, **kw):
++        import time as _t
++        _t.sleep(1.5)                   # simuliert HTTP-Anfragen an denselben Server
++        return super()._abgleichen(**kw)
++
++
++a11, _ = freigabe("u11")
++entwicklungsausfuehrung.ausfuehren(a11, "u11", "aporia-coder")
++LANGSAM = Langsam()
++
++
++async def eventloop_test():
++    ticks = 0
++    stop = False
++
++    async def ticker():
++        nonlocal ticks
++        while not stop:
++            ticks += 1
++            await asyncio.sleep(0.05)
++
++    t = asyncio.create_task(ticker())
++    importlib.import_module = lambda name, *a: (_orig_import(name, *a), setattr(_orig_import("entwicklungsimport"), "_adapter", lambda: LANGSAM))[0]
++    antwort = await pruef_tool.entwicklung_pruefen(auftrag_id=a11, __user__=admin("u11"), __model__=PRUEFER)
++    importlib.import_module = _import_mit_adapter
++    stop = True
++    await t
++    return ticks, antwort
++
++
++ticks, antwort = asyncio.run(eventloop_test())
++pruefe("T50 Eventloop bleibt während Prüfung und Import ansprechbar", ticks >= 20 and '"uebernommen"' in antwort, f"{ticks} ticks, {antwort[:200]}")
++
++shutil.rmtree(T, ignore_errors=True)
++if FEHLER:
++    print("DURCHGEFALLEN:", ", ".join(FEHLER))
++    sys.exit(1)
++print(f"ALLE TESTS BESTANDEN (50)")
+diff --git a/NEXUS/warteschlange.py b/NEXUS/warteschlange.py
+index 4a2d6ed..8907eec 100644
+--- a/NEXUS/warteschlange.py
++++ b/NEXUS/warteschlange.py
+@@ -145,8 +145,41 @@ def _freigeben(c, aid):
+     c.execute("DELETE FROM sperren_arbeitsbereich WHERE id=?", (aid,))
+ 
+ 
++def _entwicklungsuebergabe(c, a, job, proof, basis):
++    """Vormerkung der Wissensübergabe nur für einen autorisierten Entwicklungsauftrag mit unabhängig gebundenem
++    Prüfbeleg. Die Bindung wird hier erneut aus Journal und Artefakten berechnet; ein selbst eingetragener Prüfer
++    oder PASS-Status genügt nicht. Liefert (checkpoint|None, grund)."""
++    binding = job.get("entwicklungsbindung")
++    if not isinstance(binding, dict) or proof.get("status") != "bestaetigt":
++        return None, "kein gebundener Prüfbeleg"
++    try:
++        if not basis:
++            raise PermissionError("Basisrevision nicht lesbar")
++        absicht = a.aktive_entwicklungsabsicht(c, job, basis)
++        if HIER not in sys.path:
++            sys.path.insert(0, HIER)
++        import entwicklungspruefung
++        erneut = entwicklungspruefung.bindung_pruefen(job, absicht)
++    except (PermissionError, ValueError, OSError, KeyError) as ex:
++        return None, f"Bindung ungültig: {ex}"
++    erneut["entwicklungstest"]["benutzer_id"] = binding.get("entwicklungstest", {}).get("benutzer_id")
++    if erneut != binding or binding["entwicklungstest"]["benutzer_id"] != absicht["benutzer_id"]:
++        return None, "Prüfbeleg weicht vom aktuellen Artefaktstand ab"
++    if binding["revision"] != proof.get("sha256") or binding["ergebnis"]["sha256"] != proof.get("sha256"):
++        return None, "Ergebnisfingerabdruck des Fachabschlusses weicht ab"
++    return {"wissensuebergabe": "ausstehend", "auftrag": job["auftrag_id"], "uebergabe_id": binding["uebergabe_id"],
++            "bindung": binding, "fachpruefung": proof}, ""
++
++
+ def fertig(aid, ok, ergebnis_ref=None, grund=""):
+     a = _auftraege()
++    basis = None
++    vorab = a.lesen(aid) or {}
++    if vorab.get("entwicklungsvorlage"):          # Git-Basis vor der Schreibtransaktion lesen
++        try:
++            basis = a._pilot_basis()
++        except PermissionError:
++            basis = None
+     with _db() as c:
+         c.execute("BEGIN IMMEDIATE")
+         row = c.execute("SELECT daten FROM auftraege WHERE id=?", (aid,)).fetchone()
+@@ -164,6 +197,11 @@ def fertig(aid, ok, ergebnis_ref=None, grund=""):
+             checkpoint = {"fachpruefung": proof, "modellurteil": grund}
+         else:
+             checkpoint = {"fachpruefung": {"status": "ungeprueft"}, "modellurteil": grund}
++        handover = None
++        if ok and job and (job.get("entwicklungsvorlage") or job.get("entwicklungsabsicht")):
++            handover, warum = _entwicklungsuebergabe(c, a, job, checkpoint["fachpruefung"], basis)
++            if not handover:
++                ok, grund = False, f"Entwicklungsübergabe abgelehnt: {warum} {grund}".strip()
+         _freigeben(c, aid)
+         if ok:
+             neu, code = "erledigt", ""
+@@ -179,6 +217,8 @@ def fertig(aid, ok, ergebnis_ref=None, grund=""):
+             if ergebnis_ref:
+                 job.setdefault("ergebnis_refs", []).append(ergebnis_ref)
+             job.setdefault("checkpoints", []).append({"zeit": now, "stand": checkpoint})
++            if handover:
++                job["checkpoints"].append({"zeit": now, "stand": handover})
+             c.execute("UPDATE auftraege SET status=?, daten=?, geaendert=? WHERE id=?",
+                       (neu, json.dumps(job, ensure_ascii=False), now, aid))
+     return code
+diff --git a/Wissen/_Werkzeuge/openwebui_wissen_einspielen.py b/Wissen/_Werkzeuge/openwebui_wissen_einspielen.py
+index 662c24a..22c8423 100644
+--- a/Wissen/_Werkzeuge/openwebui_wissen_einspielen.py
++++ b/Wissen/_Werkzeuge/openwebui_wissen_einspielen.py
+@@ -22,8 +22,9 @@ import urllib.parse
+ import uuid
+ from pathlib import Path
+ 
+-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
++for _strom in (sys.stdout, sys.stderr):   # auch beim Laden im Open-WebUI-Prozess (Entwicklungsimport) robust
++    if hasattr(_strom, "reconfigure"):
++        _strom.reconfigure(encoding="utf-8", errors="replace")
+ 
+ BASIS = "http://localhost:8080"
+ OLLAMA = "http://127.0.0.1:11434"
+@@ -120,7 +121,8 @@ def main():
+         return _abgleichen()
+ 
+ 
+-def _abgleichen():
++def _abgleichen(*, einzeldateien=None, ziel=None, manifest=None):
++    standpfad = manifest if manifest is not None else STAND
+     if "--warten" in sys.argv:
+         warten_auf_webui()
+     if "--embedding" in sys.argv:
+@@ -129,9 +131,12 @@ def _abgleichen():
+             "ollama_config": {"url": OLLAMA, "key": ""}, "RAG_EMBEDDING_BATCH_SIZE": 8})
+         print("Embedding: ollama / bge-m3 gesetzt.")
+ 
+-    stand = json.loads(STAND.read_text(encoding="utf-8")) if STAND.exists() else {}
+-    kid = sammlung_finden()
+-    if kid is None:
++    stand = json.loads(standpfad.read_text(encoding="utf-8")) if standpfad.exists() else {}
++    kid = ziel if einzeldateien is not None else sammlung_finden()
++    if einzeldateien is not None:
++        if not kid or stand.get("_sammlung", kid) != kid:
++            raise ValueError("Projektziel des Einzelimports ungueltig")
++    elif kid is None:
+         kid = anfrage("POST", "/api/v1/knowledge/create", {"name": SAMMLUNG, "description": BESCHREIBUNG})["id"]
+         print(f"Sammlung '{SAMMLUNG}' angelegt ({kid}).")
+         stand = {}
+@@ -143,19 +148,19 @@ def _abgleichen():
+     ausstehend = stand.get("ausstehend", {})
+ 
+     def stand_sichern():
+-        zwischen = STAND.with_name(f"{STAND.name}.{uuid.uuid4().hex}.tmp")
++        zwischen = standpfad.with_name(f"{standpfad.name}.{uuid.uuid4().hex}.tmp")
+         try:
+             zwischen.write_text(json.dumps({"_sammlung": kid, "dateien": dateien_stand,
+                                            "ausstehend": ausstehend}, indent=1,
+                                            ensure_ascii=False), encoding="utf-8")
+-            zwischen.replace(STAND)
++            zwischen.replace(standpfad)
+         finally:
+             zwischen.unlink(missing_ok=True)
+ 
+-    aktuell = {p.name: p for p in sorted(ORDNER.iterdir()) if p.is_file()}
++    aktuell = einzeldateien if einzeldateien is not None else {p.name: p for p in sorted(ORDNER.iterdir()) if p.is_file()}
+     fehler, neu, entfernt = [], 0, 0
+ 
+-    for name in [n for n in dateien_stand if n not in aktuell]:   # geloeschte Dateien
++    for name in [n for n in dateien_stand if einzeldateien is None and n not in aktuell]:
+         try:
+             anfrage("POST", f"/api/v1/knowledge/{kid}/file/remove", {"file_id": dateien_stand[name]["id"]})
+         except Exception as e:

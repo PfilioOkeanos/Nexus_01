@@ -5297,6 +5297,7 @@
     },
     "knowledge_upload_antwortverlust": "Live verified; owner lookup, source SHA-256, one Upload, one Add; manifest lock verified",
     "entwicklungs_vormerkung": "Staged and component-tested; trusted binding producer and project revision activation open",
-    "aenderungsnachweis": "Installed SHA-256 checks at test, approval and apply; isolated verified; authenticated binding producer open"
+    "aenderungsnachweis": "Installed SHA-256 checks at test, approval and apply; isolated verified; authenticated binding producer open",
+    "entwicklungsfreigabe": "Installed: dialog-bound development intent (nexus_steuerung.entwicklung_freigeben), separate reviewer operation (nexus_entwicklungspruefung, aporia-pruefer R1), atomic completion+handover, automatic Knowledge import with receipt and follow-up retrieval; isolated 50/50, live server import test passed; personal live confirmation pending"
   }
 }

@@ -1,6 +1,8 @@
 # NEXUS S0 · Übergabedelta vom 9. Dezember 2026
 
-**Status: TEILWEISE BESTÄTIGT.** Lokaler Test mit persistentem Index erfolgreich. Übergabe an NEXUS und Abruf durch einen anderen berechtigten Benutzer sind offen.
+**Status (aktualisiert 10.12.2026): V0a technisch weitgehend belegt, noch nicht abgenommen.** Der aktuelle Stand steht im letzten Abschnitt „KOL-F02 · V0a-Abschluss“. Ältere Abschnitte bleiben als Historie unverändert; dort genannte offene Punkte (T120, Live-Nachweis, Übergabe an NEXUS) sind durch spätere Abschnitte überholt.
+
+*Ursprünglicher S0-Status vom 9.12.: TEILWEISE BESTÄTIGT. Lokaler Test mit persistentem Index erfolgreich. Übergabe an NEXUS und Abruf durch einen anderen berechtigten Benutzer waren offen.*
 
 | Punkt | Befund |
 |---|---|
@@ -347,3 +349,64 @@ Die Antwort an das Chatmodell enthielt nur Kennungen und Zählwerte.
 Gesichert sind das Protokoll und ein Datenbankabzug in KI_Daten\NEXUS\Nachweise. Damit ist Auftragsschritt 6 erfüllt: Ausführen, unabhängig prüfen, Nachweis sichern, Abschluss und Übergabe, automatischer Import, Abruf und Empfangsbeleg sowie Abruf durch einen anderen Agenten.
 
 **Beobachtungen.** Der Klassifikator lief diesmal lokal und brauchte 17,1 s, weil qwen3:14b erst geladen werden musste. Ein M02-Rückfall trat nicht auf. Das Modell openai/gpt-oss-120b wurde übersprungen, weil der Verlauf 39 640 Zeichen über der Grenze von 16 000 lag. Das galt schon in einem neuen Chat, vermutlich wegen der langen System- und Skilltexte. Das ist ein Folgepunkt für die Modellwahl, kein Fehler des Entwicklungsablaufs. Die Vorabfreigabe Nr. 1 läuft um 00:37 ab. Sie wirkt nur auf den bereits erledigten Auftrag. T120 bleibt offen.
+
+## KOL-F02 · V0a-Abschluss · T120, T121/T122, AP10-Prüfung (Masterentwicklungsauftrag ab cab47a6)
+
+Grundlage ist der Masterentwicklungsauftrag vom 10.12.2026, Teil B. Bauplan und Abschlussbericht liegen in KI_Daten\Agenten\KOL_F02_Bauplan.md und KOL_F02_Abschlussbericht.md. Nachweisstufe: getestet, installiert, unabhängig geprüft. Die Abnahme vergibt der Nutzer.
+
+**T120 umgesetzt.** Eine übernommene Wissensrevision lässt sich jetzt widerrufen oder durch eine neuere Revision korrigieren. Die Steuerungsmethode wissen_widerrufen arbeitet nur für Administratoren, in den Chatmodellen auto und aporia-coder und nach Bestätigung im Browserdialog.
+
+Ablauf unter der Projektsperre:
+1. Zuerst entsteht der dauerhafte Checkpoint widerruf_vorgemerkt. Die Revision gilt damit sofort als gesperrt.
+2. In derselben Transaktion werden die abgeleiteten Lernbucheinträge gesperrt. Der Status gesperrt ist endgültig und nicht wieder freigebbar.
+3. Danach werden die Dateien aus der Knowledge-Sammlung entfernt.
+4. Sammlungsansicht und Retrieval müssen belegen, dass die Datei-IDs nicht mehr vorkommen. Erst dann entsteht der Checkpoint widerrufen.
+
+Scheitert das Entfernen, bleibt die Revision gesperrt (WR03), und eine Wiederholung schließt den Widerruf ab. Aus einer widerrufenen Übergabe entstehen keine neuen Lerneinträge. stand_abrufen liefert nur gültige Revisionen. Prüfbeleg, Belege und Journal bleiben als autorisierte Historie lesbar, aber nur für berechtigte Rollen und den Eigentümer. Open WebUI 0.13.5 löscht beim Entfernen die Vektoren der Sammlung und standardmäßig das Dateiobjekt. Das spätere Löschen ergab im Echttest 404. Der Patch NEXUS_V0A_WISSENSWIDERRUF.patch lässt sich auf die Sicherung anwenden.
+
+**Nachweise auf der installierten Fassung.**
+- Integrationstest: 92 von 92, neu sind T69–T91.
+- Echttest gegen den laufenden Server: Nach dem Widerruf gab es 0 Retrieval-Treffer, die Sammlung war leer und der Abruf gesperrt.
+- Regression: ap0306 46/46, ap0203 35/35, ap0205_0206 32/32, ap0604_0605 25/25.
+- Rückrollweg: Der gesicherte Vorstand besteht seinen eigenen Test mit 68 von 68.
+- Eine unabhängige Prüfung ohne Schreibzugriff fand keinen Blocker. Ihre vier Befunde sind behoben:
+  - Ableitungen nach dem Widerruf,
+  - Wiederaufnahme mit Ersatzrevision,
+  - fehlgeschlagenes Entfernen wird als WR03 gemeldet,
+  - robustere Werkzeugausgabe.
+
+Sicherung: KI_Daten\NEXUS\Sicherung_KOLF02_20261210_230343.
+
+**T121 im frühen Umfang.**
+- Belegt:
+  - Unveränderte Inhalte werden per Hash übersprungen.
+  - Eine Wiederholung erzeugt keinen Upload und kein Add (live).
+  - Drei unveränderte Folgeaufrufe erzeugen 0 Uploads (T89).
+  - Die Größengrenze greift genau: 200 000 Byte zulässig, 200 001 Byte abgewiesen (T90/T91).
+  - Die Kette ruft kein Modell auf.
+- Offen für AP26: Embeddings direkt in Open WebUI zählen, Größengrenze im Knowledge-Adapter selbst.
+
+**T122 teilweise.** Live entstand genau ein Übernahmebeleg. Berichtscommits lösen nichts aus, und es entstanden keine neuen Lerneinträge. Im Test laufen drei Revisionen nacheinander mit je genau einer Übergabe. Es fehlt ein zweiter realer Entwicklungsauftrag, den ein anderer Agent auf dem übernommenen Stand fortsetzt. Alternativ kann der Nutzer den Umfang „synthetischer KIZ-Auftragstyp“ ausdrücklich festschreiben.
+
+**Unabhängige AP10-Gesamtprüfung.** Sie lief ohne Schreibzugriff. Urteil: noch nicht abnahmebereit.
+
+| Bereich | Bewertung |
+|---|---|
+| AP06, AP08 | bestanden |
+| AP07 | bestanden im V0a-Umfang |
+| AP09 | weitgehend bestanden |
+| AP10 | offen |
+| T103–T106, T116–T119 | bestanden |
+| T120 | bestanden im V0a-Umfang |
+| T101, T102, T107, T111, T113–T115, T121, T122 | teilweise |
+| T108–T110 (AP25), T112 (nach AP10) | für V0a nicht anwendbar |
+
+Seither erledigt sind Dokumentation und Systemabdruck, der T121-Negativtest, die Frage nach Dateiobjekt und Vektoren sowie die unabhängige T120-Prüfung.
+
+**Einschränkungen.**
+- Im Produktivbestand wurde kein Widerruf ausgeführt.
+- Ein Gegentest mit einem zweiten Open-WebUI-Konto fehlt.
+- T69b setzt eine Vorbedingung per SQL in der isolierten Test-DB.
+- Die Entwicklungsbeobachtung ist nur für den synthetischen KIZ-Auftragstyp aktiv.
+
+**Nächster Schritt.** Der Nutzer entscheidet über T122: entweder ein zweiter realer Entwicklungsauftrag mit eigener Zustimmung oder die Festschreibung des Umfangs. Danach folgt die Nutzerabnahme von V0a. KOL-F03 (AP11–AP15) beginnt erst danach.

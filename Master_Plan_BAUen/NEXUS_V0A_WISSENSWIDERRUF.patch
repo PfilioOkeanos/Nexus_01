@@ -1,0 +1,451 @@
+diff --git a/Agenten/nexus_steuerung_installieren.py b/Agenten/nexus_steuerung_installieren.py
+index 702b444..24193f5 100644
+--- a/Agenten/nexus_steuerung_installieren.py
++++ b/Agenten/nexus_steuerung_installieren.py
+@@ -45,5 +45,6 @@ t = anfrage("GET", f"/api/v1/tools/id/{TID}")
+ specs = [s.get("name") for s in (t or {}).get("specs", [])]
+ print("Funktionen:", specs)
+ if sorted(specs) != ["betrieb_anzeigen", "datei_schreiben", "dateien_anzeigen", "entwicklung_abbrechen", "entwicklung_ausfuehren", "entwicklung_freigeben",
+-                     "entwicklungsstand_abrufen", "modus_setzen", "not_aus", "not_aus_aufheben", "vorab_freigeben", "vorab_widerrufen"]:
++                     "entwicklungsstand_abrufen", "modus_setzen", "not_aus", "not_aus_aufheben", "vorab_freigeben", "vorab_widerrufen",
++                     "wissen_widerrufen"]:
+     sys.exit("FEHLER: erwartete Funktionen fehlen")
+diff --git a/Agenten/nexus_steuerung_tool.py b/Agenten/nexus_steuerung_tool.py
+index 48be30a..ffaf07c 100644
+--- a/Agenten/nexus_steuerung_tool.py
++++ b/Agenten/nexus_steuerung_tool.py
+@@ -1,7 +1,7 @@
+ """
+ title: NEXUS-Steuerung (Freigaben, Not-Aus, Dateien)
+ author: KI-Zentrale NEXUS AP02.03
+-version: 1.3.0
++version: 1.4.0
+ description: Zeigt den Betriebszustand, schaltet Not-Aus und Modus, verwaltet Vorabfreigaben und liest/schreibt Dateien in den freigegebenen Ordnern. Jede Aktion mit Wirkung braucht die Bestaetigung des Nutzers im Browser oder eine vom Nutzer erteilte Vorabfreigabe.
+ """
+ # NEXUS AP02.03/03b (06.12.2026). Die Regeln stehen in KI_Daten\NEXUS\richtlinie.py (eine Stelle fuer alle Werkzeuge).
+@@ -33,7 +33,7 @@ def _rl():
+ 
+ 
+ _KERNMODULE = ("richtlinie", "rollen", "datenfilter", "auftraege", "aenderungen", "warteschlange",
+-               "entwicklungspruefung", "entwicklungsausfuehrung", "entwicklungsimport")
++               "entwicklungspruefung", "entwicklungsausfuehrung", "entwicklungsimport", "lernbuch")
+ 
+ 
+ def _nexus(name):
+@@ -413,3 +413,40 @@ class Tools:
+         except (PermissionError, ValueError, OSError) as ex:
+             return f"Nicht abgebrochen: {ex}"
+         return f"Auftrag {auftrag_id} abgebrochen, Freigabe widerrufen."
++
++    async def wissen_widerrufen(self, auftrag_id: str, grund: str, ersetzt_durch: str = "", __user__: dict = None,
++                                __model__: dict = None, __event_call__=None) -> str:
++        """
++        Widerruft oder korrigiert eine uebernommene KIZ-Wissensrevision (eines erledigten Entwicklungsauftrags):
++        sperrt sie sofort, sperrt daraus abgeleitete Lerneintraege, entfernt ihre Dateien aus der Wissenssammlung.
++        Die Historie bleibt erhalten. Nur nach Bestaetigung im Browserdialog.
++        :param auftrag_id: Auftrags-ID (A-...) der zu widerrufenden Revision
++        :param grund: Kurzer Grund fuer Widerruf oder Korrektur
++        :param ersetzt_durch: Optional Auftrags-ID der neuen, gueltigen Revision (Korrektur)
++        """
++        sperre = _nur_admin(__user__) or _falsches_modell(__model__, "Der Wissenswiderruf")
++        if sperre:
++            return sperre
++        uid, aid, ersatz = str((__user__ or {}).get("id") or ""), str(auftrag_id).strip(), str(ersetzt_durch or "").strip()
++        try:
++            plan = await asyncio.to_thread(_im_kern, "entwicklungsimport", "widerruf_plan", aid, uid)
++            if plan.get("bereits") == "widerrufen":
++                return f"Revision {aid} ist bereits widerrufen."
++            text = (f"Auftrag: {aid}\nUebergabe: {plan['uebergabe']}\nRevision: {str(plan.get('revision') or '-')[:12]}\n"
++                    f"Wissensdateien, die aus der Sammlung entfernt werden: {', '.join(plan['dateien'])}\n"
++                    f"Abgeleitete Lerneintraege, die gesperrt werden: {plan['abhaengige'] or 'keine'}\n"
++                    f"Ersetzt durch: {ersatz or '-'}\nGrund: {str(grund)[:300]}\n"
++                    f"Die Historie (Pruefbeleg, Journal, Belege) bleibt erhalten. Das Sperren ist endgueltig.")
++            if not await _rl().frage_nutzer(__event_call__, "KIZ-Wissensrevision widerrufen?", text):
++                return f"Nicht bestaetigt. Revision {aid} bleibt unveraendert."
++            w = await asyncio.to_thread(_im_kern, "entwicklungsimport", "widerrufen", aid, uid, str(grund), ersatz or None)
++        except (PermissionError, ValueError, OSError, RuntimeError, KeyError, subprocess.SubprocessError) as ex:
++            return f"Widerruf nicht abgeschlossen: {str(ex)[:160]}"
++        except sqlite3.Error as ex:
++            return f"Widerruf nicht abgeschlossen: Datenbank beschaeftigt ({type(ex).__name__}). Bitte wiederholen."
++        except Exception as ex:                      # nie roh abbrechen
++            return f"Widerruf nicht abgeschlossen: interner Fehler {type(ex).__name__}. Bitte wiederholen."
++        return (f"Revision {aid} {w['status']}: {len(w['dateien'])} Wissensdateien entfernt, "
++                f"{len(w['abhaengige_gesperrt'])} abgeleitete Lerneintraege gesperrt"
++                + (f", ersetzt durch {w['ersetzt_durch']}" if w.get("ersetzt_durch") else "")
++                + (f" ({w['hinweis']})" if w.get("hinweis") else "") + ".")
+diff --git a/NEXUS/entwicklungsimport.py b/NEXUS/entwicklungsimport.py
+index cedb9ff..7fe42d0 100644
+--- a/NEXUS/entwicklungsimport.py
++++ b/NEXUS/entwicklungsimport.py
+@@ -181,15 +181,17 @@ def stand_abrufen(rolle, benutzer_id, adapter=None):
+         r = c.execute("SELECT daten FROM rollen WHERE id=?", (rolle,)).fetchone()
+         if not r or "nexus_steuerung" not in json.loads(r[0]).get("werkzeuge", []):
+             raise PermissionError("Rolle ohne Steuerungswerkzeug im Rollenregister")
+-        kandidaten = []
+-        for (daten,) in c.execute("SELECT daten FROM auftraege WHERE status='erledigt' ORDER BY geaendert DESC"):
++        kandidaten, gesperrt = [], set()
++        for (daten,) in c.execute("SELECT daten FROM auftraege WHERE status='erledigt' ORDER BY geaendert DESC, rowid DESC"):
+             job = json.loads(daten)
+             plan = job.get("entwicklungsabsicht") or {}
+             if job.get("projekt_id") != "KIZ" or not plan or plan.get("benutzer_id") != benutzer_id:
+                 continue
+             belege = [s for s in _stand(job, "phase", "abruf_bestaetigt") if s.get("uebergabe") == plan["uebergabe_id"]]
+-            if belege:
++            if belege and not _widerrufen_stand(job, plan["uebergabe_id"]):   # T120: gesperrte Revisionen nie liefern
+                 kandidaten.append((job, belege[-1]))
++            elif belege:
++                gesperrt.update(n["id"] for n in belege[-1]["dateien"].values())
+         if not kandidaten:
+             raise ValueError("Noch kein übernommener KIZ-Entwicklungsstand")
+         job, beleg = kandidaten[0]
+@@ -199,7 +201,7 @@ def stand_abrufen(rolle, benutzer_id, adapter=None):
+     treffer = adapter.anfrage("POST", "/api/v1/retrieval/query/collection",
+                               {"collection_names": [beleg["sammlung"]],
+                                "query": f"KIZ Entwicklungsbericht {job['auftrag_id']}", "k": 30}) or {}
+-    ids = {n["id"] for n in beleg["dateien"].values()}
++    ids = {n["id"] for n in beleg["dateien"].values()} - gesperrt
+     auszug = [d for g_d, g_m in zip(treffer.get("documents", []), treffer.get("metadatas", []))
+               for d, m in zip(g_d, g_m) if m and m.get("file_id") in ids]
+     if not auszug:
+@@ -207,3 +209,137 @@ def stand_abrufen(rolle, benutzer_id, adapter=None):
+     return {"auftrag": job["auftrag_id"], "uebergabe": beleg["uebergabe"], "basis": beleg["basis"],
+             "revision": beleg["revision"], "dateien": beleg["dateien"], "abgerufen_von": rolle,
+             "auszug": auszug[0][:600]}
++
++
++# === KOL-F02 / T120: Widerruf oder Korrektur einer übernommenen Wissensrevision ===========================
++WIDERRUF_PHASEN = ("widerruf_vorgemerkt", "widerrufen")
++
++
++def _widerrufen_stand(job, uebergabe):
++    """Letzter Widerrufs-Checkpoint zu dieser Übergabe (vorgemerkt gilt bereits als gesperrt) oder None."""
++    s = [x for x in job.get("checkpoints", []) if isinstance(x.get("stand"), dict)
++         and x["stand"].get("phase") in WIDERRUF_PHASEN and x["stand"].get("uebergabe") == uebergabe]
++    return s[-1]["stand"] if s else None
++
++
++def _gueltiger_beleg(job, benutzer_id):
++    plan = job.get("entwicklungsabsicht") or {}
++    if job.get("status") != "erledigt" or job.get("projekt_id") != "KIZ" or plan.get("benutzer_id") != benutzer_id:
++        return None
++    belege = [s for s in _stand(job, "phase", "abruf_bestaetigt") if s.get("uebergabe") == plan.get("uebergabe_id")]
++    return belege[-1] if belege else None
++
++
++def _job(c, aid):
++    row = c.execute("SELECT daten FROM auftraege WHERE id=?", (aid,)).fetchone()
++    return json.loads(row[0]) if row else {}
++
++
++def widerruf_plan(aid, benutzer_id):
++    """Was ein Widerruf betreffen würde (für den Bestätigungsdialog). Ändert nichts."""
++    import lernbuch
++    lernbuch._db().close()
++    with auftraege._db() as c:
++        job = _job(c, aid)
++        beleg = _gueltiger_beleg(job, benutzer_id)
++        if not beleg:
++            raise PermissionError("WR01 kein eigener übernommener KIZ-Stand")
++        return {"auftrag": aid, "uebergabe": beleg["uebergabe"], "revision": beleg["revision"],
++                "dateien": sorted(beleg["dateien"]), "abhaengige": lernbuch.abhaengige_von_uebergabe(c, beleg["uebergabe"]),
++                "bereits": (_widerrufen_stand(job, beleg["uebergabe"]) or {}).get("phase")}
++
++
++def widerrufen(aid, benutzer_id, grund, ersetzt_durch=None, adapter=None):
++    """Nur nach ausdrücklicher Zustimmung im Browserdialog der NEXUS-Steuerung aufrufen.
++    Sperrt die Revision sofort (dauerhafter Checkpoint), sperrt abgeleitete Lerneinträge, entfernt ihre Dateien aus der
++    Knowledge-Sammlung und weist das Fehlen in Sammlungsansicht und Retrieval nach. Historie bleibt erhalten."""
++    import lernbuch
++    grund = str(grund or "").strip()[:300]
++    if not grund:
++        raise ValueError("WR01 Grund fehlt")
++    lernbuch._db().close()                       # Tabelle lernen vorhanden, bevor die Transaktion beginnt
++    with _projektsperre("KIZ"):
++        with auftraege._db() as c:
++            c.execute("BEGIN IMMEDIATE")
++            job = _job(c, aid)
++            beleg = _gueltiger_beleg(job, benutzer_id)
++            if not beleg:
++                raise PermissionError("WR01 kein eigener übernommener KIZ-Stand")
++            alt = _widerrufen_stand(job, beleg["uebergabe"])
++            if alt and alt["phase"] == "widerrufen":
++                return dict(alt, status="WR02 bereits widerrufen")
++            hinweis = ""
++            if alt and (ersetzt_durch or None) != alt.get("ersetzt_durch"):
++                hinweis = "Ersatz aus dem ersten Aufruf bleibt massgeblich"
++                ersetzt_durch = alt.get("ersetzt_durch")
++            elif ersetzt_durch and not alt:
++                if ersetzt_durch == aid:
++                    raise ValueError("WR04 Revision kann sich nicht selbst ersetzen")
++                ersatz = _job(c, ersetzt_durch)
++                eb = _gueltiger_beleg(ersatz, benutzer_id)
++                if not eb or _widerrufen_stand(ersatz, eb["uebergabe"]):
++                    raise ValueError("WR04 Ersatzrevision ist kein eigener, gültig übernommener Stand")
++            if not alt:                           # Sperre wirkt ab hier, auch wenn das Entfernen scheitert
++                abh = lernbuch.sperren_fuer_uebergabe(c, beleg["uebergabe"], grund)
++                alt = {"phase": "widerruf_vorgemerkt", "uebergabe": beleg["uebergabe"], "revision": beleg["revision"],
++                       "grund": grund, "ersetzt_durch": ersetzt_durch or None, "abhaengige_gesperrt": abh,
++                       "dateien": {k: v["id"] for k, v in beleg["dateien"].items()}, "zeit": time.strftime("%Y-%m-%d %H:%M:%S")}
++                job["checkpoints"].append({"zeit": alt["zeit"], "stand": alt})
++                c.execute("UPDATE auftraege SET daten=?, geaendert=? WHERE id=?",
++                          (json.dumps(job, ensure_ascii=False), auftraege._zeit(), aid))
++        adapter = adapter or _adapter()
++        kid = beleg["sammlung"]
++        ids = set(alt["dateien"].values())
++        fehlgeschlagen = 0
++        for fid in ids:
++            try:
++                adapter.anfrage("POST", f"/api/v1/knowledge/{kid}/file/remove", {"file_id": fid})
++            except Exception as ex:   # noqa: BLE001 – bereits entfernte Datei (404) zaehlt nicht als Fehler
++                if "404" not in str(ex):
++                    fehlgeschlagen += 1
++        if fehlgeschlagen:
++            raise RuntimeError(f"WR03 {fehlgeschlagen} Datei(en) nicht entfernt – Revision bleibt gesperrt, Widerruf wiederholen")
++        listing = adapter.anfrage("GET", f"/api/v1/knowledge/{kid}/files")
++        files = listing if isinstance(listing, list) else (listing or {}).get("items", (listing or {}).get("files", []))
++        treffer = adapter.anfrage("POST", "/api/v1/retrieval/query/collection",
++                                  {"collection_names": [kid], "query": f"KIZ Entwicklungsbericht Entwicklungsdelta {aid}",
++                                   "k": 30}) or {}
++        noch = (ids & {f.get("id") for f in files}) | (ids & {m.get("file_id") for g in treffer.get("metadatas", []) for m in g if m})
++        if noch:
++            raise RuntimeError(f"WR03 {len(noch)} Datei(en) noch abrufbar – Revision bleibt gesperrt, Widerruf wiederholen")
++        manifest = aenderungen.ABLAGE / f"{aid}.knowledge.json"
++        try:
++            stand = json.loads(manifest.read_text(encoding="utf-8"))
++            stand["dateien"] = {n: e for n, e in stand.get("dateien", {}).items() if e.get("id") not in ids}
++            manifest.write_text(json.dumps(stand, ensure_ascii=False, indent=1), encoding="utf-8")
++        except (OSError, ValueError):
++            pass
++        fertig = dict(alt, phase="widerrufen", nachweis="Sammlungsansicht und Retrieval ohne Datei-IDs",
++                      zeit=time.strftime("%Y-%m-%d %H:%M:%S"))
++        with auftraege._db() as c:
++            c.execute("BEGIN IMMEDIATE")
++            job = _job(c, aid)
++            if (_widerrufen_stand(job, beleg["uebergabe"]) or {}).get("phase") == "widerrufen":
++                return dict(_widerrufen_stand(job, beleg["uebergabe"]), status="WR02 bereits widerrufen")
++            # auch zwischen Vormerkung und Abschluss entstandene Ableitungen sperren
++            nachtrag = lernbuch.sperren_fuer_uebergabe(c, beleg["uebergabe"], grund)
++            fertig["abhaengige_gesperrt"] = sorted(set(fertig["abhaengige_gesperrt"]) | set(nachtrag))
++            job["checkpoints"].append({"zeit": fertig["zeit"], "stand": fertig})
++            c.execute("UPDATE auftraege SET daten=?, geaendert=? WHERE id=?",
++                      (json.dumps(job, ensure_ascii=False), auftraege._zeit(), aid))
++    return dict(fertig, status="widerrufen", hinweis=hinweis)
++
++
++def historie(aid, rolle, benutzer_id):
++    """Autorisierte Historie einer Revision (auch nach Widerruf): Prüfbeleg, Übernahme- und Widerrufsbelege, ohne Inhalt."""
++    if rolle not in VERBRAUCHER or not benutzer_id:
++        raise PermissionError(f"Rolle {rolle!r} darf die Historie nicht lesen")
++    with auftraege._db() as c:
++        job = _job(c, aid)
++    if (job.get("entwicklungsabsicht") or {}).get("benutzer_id") != benutzer_id:
++        raise PermissionError("WR01 kein eigener Auftrag")
++    phasen = [cp["stand"] for cp in job.get("checkpoints", []) if isinstance(cp.get("stand"), dict)
++              and cp["stand"].get("phase") in ("abruf_bestaetigt",) + WIDERRUF_PHASEN]
++    return {"auftrag": aid, "status": job.get("status"), "revision": (job.get("entwicklungsbindung") or {}).get("revision"),
++            "journal": job.get("aenderung_id"), "phasen": [{k: p.get(k) for k in ("phase", "uebergabe", "revision", "grund",
++                                                             "ersetzt_durch", "zeit")} for p in phasen]}
+diff --git a/NEXUS/lernbuch.py b/NEXUS/lernbuch.py
+index 10c38c8..51be383 100644
+--- a/NEXUS/lernbuch.py
++++ b/NEXUS/lernbuch.py
+@@ -63,6 +63,8 @@ def vorschlagen(stufe, muster, nachher, vorher="", test="", projekt=None, rolle=
+                 return None, "E04 Herkunft bei Uebergabe separat im Auftragsbeleg erfassen"
+ 
+             herkunft = "v0a-uebergabe:" + uebergabe_id
++            if _uebergabe_widerrufen(c, uebergabe_id):
++                return None, "E04 Uebergabe widerrufen – kein neuer Lerneintrag"
+ 
+             c.execute("BEGIN IMMEDIATE")
+ 
+@@ -101,6 +103,19 @@ def vorschlagen(stufe, muster, nachher, vorher="", test="", projekt=None, rolle=
+         return cur.lastrowid, ""
+ 
+ 
++def _uebergabe_widerrufen(connection, uebergabe_id):
++    """T120: True, wenn ein Auftrag einen Widerrufs-Checkpoint (vorgemerkt oder abgeschlossen) fuer diese Uebergabe hat."""
++    if not connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='auftraege'").fetchone():
++        return False
++    for (data,) in connection.execute("SELECT daten FROM auftraege WHERE daten LIKE ?", (f"%{uebergabe_id}%",)):
++        for point in json.loads(data).get("checkpoints", []):
++            st = point.get("stand")
++            if (isinstance(st, dict) and st.get("phase") in ("widerruf_vorgemerkt", "widerrufen")
++                    and st.get("uebergabe") == uebergabe_id):
++                return True
++    return False
++
++
+ def _gepruefte_uebergabe(connection, lid):
+     row = connection.execute(
+         "SELECT stufe,muster,nachher,vorher,test,projekt,rolle,herkunft FROM lernen WHERE id=?", (lid,)
+@@ -108,6 +123,8 @@ def _gepruefte_uebergabe(connection, lid):
+     if not (row[7] or "").startswith("v0a-uebergabe:"):
+         return True
+     receipt = row[7].removeprefix("v0a-uebergabe:")
++    if _uebergabe_widerrufen(connection, receipt):
++        return False
+     if not connection.execute(
+         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='auftraege'"
+     ).fetchone():
+@@ -167,6 +184,24 @@ def zuruecknehmen(lid):
+     return _status(lid, "zurueckgenommen", ("freigegeben",))
+ 
+ 
++def abhaengige_von_uebergabe(connection, uebergabe_id):
++    """KOL-F02/T120: Lerneinträge, die aus genau dieser Wissensübergabe abgeleitet wurden (herkunft v0a-uebergabe:<id>)."""
++    return [r[0] for r in connection.execute(
++        "SELECT id FROM lernen WHERE herkunft=? AND status IN ('vorschlag','freigegeben') ORDER BY id",
++        ("v0a-uebergabe:" + uebergabe_id,))]
++
++
++def sperren_fuer_uebergabe(connection, uebergabe_id, grund):
++    """T120: abhängige Einträge in derselben Transaktion wie der Widerruf sperren. 'gesperrt' ist endgültig:
++    korrekturen_fuer liefert nur 'freigegeben', freigeben verlangt 'vorschlag'. Rückweg im Feld rueckweg."""
++    ids = abhaengige_von_uebergabe(connection, uebergabe_id)
++    for lid in ids:
++        alt = connection.execute("SELECT status FROM lernen WHERE id=?", (lid,)).fetchone()[0]
++        connection.execute("UPDATE lernen SET status='gesperrt', rueckweg=? WHERE id=?",
++                           (json.dumps({"vorher": alt, "grund": grund[:200], "zeit": _zeit()}, ensure_ascii=False), lid))
++    return ids
++
++
+ def _woerter(t):
+     return {w for w in re.findall(r"[a-zäöüß0-9_]{4,}", (t or "").lower())}
+ 
+diff --git a/NEXUS/tests/v0a_entwicklungsuebergabe_echt.py b/NEXUS/tests/v0a_entwicklungsuebergabe_echt.py
+index 73484be..aaccce6 100644
+--- a/NEXUS/tests/v0a_entwicklungsuebergabe_echt.py
++++ b/NEXUS/tests/v0a_entwicklungsuebergabe_echt.py
+@@ -81,6 +81,21 @@ try:
+     print("Wiederholung:", r2["uebernahme"]["status"], "| Dateien in Sammlung:", len(liste))
+     ok = (r["abschluss"] == "erledigt" and r["uebernahme"]["status"] == "uebernommen" and aid in s["auszug"]
+           and r2["uebernahme"]["status"] == "bereits uebernommen" and len(liste) == 2)
++    # KOL-F02 / T120 gegen den laufenden Server: Widerruf entfernt die Revision aus Sammlung und Retrieval
++    w = entwicklungsimport.widerrufen(aid, "echt-u1", "Echttest T120", None, adapter)
++    treffer = api("POST", "/api/v1/retrieval/query/collection",
++                  {"collection_names": [kid], "query": f"KIZ Entwicklungsbericht {aid}", "k": 30}) or {}
++    noch = {m.get("file_id") for g in treffer.get("metadatas", []) for m in g if m} & set(dateien)
++    liste = api("GET", f"/api/v1/knowledge/{kid}/files")
++    liste = liste if isinstance(liste, list) else liste.get("items", liste.get("files", []))
++    try:
++        entwicklungsimport.stand_abrufen("aporia-planer", "echt-u1", adapter)
++        gesperrt = False
++    except ValueError:
++        gesperrt = True
++    print("Widerruf:", w["status"], "| Retrieval-Treffer der Revision:", len(noch), "| Dateien in Sammlung:", len(liste),
++          "| Abruf gesperrt:", gesperrt)
++    ok = ok and w["status"] == "widerrufen" and not noch and not liste and gesperrt
+ finally:
+     stand = T / "Aend"
+     for m in stand.glob("*.knowledge.json"):
+diff --git a/NEXUS/tests/v0a_entwicklungsuebergabe_test.py b/NEXUS/tests/v0a_entwicklungsuebergabe_test.py
+index e4fdd36..47fa576 100644
+--- a/NEXUS/tests/v0a_entwicklungsuebergabe_test.py
++++ b/NEXUS/tests/v0a_entwicklungsuebergabe_test.py
+@@ -528,8 +528,105 @@ pruefe("T67 Git nicht feststellbar: Freigabe bleibt bestehen, kein Abbruch, kein
+        job(a18)["status"] != "abgebrochen" and neu18 != a18 and auftraege.basis_stand(job(a18)["entwicklungsvorlage"]["basis"],
+        git("rev-parse", "HEAD")) is False)
+ 
++# === 12. KOL-F02 / T120: Widerruf und Korrektur einer übernommenen Wissensrevision ===
++import lernbuch  # noqa: E402
++STEUERMODUL.AUTO_DURCHLAUF = True
++
++
++def lauf(uid):
++    antwort = tool("entwicklung_freigeben", __user__=admin(uid), __model__=AUTO, __event_call__=ja)
++    a = next(w for w in antwort.replace(".", " ").split() if w.startswith("A-"))
++    assert job(a)["status"] == "erledigt", antwort
++    return a
++
++
++X1 = lauf("u20")
++X2 = lauf("u20")
++pruefe("T69 zwei übernommene Revisionen, Abruf liefert die neueste", X1 != X2
++       and entwicklungsimport.stand_abrufen("aporia-planer", "u20", ADAPTER)["auftrag"] == X2)
++k1, _ = lernbuch.vorschlagen("L1", "KIZ Revisionsregel X2", "Regel aus X2", test="t", projekt="KIZ", rolle="aporia-coder",
++                             uebergabe_id="knowledge:KIZ:" + X2)
++assert k1, _
++with sqlite3.connect(os.environ["NEXUS_DB"]) as _c:     # Testvorbedingung: k1 gilt als bereits freigegeben
++    _c.execute("UPDATE lernen SET status='freigegeben' WHERE id=?", (k1,))
++pruefe("T69b freigegebener abgeleiteter Eintrag liefert vor dem Widerruf eine Lernhilfe",
++       "Revisionsregel" in lernbuch.korrekturen_fuer("KIZ", "aporia-coder", "KIZ Revisionsregel X2 Regel"))
++dateien_x2 = {n["id"] for n in job(X2)["checkpoints"][-1]["stand"]["dateien"].values()}
++r = tool("wissen_widerrufen", auftrag_id=X2, grund="Testwiderruf", __user__=admin("u20"), __model__=AUTO, __event_call__=None)
++pruefe("T70 Widerruf ohne Dialog: nichts geändert", r.startswith("Nicht bestaetigt") and dateien_x2 <= set(ADAPTER.dateien)
++       and lernbuch.liste("gesperrt") == [], r)
++r = tool("wissen_widerrufen", auftrag_id=X2, grund="Testwiderruf", __user__=admin("u21"), __model__=AUTO, __event_call__=ja)
++pruefe("T71 fremder Benutzer: WR01", "WR01" in r and dateien_x2 <= set(ADAPTER.dateien), r)
++r = tool("wissen_widerrufen", auftrag_id=X2, grund="Testwiderruf", __user__=admin("u20"), __model__={"id": "qwen3:14b"},
++         __event_call__=ja)
++pruefe("T72 anderes Chatmodell: abgewiesen", "Automatisch" in r and dateien_x2 <= set(ADAPTER.dateien), r)
++r = tool("wissen_widerrufen", auftrag_id=X2, grund="Testwiderruf", __user__=admin("u20"), __model__=AUTO, __event_call__=ja)
++gesperrt = {z[0] for z in lernbuch.liste("gesperrt")}
++pruefe("T73 Widerruf: Dateien entfernt, abgeleitete Einträge gesperrt", "widerrufen" in r and not (dateien_x2 & set(ADAPTER.dateien))
++       and gesperrt == {k1}, r)
++pruefe("T74 Abruf liefert nur die gültige ältere Revision", entwicklungsimport.stand_abrufen("aporia-planer", "u20", ADAPTER)["auftrag"] == X1)
++pruefe("T75 gesperrter Eintrag: keine Lernhilfe, nicht wieder freigebbar",
++       "Revisionsregel" not in lernbuch.korrekturen_fuer("KIZ", "aporia-coder", "KIZ Revisionsregel X2 Regel")
++       and lernbuch.freigeben(k1, "2026-12-10 23:00").startswith("E04"))
++r = tool("wissen_widerrufen", auftrag_id=X2, grund="nochmal", __user__=admin("u20"), __model__=AUTO, __event_call__=ja)
++pruefe("T76 zweiter Widerruf ohne Doppelwirkung", "bereits widerrufen" in r, r)
++h = entwicklungsimport.historie(X2, "aporia-planer", "u20")
++pruefe("T77 autorisierte Historie bleibt nachvollziehbar", [p["phase"] for p in h["phasen"]] == ["abruf_bestaetigt", "widerruf_vorgemerkt", "widerrufen"]
++       and h["revision"] and h["journal"] and job(X2)["entwicklungsbindung"]["entwicklungstest"]["status"] == "PASS", json.dumps(h)[:300])
++wirft("T78 unberechtigte Rolle: keine Historie", lambda: entwicklungsimport.historie(X2, "aporia-auswerter", "u20"), PermissionError)
++wirft("T79 fremder Benutzer: keine Historie", lambda: entwicklungsimport.historie(X2, "aporia-planer", "u21"), PermissionError)
++
++X3 = lauf("u20")
++wirft("T80 Ersatz durch widerrufene Revision abgewiesen", lambda: entwicklungsimport.widerrufen(X1, "u20", "k", X2, ADAPTER), ValueError, "WR04")
++wirft("T81 Revision ersetzt sich nicht selbst", lambda: entwicklungsimport.widerrufen(X1, "u20", "k", X1, ADAPTER), ValueError, "WR04")
++wirft("T82 fremde Ersatzrevision abgewiesen", lambda: entwicklungsimport.widerrufen(X1, "u20", "k", a14, ADAPTER), ValueError, "WR04")
++r = tool("wissen_widerrufen", auftrag_id=X1, grund="Korrektur", ersetzt_durch=X3, __user__=admin("u20"), __model__=AUTO,
++         __event_call__=ja)
++s = entwicklungsimport.stand_abrufen("aporia-planer", "u20", ADAPTER)
++pruefe("T83 Korrektur: Abruf liefert nur die Ersatzrevision, Verknüpfung im Beleg", s["auftrag"] == X3 and "ersetzt durch " + X3 in r
++       and entwicklungsimport.historie(X1, "aporia-planer", "u20")["phasen"][-1]["ersetzt_durch"] == X3, r)
++
++
++class EntfernenKaputt(Adapter):
++    def anfrage(self, methode, pfad, daten=None):
++        if pfad.endswith("/file/remove"):
++            raise RuntimeError("Open WebUI nicht erreichbar (simuliert)")
++        return ADAPTER.anfrage(methode, pfad, daten)
++
++
++X4 = lauf("u20")
++wirft("T84 Entfernen scheitert: WR03", lambda: entwicklungsimport.widerrufen(X4, "u20", "Fehlerinjektion", None, EntfernenKaputt()),
++      RuntimeError, "WR03")
++pruefe("T85 nach WR03 bleibt die Revision gesperrt", entwicklungsimport.historie(X4, "aporia-planer", "u20")["phasen"][-1]["phase"]
++       == "widerruf_vorgemerkt" and entwicklungsimport.stand_abrufen("aporia-planer", "u20", ADAPTER)["auftrag"] == X3)
++r = tool("wissen_widerrufen", auftrag_id=X4, grund="Fehlerinjektion", __user__=admin("u20"), __model__=AUTO, __event_call__=ja)
++pruefe("T86 Wiederholung schließt den Widerruf ab", "widerrufen" in r
++       and entwicklungsimport.historie(X4, "aporia-planer", "u20")["phasen"][-1]["phase"] == "widerrufen", r)
++pruefe("T87 Antwort an das Chatmodell ohne Inhalt", "Regel aus" not in r and "Synthetisch" not in r, r)
++neu_k, code = lernbuch.vorschlagen("L1", "KIZ Nachtrag X4", "Regel nach Widerruf", test="t", projekt="KIZ",
++                                  rolle="aporia-coder", uebergabe_id="knowledge:KIZ:" + X4)
++pruefe("T88 aus widerrufener Übergabe entsteht kein neuer Lerneintrag", neu_k is None and "widerrufen" in code, code)
++
++# === 13. KOL-F02 / T121 früher Umfang: keine Neuverarbeitung unveränderter Inhalte, Größengrenze ===
++vorher_up = ADAPTER.uploads
++for _ in range(3):                                 # unveränderter Folgeaufruf: kein Upload, also kein Embedding
++    tool("entwicklung_ausfuehren", auftrag_id=X3, __user__=admin("u20"), __model__=AUTO)
++pruefe("T89 dreimal unveränderter Folgeaufruf: 0 Uploads/Embeddings, Übernahme bleibt", ADAPTER.uploads == vorher_up
++       and entwicklungsimport.stand_abrufen("aporia-planer", "u20", ADAPTER)["auftrag"] == X3, f"{ADAPTER.uploads - vorher_up} Uploads")
++groesse = Path(tempfile.mkdtemp(prefix="t121_"))
++shutil.copytree(aenderungen.ABLAGE / job(X3)["aenderung_id"] / "neu", groesse / "neu")
++b = groesse / "neu" / job(X3)["entwicklungsabsicht"]["artefakte"]["bericht"]
++roh = b.read_bytes()
++b.write_bytes(roh + b" " * (200_000 - len(roh)))
++pruefe("T90 Bericht genau an der Grenze (200 000 Byte) zulässig",
++       "bericht" in entwicklungspruefung.artefakte_pruefen(groesse / "neu", X3))
++b.write_bytes(roh + b" " * (200_001 - len(roh)))
++wirft("T91 Bericht über der Grenze (200 001 Byte) abgewiesen",
++      lambda: entwicklungspruefung.artefakte_pruefen(groesse / "neu", X3), ValueError, "Unzulässige")
++shutil.rmtree(groesse, ignore_errors=True)
++
+ shutil.rmtree(T, ignore_errors=True)
+ if FEHLER:
+     print("DURCHGEFALLEN:", ", ".join(FEHLER))
+     sys.exit(1)
+-print("ALLE TESTS BESTANDEN (68)")
++print("ALLE TESTS BESTANDEN (92)")

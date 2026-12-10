@@ -5261,7 +5261,8 @@
       "korrekte_treffer_je_revision": 1,
       "wiederholung_schreibaufrufe": 0,
       "tests_sammlung_bereinigt": true
-    }
+    },
+    "stand_2026_12_10": "anderer berechtigter Empfänger geprüft (aporia-planer, live); Übermittlung an NEXUS automatisch (A-a203e748b066)"
   },
   "v0a_2026_12_09": {
     "status": "TEILWEISE BESTÄTIGT",
@@ -5277,14 +5278,15 @@
       "zweiter authentifizierter Verbraucher",
       "automatischer Berichtimport"
     ],
-    "pilot": "nexus_v0a_pilot.py"
+    "pilot": "nexus_v0a_pilot.py",
+    "status_aktualisiert_2026_12_10": "Kandidatenerzeugung, unabhängige Prüfung, zweiter Verbraucher (aporia-planer) und Berichtimport erledigt; offen nur Gegentest mit zweitem Open-WebUI-Konto"
   },
   "masterplan": "MASTERPLAN_NEXUS_COLLABORATION_LEARNING_V3.2.md",
   "v0a_abschlussstand": {
-    "basis": "4a09667",
+    "basis": "cab47a6 (vorher 4a09667)",
     "interner_lerntransfer": "BESTÄTIGT",
     "kandidat": 4,
-    "automatischer_fachabschlussimport": "OFFEN",
+    "automatischer_fachabschlussimport": "LIVE BESTÄTIGT: A-a203e748b066 (persönliche Zustimmung 10.12.2026 22:37), Abschluss, Import mit Empfangsbeleg, Abruf aporia-planer",
     "berichtbeleg": "A-db9b6fabb59a",
     "freigabepruefung_v0a": "installiert; isoliert geprueft",
     "allgemeiner_editor": "separates Arbeitspaket",
@@ -5296,9 +5298,11 @@
       "positiv": "A-d75dc7e90421"
     },
     "knowledge_upload_antwortverlust": "Live verified; owner lookup, source SHA-256, one Upload, one Add; manifest lock verified",
-    "entwicklungs_vormerkung": "Staged and component-tested; trusted binding producer and project revision activation open",
-    "aenderungsnachweis": "Installed SHA-256 checks at test, approval and apply; isolated verified; authenticated binding producer open",
-    "entwicklungsfreigabe": "Installed: dialog-bound development intent (nexus_steuerung.entwicklung_freigeben), separate reviewer operation (nexus_entwicklungspruefung, aporia-pruefer R1), atomic completion+handover, automatic Knowledge import with receipt and follow-up retrieval; isolated 50/50, live server import test passed; personal live confirmation pending"
+    "entwicklungs_vormerkung": "Aktiv: Erzeuger ist die autorisierte Entwicklungsfreigabe; live genutzt in A-a203e748b066",
+    "aenderungsnachweis": "Installiert; Bindungserzeuger = dialoggebundene Entwicklungsfreigabe (live A-a203e748b066)",
+    "entwicklungsfreigabe": "Installiert und LIVE BESTÄTIGT (A-a203e748b066, Automatisch); isoliert 92/92",
+    "wissenswiderruf_t120": "Installiert, isoliert 92/92 (T69–T91), Echttest mit Widerruf bestanden, unabhängig geprüft; kein Produktivwiderruf ausgeführt",
+    "gesamtstatus": "TECHNISCH WEITGEHEND BELEGT – NICHT ABGENOMMEN (Abnahme durch Nutzer; T122-Umfangsentscheidung offen)"
   },
   "entwicklungsablauf_automatisch_2026_12_10": {
     "anlass": "Live-Versuch im falschen Chatmodell; Nutzerentscheidung: alles ueber Automatisch",
@@ -5323,14 +5327,13 @@
     "basisregel": "Nachfahre der Basis und nur Berichtsdateien geaendert (NEXUS_S0_DELTA_*.md, NEXUS_SYSTEMABDRUCK_*.json, NEXUS_V0A_*.patch); Git unbekannt = nicht verwenden, nicht abbrechen",
     "m02_ram_schutz": "Bedarf = 0 bei geladenem Modell, sonst Modellgroesse + 6 GiB; Rueckfall 16 GiB",
     "tests": {
-      "integration": "68/68",
+      "integration": "92/92 (Stand KOL-F02)",
       "echttest": "bestanden",
       "ram_schutz": "6/6",
       "pipe_alt": "57/57"
     },
     "patch": "Master_Plan_BAUen/NEXUS_V0A_AUTOMATISCH.patch",
     "offen": [
-      "T120",
       "Verlaufsgrenze gpt-oss-120b (39640 > 16000) schon im neuen Chat"
     ]
   },
@@ -5357,5 +5360,53 @@
     "manuelle_db_eingriffe": false,
     "manueller_import": false,
     "nachweis": "KI_Daten/NEXUS/Nachweise/V0a_Live_A-a203e748b066.txt"
-  }
+  },
+  "kol_f02_2026_12_10": {
+    "phase": "KOL-F02 V0a-Abschluss",
+    "nachweisstufe": "getestet, installiert, unabhängig geprüft – nicht abgenommen",
+    "t120": "BESTANDEN im V0a-Umfang",
+    "t121": "früher Umfang belegt (0 Uploads bei unverändertem Folgeaufruf, Grenze 200000/200001); Embedding-Zählung in OWUI offen (AP26)",
+    "t122": "TEILWEISE: zweiter realer Folgeauftrag oder Umfangsfestschreibung durch Nutzer offen",
+    "ap10_pruefung": {
+      "ergebnis": "noch nicht abnahmebereit",
+      "bestanden": [
+        "AP06",
+        "AP07 (V0a)",
+        "AP08",
+        "T103-T106",
+        "T116-T119",
+        "T120"
+      ],
+      "teilweise": [
+        "AP09",
+        "T101",
+        "T102",
+        "T107",
+        "T111",
+        "T113-T115",
+        "T121",
+        "T122"
+      ],
+      "nicht_anwendbar": [
+        "T108-T110 (AP25)",
+        "T112 (nach AP10)"
+      ]
+    },
+    "tests": {
+      "integration": "92/92",
+      "echttest": "bestanden inkl. Widerruf",
+      "regression": {
+        "ap0306": "46/46",
+        "ap0203": "35/35",
+        "ap0205_0206": "32/32",
+        "ap0604_0605": "25/25"
+      },
+      "rueckroll": "Sicherung besteht 68/68"
+    },
+    "sicherung": "KI_Daten/NEXUS/Sicherung_KOLF02_20261210_230343",
+    "patch": "Master_Plan_BAUen/NEXUS_V0A_WISSENSWIDERRUF.patch",
+    "steuerung_version": "1.4.0 (13 Funktionen, neu wissen_widerrufen)",
+    "naechster_schritt": "Nutzerentscheidung T122, dann Nutzerabnahme V0a, erst danach KOL-F03"
+  },
+  "abdruck_aktualisiert": "2026-12-10 (KOL-F02); Kopf snapshot/basis_commit historisch"
 }

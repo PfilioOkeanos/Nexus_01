@@ -279,3 +279,45 @@ Die beiden offenen Schnittstellen sind implementiert, isoliert und gegen den lau
 **Installation.** Gesichert wurden die Quelldateien, nexus.db und die Registrierungen von nexus_steuerung und aporia-pruefer in KI_Daten\NEXUS\Sicherung_V0aEntwicklung_20261210_215044 und _215312. Installiert sind die Kernmodule, die erweiterte Steuerung (12 Funktionen), das neue Prüfwerkzeug, das Rollenregister und die Werkzeugzuordnung von aporia-pruefer. Die registrierten Fassungen beider Werkzeuge stimmen im Syntaxbaum mit den installierten Dateien überein. Rückrollweg: Quelldateien und Registrierung aus der Sicherung zurückspielen, das Werkzeug nexus_entwicklungspruefung entfernen und das Rollenregister erneut einspielen.
 
 **Offen.** Der Live-Nachweis mit persönlicher Bestätigung steht aus. Zwischen Freigabe und Übernahme darf kein Commit im Planungsrepository erfolgen, weil die Basisrevision gebunden ist. Die im Dialog genannten Bereiche unter Wissen\V0a_KIZ sind die vorgesehenen Zielpfade. Die Artefakte selbst liegen bis zur Übernahme im Änderungsjournal. T120 (Widerruf einer bereits übernommenen Wissensrevision) bleibt offen.
+
+## Erster Live-Versuch, RAM-Schutz und Ablauf über „Automatisch“ · ab 99d15f7
+
+**Befund aus dem Live-Versuch.** Der erste Versuch des Nutzers lief nicht im Assistenten aporia-coder. Er lief einmal über die Pipe „Automatisch“, die an ein Cloud-Modell weiterleitete, und einmal im Grundmodell qwen2.5-coder:14b. Dieses rief zudem entwicklung_ausfuehren statt entwicklung_freigeben auf. Der Kern lehnte beide Aufrufe richtig ab, weil die Rolle damals an der Modell-ID des Chats hing. Die Meldung „Kein passender eigentümergebundener KIZ-Entwicklungsauftrag“ war jedoch irreführend. Es entstand weder eine Freigabe noch eine Änderung. Der Assistent aporia-coder ist in der Oberfläche ausgeblendet. Der Nutzer arbeitet bewusst nur über „Automatisch“ (Nutzerentscheidung 10.12.2026).
+
+**M02 war kein Speicherfehler.** Die Statusmeldung „M02 Klassifikator ausgefallen (MemoryError)“ stammte aus einem eigenen Schutz der Pipe. Bei Werkzeuganfragen und weniger als 16 GiB freiem RAM löste sie einen künstlichen MemoryError aus. Das galt auch, wenn der Klassifikator qwen3:14b bereits geladen war und keinen zusätzlichen Speicher brauchte. Bei 32 GiB RAM griff dieser Schutz fast immer, die Anfrage ging ohne Auftragsprofil an die Cloud. Der Schutz rechnet jetzt mit dem tatsächlichen Bedarf:
+- Ein bereits geladenes Modell braucht 0 GiB zusätzlich.
+- Sonst gilt die Modellgröße laut Ollama plus 6 GiB Reserve, für qwen3:14b also etwa 14,6 GiB.
+- Ist Ollama nicht abfragbar, gilt weiterhin die feste Schwelle von 16 GiB.
+- Greift der Schutz, lautet die Meldung „M02 RAM-Schutz (X GB frei, braucht Y GB)“. Der Stichwortrückfall C03 bleibt unverändert.
+
+Der Schutz für parallel laufende Blender-Arbeit bleibt erhalten.
+
+**Rollen vergibt NEXUS.** Unter „Automatisch“ ist die Modell-ID immer auto. Deshalb weist die Steuerung die Rollen jetzt im Code fest zu:
+- ausführend aporia-coder,
+- prüfend aporia-pruefer über die vorhandene Prüfoperation entwicklungspruefung.pruefen mit Rollenregister R1,
+- abrufend aporia-planer.
+
+Ein Modell kann sich keine Rolle geben. Erlaubt sind die Chatmodelle auto und aporia-coder, weiterhin nur für Administratoren. In jedem anderen Modell erklärt die Antwort, dass der Ablauf über „Automatisch“ läuft. Die Unabhängigkeit der Prüfung beruht auf der deterministischen Nachrechnung von Revision, Hashes, Journaltest und Fachbeleg aus dem Journal, nicht auf einem zweiten Chatfenster. Die Modellprüfung im separaten Werkzeug nexus_entwicklungspruefung ist damit nur noch eine Bedienhilfe.
+
+**Eine Zustimmung, ganze Kette.** Der Bestätigungsdialog sagt jetzt ausdrücklich, was nach dem „Ja“ geschieht. Nach der Zustimmung laufen automatisch nacheinander:
+1. Ausführung,
+2. unabhängige Prüfung mit Abschluss, Übergabe, automatischem Knowledge-Import und Empfangsbeleg,
+3. Abruf durch aporia-planer.
+
+Jeder Schritt prüft Freigabe, Widerruf, Basis und Fingerabdrücke selbst. Ein Fehler stoppt die Kette mit einer kurzen Meldung, entwicklung_ausfuehren setzt sie fort. Ohne Dialog oder bei Ablehnung entsteht nichts. Ruft ein Modell versehentlich entwicklung_ausfuehren auf, erscheint derselbe Dialog. An das Chatmodell, das ein Cloud-Modell sein kann, gehen nur Kennungen, Kurzrevisionen und Zählwerte, kein Berichtsinhalt.
+
+**Berichtscommits erlaubt.** Die gebundene Basis bleibt gültig, solange zwei Bedingungen gelten:
+- Der aktuelle Stand ist ein Nachfahre der Basis, die Historie wurde also nicht umgeschrieben.
+- Seitdem wurden nur diese Berichtsdateien geändert: Master_Plan_BAUen/NEXUS_S0_DELTA_*.md, NEXUS_SYSTEMABDRUCK_*.json und NEXUS_V0A_*.patch.
+
+Jede andere Änderung macht die Freigabe ungültig, auch ein gemischter Commit. Ist Git nicht feststellbar, gilt das Ergebnis als unbekannt: Die Freigabe bleibt bestehen, wird aber nicht verwendet. Ein offener Auftrag wird nach einem Berichtscommit weiterverwendet, statt eine neue Generation anzulegen. Damit kann nach jedem Schritt ein Bericht auf GitHub erscheinen, ohne den laufenden Auftrag zu brechen.
+
+**Nachweise.**
+- Der isolierte Integrationstest bestand 68 von 68 Fällen auf dem Staging- und auf dem installierten Stand. Davon sind 18 Fälle neu: falsches Chatmodell, übersprungener erster Schritt, abgelehnter Dialog unter „Automatisch“, ganze Kette in einem Durchlauf, kein Berichtsinhalt in der Antwort, Abruf als aporia-planer, Dialogtext, Berichtscommit vor der Ausführung, echte und gemischte Projektänderung, leerer Commit, umgeschriebene Historie und Git-Ausfall.
+- Der Echttest gegen den laufenden Server mit temporärer Sammlung bestand und hat Sammlung und Dateien danach gelöscht.
+- Der neue RAM-Schutztest bestand 6 von 6 Fällen. Die vorhandenen Pipe-Tests ap0103a (26), ap0103b (11), ap0103c (5), ap0201b (11) und ap0309b (4) bestanden mit der geänderten Pipe.
+- Ein getrennter Prüfagent mit reinem Lesezugriff fand keinen Blocker. Seine Hinweise sind eingebaut: Dialogtext, vollständige Fehlerbehandlung, Git-Vergleich vor der Schreibsperre, kein Abbruch bei Git-Fehlern, neuester Auftrag zuerst, Pfadprüfung mit -z und knappere Ausgaben.
+
+**Installation.** Gesichert ist der Stand vor der Änderung in KI_Daten\NEXUS\Sicherung_V0aBedienung_20261210_221238 und Sicherung_V0aAutomatisch_20261210_222221 (Quelldateien, nexus.db, Registrierungen). Installiert sind die Pipe auto (Standardmodell unverändert), die Steuerung 1.3.0 mit 12 Funktionen und das Prüfwerkzeug. Die registrierten Fassungen stimmen im Syntaxbaum mit den Dateien überein. Der Patch NEXUS_V0A_AUTOMATISCH.patch lässt sich auf die Sicherungen anwenden. Rückweg: Dateien und Registrierungen aus den Sicherungen zurückspielen.
+
+**Offen.** Die persönliche Bestätigung über „Automatisch“ steht aus. Testauftrag ist A-a203e748b066 (neu, ohne Freigabe, Basis gültig). T120 bleibt offen.

@@ -5299,5 +5299,39 @@
     "entwicklungs_vormerkung": "Staged and component-tested; trusted binding producer and project revision activation open",
     "aenderungsnachweis": "Installed SHA-256 checks at test, approval and apply; isolated verified; authenticated binding producer open",
     "entwicklungsfreigabe": "Installed: dialog-bound development intent (nexus_steuerung.entwicklung_freigeben), separate reviewer operation (nexus_entwicklungspruefung, aporia-pruefer R1), atomic completion+handover, automatic Knowledge import with receipt and follow-up retrieval; isolated 50/50, live server import test passed; personal live confirmation pending"
+  },
+  "entwicklungsablauf_automatisch_2026_12_10": {
+    "anlass": "Live-Versuch im falschen Chatmodell; Nutzerentscheidung: alles ueber Automatisch",
+    "rollen": {
+      "ausfuehrend": "aporia-coder",
+      "pruefend": "aporia-pruefer",
+      "abrufend": "aporia-planer",
+      "vergeben_von": "NEXUS-Steuerung (Code)"
+    },
+    "chatmodelle": [
+      "auto",
+      "aporia-coder"
+    ],
+    "steuerung_version": "1.3.0",
+    "kette_nach_zustimmung": [
+      "ausfuehren",
+      "pruefen",
+      "abschluss_uebergabe",
+      "knowledge_import",
+      "abruf_planer"
+    ],
+    "basisregel": "Nachfahre der Basis und nur Berichtsdateien geaendert (NEXUS_S0_DELTA_*.md, NEXUS_SYSTEMABDRUCK_*.json, NEXUS_V0A_*.patch); Git unbekannt = nicht verwenden, nicht abbrechen",
+    "m02_ram_schutz": "Bedarf = 0 bei geladenem Modell, sonst Modellgroesse + 6 GiB; Rueckfall 16 GiB",
+    "tests": {
+      "integration": "68/68",
+      "echttest": "bestanden",
+      "ram_schutz": "6/6",
+      "pipe_alt": "57/57"
+    },
+    "patch": "Master_Plan_BAUen/NEXUS_V0A_AUTOMATISCH.patch",
+    "offen": [
+      "Live-Bestaetigung A-a203e748b066 ueber Automatisch",
+      "T120"
+    ]
   }
 }

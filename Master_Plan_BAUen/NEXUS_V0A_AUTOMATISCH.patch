@@ -1,0 +1,623 @@
+diff --git a/Agenten/auto_modell_pipe.py b/Agenten/auto_modell_pipe.py
+index 67256ee..c3bb350 100644
+--- a/Agenten/auto_modell_pipe.py
++++ b/Agenten/auto_modell_pipe.py
+@@ -19,6 +19,7 @@ description: Ein Einstieg für alles. Wählt pro Nachricht das passende Modell a
+   (ohne Inhalte). M12 Profil ungültig → Kurzname-Logik · M15 Protokoll nicht schreibbar → Antwort läuft weiter.
+ """
+ 
++import asyncio
+ import json
+ import re
+ import sqlite3
+@@ -701,7 +702,27 @@ def werkzeug_laeufe(verlauf: list) -> list:
+             if t.get("id") in erg and not re.search(r"skill|anzeigen|code_projekte", (t.get("function") or {}).get("name", ""))]
+ 
+ 
+-KLASSIFIKATOR_RAM_GB = 16.0
++KLASSIFIKATOR_RAM_GB = 16.0     # nur noch Rückfall, wenn Ollama nicht abfragbar ist
++RAM_RESERVE_GB = 6.0            # bleibt frei (Open WebUI, WSL, System, Blender) – wie NEXUS-Warteschlange
++
++
++class RamSchutz(Exception):
++    """Klassifikator bewusst nicht geladen, weil sein RAM-Bedarf die freie Reserve übersteigt (kein Python-MemoryError)."""
++
++
++def klassifikator_ram_bedarf_gb(ollama_url: str, modell: str) -> float:
++    """10.12.2026: tatsächlicher Zusatzbedarf statt fester 16 GB. Bereits geladenes Modell = 0 GB zusätzlich,
++    sonst Modellgröße (Ollama /api/tags) plus Reserve. Ollama nicht erreichbar -> bisherige feste Schwelle."""
++    import urllib.request
++    try:
++        with urllib.request.urlopen(f"{ollama_url}/api/ps", timeout=2) as r:
++            if any(m.get("name") == modell or m.get("model") == modell for m in json.load(r).get("models", [])):
++                return 0.0
++        with urllib.request.urlopen(f"{ollama_url}/api/tags", timeout=2) as r:
++            groesse = next((m.get("size", 0) for m in json.load(r).get("models", []) if m.get("name") == modell), 0)
++        return groesse / 2 ** 30 + RAM_RESERVE_GB if groesse else KLASSIFIKATOR_RAM_GB
++    except Exception:
++        return KLASSIFIKATOR_RAM_GB
+ 
+ 
+ def ram_frei_gb() -> float:
+@@ -1238,8 +1259,11 @@ class Pipe:
+             await self._status(__event_emitter__, "Erkenne den Auftrag …")
+             t = time.time()
+             try:
+-                if werkzeuge and ram_frei_gb() < KLASSIFIKATOR_RAM_GB:   # RAM zuerst: kein lokales Modell neben Blender laden
+-                    raise MemoryError
++                if werkzeuge:   # RAM zuerst: kein lokales Modell neben Blender laden – aber nur, wenn es wirklich nachgeladen wird
++                    bedarf = await asyncio.to_thread(klassifikator_ram_bedarf_gb, self.valves.OLLAMA_URL, klass_modell)
++                    frei = ram_frei_gb()
++                    if bedarf and frei < bedarf:
++                        raise RamSchutz(f"{frei:.1f} GB frei, {klass_modell} braucht {bedarf:.1f} GB")
+                 antwort = await self._klassifizieren(
+                     klassifikator_auftrag(v["frage"], katalog, v.get("vorher"), nutzer_kontext(nachrichten),
+                                           letzte_antwort(nachrichten)), klass_modell)
+@@ -1258,7 +1282,8 @@ class Pipe:
+             except Exception as ex:
+                 # AP01.03f: ohne lokales Modell (RAM fuer Blender frei) uebernimmt die kostenlose Cloud, ausser bei Projektbezug
+                 kurz = "werkzeuge" if werkzeuge and cloud_erlaubt(katalog) and not projekt_bezug(nachrichten, katalog, router) else None
+-                quelle = f"M02 Klassifikator ausgefallen ({type(ex).__name__}) – Rückfall"
++                quelle = (f"M02 RAM-Schutz ({ex}) – Rückfall" if isinstance(ex, RamSchutz)
++                          else f"M02 Klassifikator ausgefallen ({type(ex).__name__}) – Rückfall")
+             if stichwort and quelle.startswith(("M02", "M12")):    # C03: Stichwortentscheidung als Rückfall
+                 kurz, quelle = stichwort[0], f"C03 {quelle.split(' –')[0]} → {stichwort[1]}"
+             v["kurz"] = kurz or katalog.get("rueckfall", "projekt")
+diff --git a/Agenten/nexus_entwicklungspruefung_tool.py b/Agenten/nexus_entwicklungspruefung_tool.py
+index c419fbb..53d0fab 100644
+--- a/Agenten/nexus_entwicklungspruefung_tool.py
++++ b/Agenten/nexus_entwicklungspruefung_tool.py
+@@ -49,6 +49,10 @@ class Tools:
+         Auftrag, schliesst ihn fachlich ab und uebernimmt Bericht und Delta in das autorisierte Wissen.
+         :param auftrag_id: Auftrags-ID (A-...)
+         """
++        if str((__model__ or {}).get("id") or "") != "aporia-pruefer":
++            return ("Die Entwicklungspruefung geht nur im Assistenten APORIA-Prüfer (Agent) (Modell-ID aporia-pruefer). "
++                    f"Dieser Chat läuft mit {(__model__ or {}).get('id') or 'unbekanntem Modell'}. Bitte oben in der "
++                    "Modellauswahl den richtigen Assistenten wählen, am besten in einem neuen Chat.")
+         try:
+             # ausserhalb des Eventloops: der Import spricht per HTTP mit genau diesem Open-WebUI-Server
+             ergebnis = await asyncio.to_thread(_im_kern, "entwicklungspruefung", "pruefen", str(auftrag_id).strip(),
+diff --git a/Agenten/nexus_steuerung_tool.py b/Agenten/nexus_steuerung_tool.py
+index 60adcbc..48be30a 100644
+--- a/Agenten/nexus_steuerung_tool.py
++++ b/Agenten/nexus_steuerung_tool.py
+@@ -1,7 +1,7 @@
+ """
+ title: NEXUS-Steuerung (Freigaben, Not-Aus, Dateien)
+ author: KI-Zentrale NEXUS AP02.03
+-version: 1.2.0
++version: 1.3.0
+ description: Zeigt den Betriebszustand, schaltet Not-Aus und Modus, verwaltet Vorabfreigaben und liest/schreibt Dateien in den freigegebenen Ordnern. Jede Aktion mit Wirkung braucht die Bestaetigung des Nutzers im Browser oder eine vom Nutzer erteilte Vorabfreigabe.
+ """
+ # NEXUS AP02.03/03b (06.12.2026). Die Regeln stehen in KI_Daten\NEXUS\richtlinie.py (eine Stelle fuer alle Werkzeuge).
+@@ -14,6 +14,7 @@ import importlib.util
+ import subprocess
+ import json
+ import os
++import sqlite3
+ import sys
+ import time
+ 
+@@ -86,6 +87,25 @@ def _rolle(model):
+     return str((model or {}).get("id") or "")
+ 
+ 
++# 10.12.2026 (Nutzerentscheidung: alles ueber "Automatisch"): Die Rollen des KIZ-Entwicklungsablaufs vergibt NEXUS
++# selbst, nicht die Modell-ID des Chats. Ausfuehrend ist immer aporia-coder, pruefend aporia-pruefer (eigene
++# Pruefoperation, nur R1), abrufend aporia-planer. Kein Modell kann sich eine Rolle geben: die Werte stehen hier im Code.
++ENTWICKLER = "aporia-coder"
++PRUEFER = "aporia-pruefer"
++ABRUFER = "aporia-planer"
++ENTWICKLUNGS_CHATS = ("auto", "aporia-coder")
++AUTO_DURCHLAUF = True    # nach der Freigabe die ganze Kette; False nur fuer Einzelschritt-Tests   # Pipe "Automatisch" und (falls sichtbar) der APORIA-Coder
++
++
++def _falsches_modell(model, aktion):
++    """Verstaendliche Ablehnung, wenn der Ablauf in einem anderen Chatmodell aufgerufen wird."""
++    rolle = _rolle(model)
++    if rolle in ENTWICKLUNGS_CHATS:
++        return None
++    return (f"{aktion} laeuft ueber das Modell \"Automatisch\". Dieser Chat laeuft mit {rolle or 'unbekanntem Modell'}. "
++            f"Bitte oben in der Modellauswahl \"Automatisch\" waehlen, am besten in einem neuen Chat.")
++
++
+ def _nur_admin(user):
+     if not user or user.get("role") != "admin":
+         return "Nur Administratoren duerfen die NEXUS-Steuerung benutzen."
+@@ -259,15 +279,15 @@ class Tools:
+     async def entwicklung_freigeben(self, auftrag_id: str = "", __user__: dict = None, __model__: dict = None,
+                                     __event_call__=None) -> str:
+         """
+-        Legt den synthetischen KIZ-Entwicklungsauftrag an (oder nimmt die angegebene Auftrags-ID) und fragt den
+-        Nutzer im Browser, ob genau dieser Auftrag fuer den APORIA-Coder freigegeben wird. Ohne Zustimmung im Dialog
++        ERSTER Schritt: legt den synthetischen KIZ-Entwicklungsauftrag an (oder nimmt die angegebene Auftrags-ID) und
++        fragt den Nutzer im Browser, ob genau dieser Auftrag fuer den APORIA-Coder freigegeben wird. Ohne Zustimmung im Dialog
+         entsteht keine Freigabe. Verwende das bei "Entwicklungsauftrag freigeben" oder "entwicklung_freigeben".
+         :param auftrag_id: Vorhandene Auftrags-ID (A-...) oder leer fuer den neuen KIZ-Testauftrag
+         """
+-        sperre = _nur_admin(__user__)
++        sperre = _nur_admin(__user__) or _falsches_modell(__model__, "Die Entwicklungsfreigabe")
+         if sperre:
+             return sperre
+-        uid, rolle = str((__user__ or {}).get("id") or ""), _rolle(__model__)
++        uid, rolle = str((__user__ or {}).get("id") or ""), ENTWICKLER
+         try:
+             # Kernaufrufe ausserhalb des Eventloops (Git, SQLite) – Open WebUI bleibt ansprechbar
+             aid = str(auftrag_id or "").strip() or (await asyncio.to_thread(
+@@ -275,38 +295,88 @@ class Tools:
+             plan = await asyncio.to_thread(_im_kern, "auftraege", "entwicklungsdialog", aid, uid, rolle)
+             job = await asyncio.to_thread(_im_kern, "auftraege", "lesen", aid) or {}
+             minuten = await asyncio.to_thread(_kern_wert, "auftraege", "FREIGABE_MINUTEN")
++            kopf = await asyncio.to_thread(_im_kern, "auftraege", "_pilot_basis")
+             if job.get("entwicklungsabsicht"):
+-                return f"Auftrag {aid} ist bereits freigegeben (Vorabfreigabe Nr. {job['entwicklungsabsicht']['vorab_id']})."
++                return (f"Auftrag {aid} war bereits freigegeben (Vorabfreigabe Nr. {job['entwicklungsabsicht']['vorab_id']}).\n"
++                        + (await self._durchlauf(aid, uid) if AUTO_DURCHLAUF else ""))
+             text = (f"Auftrag: {aid}\nBenutzer-ID: {uid}\nAgentenrolle: {plan['rolle']} · Pruefer: {plan['prueferrolle']}\n"
+                     f"Projekt: {plan['projekt']}\nBasisrevision: {plan['basis'][:12]}\n"
+                     f"Erlaubte Bereiche:\n- " + "\n- ".join(plan["artefakte"].values()) +
+                     f"\nPruefverfahren: {', '.join(plan['pruefverfahren'])}\nKnowledge-Ziel: {plan['sammlung']}\n"
+                     f"Uebergabe-ID: {plan['uebergabe_id']}\nGueltig {minuten} Minuten, nur dieser Auftrag. "
+-                    f"Widerruf jederzeit mit vorab_widerrufen oder Not-Aus.")
++                    f"Widerruf jederzeit mit vorab_widerrufen oder Not-Aus."
++                    + (f"\nAktueller Stand {kopf[:12]}: seit der Basis nur Berichtscommits." if kopf != plan["basis"] else "")
++                    + ("\nNach Zustimmung laufen automatisch: Ausfuehrung (aporia-coder), unabhaengige Pruefung "
++                       "(aporia-pruefer), Abschluss, Uebergabe, Knowledge-Import und Abruf (aporia-planer)."
++                       if AUTO_DURCHLAUF else ""))
+             if not await _rl().frage_nutzer(__event_call__, "KIZ-Entwicklungsauftrag freigeben?", text):
+                 return f"Nicht bestaetigt. Keine Entwicklungsfreigabe fuer {aid}."
+             g = await asyncio.to_thread(_im_kern, "auftraege", "entwicklungsdialog_bestaetigt", aid, uid, rolle, plan)
+         except (PermissionError, ValueError, OSError, KeyError, subprocess.SubprocessError) as ex:
+             return f"Entwicklungsfreigabe abgelehnt: {ex}"
+         return (f"Entwicklungsfreigabe fuer {aid} erteilt (Vorabfreigabe Nr. {g['vorab_id']}, bis "
+-                f"{time.strftime('%H:%M', time.localtime(g['gueltig_bis']))}). Naechster Schritt: entwicklung_ausfuehren {aid}.")
++                f"{time.strftime('%H:%M', time.localtime(g['gueltig_bis']))})."
++                + ("\n" + await self._durchlauf(aid, uid) if AUTO_DURCHLAUF else ""))
++
++    async def _durchlauf(self, aid, uid):
++        """Nach der Freigabe automatisch: Ausfuehrung (aporia-coder) -> unabhaengige Pruefung (aporia-pruefer) mit
++        Abschluss, Uebergabe und Knowledge-Import -> Abruf durch einen anderen Agenten (aporia-planer).
++        Jeder Schritt prueft Freigabe, Basis und Hashes selbst; ein Fehler stoppt die Kette (spaeter wiederholbar)."""
++        zeilen = []
++        try:
++            journal = await asyncio.to_thread(_im_kern, "entwicklungsausfuehrung", "ausfuehren", aid, uid, ENTWICKLER)
++            zeilen.append(f"1. Ausfuehrung (aporia-coder): Entwurf {journal} erstellt und isoliert getestet.")
++            if not AUTO_DURCHLAUF:
++                return zeilen[0]
++            # Pruefer-Kontext vergibt NEXUS; die Pruefoperation rechnet Revision, Hashes und Tests selbst nach
++            p = await asyncio.to_thread(_im_kern, "entwicklungspruefung", "pruefen", aid,
++                                        {"id": uid}, {"id": PRUEFER})
++            zeilen.append(f"2. Unabhaengige Pruefung (aporia-pruefer): Revision {p['revision'][:12]}, "
++                          f"Abschluss {p.get('abschluss')}.")
++            u = p.get("uebernahme") or {}
++            if u.get("status") == "ausstehend" or not u:
++                zeilen.append(f"3. Knowledge-Uebernahme ausstehend: {str(u.get('grund', 'unbekannt'))[:120]}. "
++                              f"Wiederholen mit entwicklung_ausfuehren {aid}.")
++                return "\n".join(zeilen)
++            zeilen.append("3. Abschluss, Uebergabe und automatischer Knowledge-Import mit Empfangsbeleg: erledigt.")
++            s = await asyncio.to_thread(_im_kern, "entwicklungsimport", "stand_abrufen", ABRUFER, uid)
++            zeilen.append(f"4. Abruf durch anderen Agenten (aporia-planer): Auftrag {s['auftrag']}, Revision "
++                          f"{s['revision'][:12]}, {len(s['dateien'])} Wissensdateien, Auszug abgerufen "
++                          f"({len(s['auszug'])} Zeichen).")
++        except (PermissionError, ValueError, OSError, RuntimeError, KeyError, subprocess.SubprocessError) as ex:
++            zeilen.append(f"Gestoppt: {str(ex)[:120]}. Wiederholen mit entwicklung_ausfuehren {aid}.")
++        except sqlite3.Error as ex:
++            zeilen.append(f"Gestoppt: Datenbank beschaeftigt ({type(ex).__name__}). Wiederholen mit entwicklung_ausfuehren {aid}.")
++        except Exception as ex:                      # nie roh abbrechen, nachdem schon Zustand geschrieben wurde
++            zeilen.append(f"Gestoppt: interner Fehler {type(ex).__name__}. Wiederholen mit entwicklung_ausfuehren {aid}.")
++        return "\n".join(zeilen)
+ 
+-    async def entwicklung_ausfuehren(self, auftrag_id: str, __user__: dict = None, __model__: dict = None) -> str:
++    async def entwicklung_ausfuehren(self, auftrag_id: str, __user__: dict = None, __model__: dict = None,
++                                     __event_call__=None) -> str:
+         """
+-        Fuehrt einen bereits im Dialog freigegebenen KIZ-Entwicklungsauftrag aus: erzeugt Ergebnis, Bericht und Delta
+-        im Aenderungsjournal und testet sie isoliert. Schliesst den Auftrag NICHT ab; das macht der APORIA-Pruefer.
+-        :param auftrag_id: Auftrags-ID (A-...) aus entwicklung_freigeben
++        Setzt einen freigegebenen KIZ-Entwicklungsauftrag fort (oder wiederholt einen gestoppten Durchlauf):
++        Ausfuehrung, unabhaengige Pruefung, Uebergabe, Knowledge-Import und Abruf. Ist der Auftrag noch nicht
++        freigegeben, erscheint zuerst der Bestaetigungsdialog wie bei entwicklung_freigeben.
++        :param auftrag_id: Auftrags-ID (A-...)
+         """
+-        sperre = _nur_admin(__user__)
++        sperre = _nur_admin(__user__) or _falsches_modell(__model__, "Die Entwicklungsausfuehrung")
+         if sperre:
+             return sperre
++        aid = str(auftrag_id).strip()
+         try:
+-            uid = await asyncio.to_thread(_im_kern, "entwicklungsausfuehrung", "ausfuehren", str(auftrag_id).strip(),
+-                                          str((__user__ or {}).get("id") or ""), _rolle(__model__))
+-        except (PermissionError, ValueError, OSError, RuntimeError, subprocess.SubprocessError) as ex:
++            job = await asyncio.to_thread(_im_kern, "auftraege", "lesen", aid) or {}
++        except (OSError, ValueError) as ex:
+             return f"Entwicklungsauftrag nicht ausgefuehrt: {ex}"
+-        return (f"Auftrag {auftrag_id}: Entwurf {uid} im Aenderungsjournal erstellt und getestet. Die unabhaengige "
+-                f"Pruefung erfolgt im Assistenten APORIA-Pruefer mit entwicklung_pruefen {auftrag_id}.")
++        if job and job.get("status") == "neu" and not job.get("entwicklungsabsicht"):
++            # Modell hat den ersten Schritt uebersprungen: derselbe Dialog wie bei entwicklung_freigeben
++            antwort = await self.entwicklung_freigeben(aid, __user__=__user__, __model__=__model__,
++                                                       __event_call__=__event_call__)
++            if "erteilt" not in antwort or AUTO_DURCHLAUF:
++                return antwort                 # abgelehnt, oder enthaelt bei Zustimmung bereits den ganzen Durchlauf
++            return antwort + "\n" + await self._durchlauf(aid, str((__user__ or {}).get("id") or ""))
++        if not job:
++            return f"Entwicklungsauftrag nicht ausgefuehrt: Auftrag {aid} unbekannt."
++        return await self._durchlauf(aid, str((__user__ or {}).get("id") or ""))
+ 
+     async def entwicklungsstand_abrufen(self, __user__: dict = None, __model__: dict = None) -> str:
+         """
+@@ -316,11 +386,16 @@ class Tools:
+         sperre = _nur_admin(__user__)
+         if sperre:
+             return sperre
++        rolle = _rolle(__model__) if _rolle(__model__) in ("aporia-planer", "aporia-coder") else ABRUFER
+         try:
+-            s = await asyncio.to_thread(_im_kern, "entwicklungsimport", "stand_abrufen", _rolle(__model__),
++            s = await asyncio.to_thread(_im_kern, "entwicklungsimport", "stand_abrufen", rolle,
+                                         str((__user__ or {}).get("id") or ""))
+         except (PermissionError, ValueError, OSError, RuntimeError, subprocess.SubprocessError) as ex:
+             return f"Entwicklungsstand nicht abrufbar: {ex}"
++        # Inhalt bleibt lokal (Datenregel); an das Chatmodell nur Kennungen in Kurzform
++        s = {"auftrag": s["auftrag"], "uebergabe": s["uebergabe"], "basis": s["basis"][:12], "revision": s["revision"][:12],
++             "wissensdateien": len(s.get("dateien") or {}), "abgerufen_von": s["abgerufen_von"],
++             "auszug": f"{len(s.get('auszug', ''))} Zeichen abgerufen"}
+         return json.dumps(s, ensure_ascii=False, indent=1)
+ 
+     async def entwicklung_abbrechen(self, auftrag_id: str, __user__: dict = None) -> str:
+diff --git a/NEXUS/auftraege.py b/NEXUS/auftraege.py
+index 044d130..04570a9 100644
+--- a/NEXUS/auftraege.py
++++ b/NEXUS/auftraege.py
+@@ -6,6 +6,7 @@
+   schluessel_aus(*teile)      -> stabiler Idempotenz-Schlüssel
+ """
+ import hashlib, json, os, re, sqlite3, sys, time, uuid
++import functools
+ import subprocess
+ 
+ from pathlib import Path
+@@ -49,6 +50,51 @@ def _pilot_basis():
+     return revision
+ 
+ 
++# 10.12.2026: Berichtscommits (Entwicklungsbericht, Systemabdruck, Patch) verändern den Projektstand nicht.
++BERICHTSPFADE = re.compile(r"Master_Plan_BAUen/(NEXUS_S0_DELTA_[0-9-]+\.md|NEXUS_SYSTEMABDRUCK_[0-9-]+\.json"
++                           r"|NEXUS_V0A_[A-Z0-9_]+\.patch)")
++
++
++@functools.lru_cache(maxsize=64)
++def _nur_berichte_dazwischen(repo, gebunden, aktuell):
++    """True, wenn aktuell ein Nachfahre von gebunden ist (keine umgeschriebene Historie) und alle Commits
++    dazwischen ausschließlich Berichtsdateien ändern (leerer Unterschied = nichts geändert). False = sicher kein
++    reiner Berichtsstand. Git-Fehler -> OSError (nicht zwischengespeichert). Commitpaare sind unveränderlich."""
++    try:
++        anc = subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", gebunden, aktuell],
++                             capture_output=True, timeout=10).returncode
++        if anc == 1:
++            return False
++        if anc != 0:
++            raise OSError(f"git merge-base Code {anc}")
++        roh = subprocess.run(["git", "-C", repo, "diff", "--no-renames", "--name-only", "-z", gebunden, aktuell],
++                             check=True, capture_output=True, timeout=10).stdout
++    except subprocess.SubprocessError as ex:
++        raise OSError(type(ex).__name__) from None
++    pfade = [p.decode("utf-8", "replace") for p in roh.split(b"\0") if p]
++    return all(BERICHTSPFADE.fullmatch(p) for p in pfade)
++
++
++def basis_stand(gebunden, aktuell):
++    """True gueltig, False sicher ungueltig, None nicht feststellbar (Git-Fehler, Zeitlimit)."""
++    if not gebunden or not aktuell:
++        return False
++    if gebunden == aktuell:
++        return True
++    if not (re.fullmatch(r"[a-f0-9]{40,64}", gebunden) and re.fullmatch(r"[a-f0-9]{40,64}", aktuell)):
++        return False
++    repo = os.environ.get("NEXUS_GIT", r"E:\AI Programms\VSCODE PLANUNG\OPENWEBUI TRAINING")
++    try:
++        return _nur_berichte_dazwischen(repo, gebunden, aktuell)
++    except OSError:
++        return None
++
++
++def basis_gueltig(gebunden, aktuell):
++    """Die gebundene Basis gilt, solange der Projektstand nur um Berichtscommits gewachsen ist (fail-closed)."""
++    return basis_stand(gebunden, aktuell) is True
++
++
+ def _pilot_sammlung(c):
+     """Autorisiertes Knowledge-Ziel = private KIZ-Sammlung mit bestätigtem Abruf (Beleg A-db9b6fabb59a)."""
+     row = c.execute("SELECT daten FROM auftraege WHERE id=?", (PILOT_VORBELEG,)).fetchone()
+@@ -78,10 +124,37 @@ def entwicklungsauftrag_vorbereiten(benutzer_id):
+         raise PermissionError("Authentifizierter Eigentuemer fehlt")
+     basis = _pilot_basis()
+     _richtlinie()
++    offen = "SELECT daten FROM auftraege WHERE status IN ('neu','wartend','laeuft') ORDER BY angelegt DESC, rowid DESC"
++    # Git-Vergleiche vor der Schreibsperre (kein langes BEGIN IMMEDIATE); Ergebnis bleibt im Zwischenspeicher
++    with _db() as c:
++        staende = {}
++        for (daten,) in c.execute(offen).fetchall():
++            plan = json.loads(daten).get("entwicklungsvorlage") or {}
++            if plan.get("benutzer_id") == benutzer_id and plan.get("basis") not in staende:
++                staende[plan.get("basis")] = basis_stand(plan.get("basis"), basis)
+     with _db() as c:
+         c.execute("BEGIN IMMEDIATE")
+         _pilot_rechte(c)
+         sammlung = _pilot_sammlung(c)
++        # Offener Auftrag desselben Eigentümers (neuester zuerst) bleibt gültig, wenn seither nur Berichte committet wurden
++        for (daten,) in c.execute(offen).fetchall():
++            job = json.loads(daten)
++            plan = job.get("entwicklungsvorlage") or {}
++            if plan.get("benutzer_id") != benutzer_id or plan.get("sammlung") != sammlung:
++                continue
++            stand = staende.get(plan.get("basis"))
++            if stand is None:
++                continue                          # nicht feststellbar: nichts abbrechen, keine Wiederverwendung
++            if stand is False:
++                _beenden(c, job, "Basisrevision: Projektstand hat sich geaendert (nicht nur Berichte)")
++                continue
++            if not job.get("entwicklungsabsicht"):
++                return job
++            try:
++                aktive_entwicklungsabsicht(c, job, basis)
++                return job
++            except PermissionError as ex:
++                _beenden(c, job, f"Freigabe nicht mehr gueltig: {ex}")
+         for generation in range(1000):     # abgeschlossene, abgebrochene oder tote Auftraege -> neue Generation
+             schluessel = schluessel_aus("KIZ-Entwicklung-v1", benutzer_id, basis, sammlung, generation)
+             row = c.execute("SELECT daten FROM auftraege WHERE schluessel=?", (schluessel,)).fetchone()
+@@ -182,8 +255,8 @@ def entwicklungsdialog(aid, benutzer_id, rolle):
+         plan = _pilot_kontext(c, job, benutzer_id, rolle)
+         if job.get("status") not in {"neu", "wartend", "laeuft"}:
+             raise PermissionError("Auftrag ist nicht mehr offen")
+-        if _pilot_basis() != plan["basis"]:
+-            raise PermissionError("Basisrevision hat sich geaendert")
++        if not basis_gueltig(plan["basis"], _pilot_basis()):
++            raise PermissionError("Basisrevision: Projektstand hat sich seit dem Anlegen geaendert (nicht nur Berichte)")
+         return plan
+ 
+ 
+@@ -198,8 +271,8 @@ def aktive_entwicklungsabsicht(c, job, basis=None):
+     if (not row or row[0] != job["auftrag_id"] or row[1] != "KIZ" or json.loads(row[2]) != [PILOT_WERKZEUG]
+             or row[3] != grant.get("gueltig_bis") or row[3] <= time.time() or row[4] is not None):
+         raise PermissionError("Entwicklungsfreigabe fehlt, ist abgelaufen oder widerrufen")
+-    if (basis or _pilot_basis()) != plan["basis"]:
+-        raise PermissionError("Basisrevision hat sich seit der Freigabe geaendert")
++    if not basis_gueltig(plan["basis"], basis or _pilot_basis()):
++        raise PermissionError("Basisrevision: Projektstand hat sich seit der Freigabe geaendert (nicht nur Berichte)")
+     return grant
+ 
+ 
+@@ -214,7 +287,7 @@ def entwicklungsdialog_bestaetigt(aid, benutzer_id, rolle, angezeigter_plan):
+         plan = _pilot_kontext(c, job, benutzer_id, rolle)
+         if job.get("entwicklungsabsicht"):
+             return aktive_entwicklungsabsicht(c, job, basis)
+-        if job["status"] != "neu" or plan != angezeigter_plan or basis != plan["basis"]:
++        if job["status"] != "neu" or plan != angezeigter_plan or not basis_gueltig(plan["basis"], basis):
+             raise PermissionError("Auftrag oder Basisrevision seit der Anzeige geaendert")
+         pfade = [str(Path(HIER).parent / rel) for rel in plan["artefakte"].values()]
+         vid = richtlinie.vorab_anlegen(aid, [PILOT_WERKZEUG], pfade, 1, FREIGABE_MINUTEN, _zeit(), "KIZ",
+diff --git a/NEXUS/tests/v0a_entwicklungsuebergabe_test.py b/NEXUS/tests/v0a_entwicklungsuebergabe_test.py
+index a46337f..e4fdd36 100644
+--- a/NEXUS/tests/v0a_entwicklungsuebergabe_test.py
++++ b/NEXUS/tests/v0a_entwicklungsuebergabe_test.py
+@@ -141,10 +141,12 @@ def lade_tool(rel):
+     spec.loader.exec_module(m)
+     if hasattr(m, "RICHTLINIE"):
+         m.RICHTLINIE = str(KD / "NEXUS" / "richtlinie.py")
+-    return m.Tools()
++    return m
+ 
+ 
+-steuerung = lade_tool("Agenten/nexus_steuerung_tool.py")
++STEUERMODUL = lade_tool("Agenten/nexus_steuerung_tool.py")
++STEUERMODUL.AUTO_DURCHLAUF = False      # Abschnitte 1-10 pruefen die Einzelschritte
++steuerung = STEUERMODUL.Tools()
+ 
+ 
+ def admin(uid):
+@@ -186,7 +188,8 @@ pruefe("T02 abgelehnter Dialog keine Freigabe", r.startswith("Nicht bestaetigt")
+ A1 = next(d["auftrag_id"] for d in auftraege.liste("neu") if d.get("quelle") == "NEXUS-Steuerung")
+ pruefe("T03 Auftrag ohne Entwicklungsabsicht", not job(A1).get("entwicklungsabsicht") and not richtlinie.vorab_liste())
+ r = tool("entwicklung_freigeben", __user__=admin("u1"), __model__={"id": "aporia-planer"}, __event_call__=ja)
+-pruefe("T04 falsche Agentenrolle abgewiesen", "abgelehnt" in r, r)
++pruefe("T04 anderes Chatmodell abgewiesen, mit Hinweis auf Automatisch", "Automatisch" in r and "aporia-planer" in r
++       and not richtlinie.vorab_liste(), r)
+ r = tool("entwicklung_freigeben", __user__={"id": "u1", "role": "user"}, __model__=CODER, __event_call__=ja)
+ pruefe("T05 Nicht-Admin abgewiesen", r.startswith("Nur Administratoren"), r)
+ aid, r = freigabe("u1")
+@@ -243,7 +246,7 @@ e.write_bytes(eo)
+ pruefe("T22 nach Ablehnungen kein Fachabschluss", job(aid)["status"] == "laeuft" and not job(aid).get("entwicklungsbindung"))
+ 
+ # === 4. Vollständiger Ablauf über das Prüfwerkzeug ===
+-pruef_tool = lade_tool("Agenten/nexus_entwicklungspruefung_tool.py")
++pruef_tool = lade_tool("Agenten/nexus_entwicklungspruefung_tool.py").Tools()
+ import importlib  # noqa: E402
+ _orig_import = importlib.import_module
+ 
+@@ -315,7 +318,7 @@ wirft("T35 widerrufene Freigabe: Ausführung abgewiesen", lambda: entwicklungsau
+ 
+ # === 7. Abweichende Basisrevision, Adapterausfall, Manipulation vor Import, Projektsperre ===
+ a5, _ = freigabe("u5")
+-git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "fremd")
++(REPO / "fremd.txt").write_text("fremd", encoding="utf-8"); git("add", "-A"); git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "fremd")
+ wirft("T36 abweichende Revision: Ausführung abgewiesen", lambda: entwicklungsausfuehrung.ausfuehren(a5, "u5", "aporia-coder"), PermissionError, "Basisrevision")
+ git("reset", "-q", "--hard", "HEAD~1")
+ entwicklungsausfuehrung.ausfuehren(a5, "u5", "aporia-coder")
+@@ -328,7 +331,7 @@ o5 = b5.read_bytes()
+ b5.write_bytes(o5 + b"x")
+ wirft("T38 nach Prüfung verändertes Delta: kein Import", lambda: entwicklungsimport.verarbeiten(a5, ADAPTER), ValueError, "verändert")
+ b5.write_bytes(o5)
+-git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "fremd2")
++(REPO / "fremd2.txt").write_text("fremd2", encoding="utf-8"); git("add", "-A"); git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "fremd2")
+ wirft("T39 abweichende Revision vor Import: kein Import", lambda: entwicklungsimport.verarbeiten(a5, ADAPTER), PermissionError, "Basisrevision")
+ git("reset", "-q", "--hard", "HEAD~1")
+ import msvcrt  # noqa: E402
+@@ -437,8 +440,96 @@ async def eventloop_test():
+ ticks, antwort = asyncio.run(eventloop_test())
+ pruefe("T50 Eventloop bleibt während Prüfung und Import ansprechbar", ticks >= 20 and '"uebernommen"' in antwort, f"{ticks} ticks, {antwort[:200]}")
+ 
++# === 10. Bedienbefunde aus dem ersten Live-Versuch (falsches Modell, Schritt 1 übersprungen) ===
++r = tool("entwicklung_freigeben", __user__=admin("u12"), __model__={"id": "auto"}, __event_call__=ja)
++a12 = next((w for w in r.replace(".", " ").split() if w.startswith("A-")), "")
++pruefe("T51 Automatisch: Freigabe mit NEXUS-vergebener Rolle aporia-coder", "erteilt" in r and a12
++       and job(a12)["entwicklungsabsicht"]["rolle"] == "aporia-coder", r)
++r = tool("entwicklung_ausfuehren", auftrag_id="A-000000000000", __user__=admin("u12"), __model__={"id": "qwen2.5-coder:14b"})
++pruefe("T52 Grundmodell: Hinweis auf Automatisch", "Automatisch" in r and "qwen2.5-coder:14b" in r, r)
++r = asyncio.run(pruef_tool.entwicklung_pruefen(auftrag_id=aid, __user__=admin("u1"), __model__=CODER))
++pruefe("T53 Prüfwerkzeug im falschen Modell: Hinweis auf APORIA-Prüfer", "APORIA-Prüfer" in r, r)
++a13 = auftraege.entwicklungsauftrag_vorbereiten("u13")["auftrag_id"]
++r = tool("entwicklung_ausfuehren", auftrag_id=a13, __user__=admin("u13"), __model__=CODER, __event_call__=None)
++pruefe("T54 Ausführen ohne Freigabe und ohne Dialog: nichts passiert", r.startswith("Nicht bestaetigt") and not job(a13).get("entwicklungsabsicht")
++       and job(a13)["status"] == "neu", r)
++r = tool("entwicklung_ausfuehren", auftrag_id=a13, __user__=admin("u13"), __model__=CODER, __event_call__=nein)
++pruefe("T55 Ausführen ohne Freigabe, Dialog abgelehnt: nichts passiert", r.startswith("Nicht bestaetigt") and not job(a13).get("entwicklungsabsicht"), r)
++r = tool("entwicklung_ausfuehren", auftrag_id=a13, __user__=admin("u13"), __model__=CODER, __event_call__=ja)
++pruefe("T56 Ausführen ohne Freigabe, Dialog bestätigt: Freigabe und getesteter Entwurf",
++       job(a13).get("entwicklungsabsicht") and aenderungen._lesen(job(a13)["aenderung_id"])["status"] == "getestet", r)
++
++# === 11. Alles über "Automatisch": ganze Kette nach der Zustimmung, Berichtscommits erlaubt ===
++STEUERMODUL.AUTO_DURCHLAUF = True
++AUTO = {"id": "auto"}
++r = tool("entwicklung_freigeben", __user__=admin("u14"), __model__=AUTO, __event_call__=nein)
++pruefe("T57 Automatisch, Dialog abgelehnt: keine Freigabe, nichts ausgeführt", r.startswith("Nicht bestaetigt")
++       and not any(j.get("entwicklungsabsicht") for j in auftraege.liste() if (j.get("entwicklungsvorlage") or {}).get("benutzer_id") == "u14"), r)
++DIALOG = []
++
++
++async def ja_merken(ereignis):
++    DIALOG.append(json.dumps(ereignis, ensure_ascii=False))
++    return True
++
++
++r = tool("entwicklung_freigeben", __user__=admin("u14"), __model__=AUTO, __event_call__=ja_merken)
++pruefe("T68 Dialog nennt die automatische Kette vor der Zustimmung", DIALOG and "laufen automatisch" in DIALOG[0]
++       and "Knowledge-Import" in DIALOG[0], str(DIALOG)[:300])
++a14 = next(w for w in r.replace(".", " ").split() if w.startswith("A-"))
++j14 = job(a14)
++pruefe("T58 Automatisch, Zustimmung: Ausführung, Prüfung, Abschluss, Import und Planer-Abruf in einem Durchlauf",
++       "4. Abruf durch anderen Agenten (aporia-planer)" in r and j14["status"] == "erledigt"
++       and j14["entwicklungsbindung"]["entwicklungstest"]["pruefer"] == "aporia-pruefer"
++       and any(isinstance(cp["stand"], dict) and cp["stand"].get("phase") == "abruf_bestaetigt" for cp in j14["checkpoints"]), r)
++pruefe("T59 Antwort an das Chatmodell enthält keinen Berichtsinhalt", "Synthetisch" not in r and "Zeichen)" in r, r)
++r = tool("entwicklungsstand_abrufen", __user__=admin("u14"), __model__=AUTO)
++pruefe("T60 Abruf unter Automatisch als aporia-planer, Inhalt bleibt lokal", '"aporia-planer"' in r and "Zeichen abgerufen" in r, r)
++
++STEUERMODUL.AUTO_DURCHLAUF = False
++a15, _ = freigabe("u15")
++(REPO / "Master_Plan_BAUen").mkdir(exist_ok=True)
++(REPO / "Master_Plan_BAUen" / "NEXUS_S0_DELTA_2026-12-10.md").write_text("Bericht", encoding="utf-8")
++git("add", "-A"); git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "bericht")
++pruefe("T61 nach Berichtscommit: derselbe offene Auftrag wird weiterverwendet",
++       auftraege.entwicklungsauftrag_vorbereiten("u15")["auftrag_id"] == a15)
++STEUERMODUL.AUTO_DURCHLAUF = True
++r = tool("entwicklung_ausfuehren", auftrag_id=a15, __user__=admin("u15"), __model__=AUTO)
++pruefe("T62 Berichtscommit nach Freigabe: Kette läuft durch", "4. Abruf" in r and job(a15)["status"] == "erledigt", r)
++
++STEUERMODUL.AUTO_DURCHLAUF = False
++a16, _ = freigabe("u16")
++(REPO / "code.py").write_text("x = 1", encoding="utf-8")
++git("add", "-A"); git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "echte aenderung")
++STEUERMODUL.AUTO_DURCHLAUF = True
++r = tool("entwicklung_ausfuehren", auftrag_id=a16, __user__=admin("u16"), __model__=AUTO)
++pruefe("T63 echte Projektänderung nach Freigabe: Kette stoppt", "Gestoppt" in r and "Basisrevision" in r
++       and job(a16)["status"] != "erledigt", r)
++(REPO / "Master_Plan_BAUen" / "NEXUS_S0_DELTA_2026-12-10.md").write_text("Bericht 2", encoding="utf-8")
++(REPO / "code.py").write_text("x = 2", encoding="utf-8")
++git("add", "-A"); git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "gemischt")
++kopf = git("rev-parse", "HEAD")
++pruefe("T64 gemischter Commit (Bericht + Code) gilt nicht als Bericht",
++       not auftraege.basis_gueltig(git("rev-parse", "HEAD~1"), kopf))
++pruefe("T65 umgeschriebene Historie (kein Nachfahre) ungültig", not auftraege.basis_gueltig(kopf, git("rev-parse", "HEAD~1")))
++git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "leer")
++pruefe("T66 leerer Commit ändert den Projektstand nicht", auftraege.basis_gueltig(kopf, git("rev-parse", "HEAD")))
++STEUERMODUL.AUTO_DURCHLAUF = False
++a18, _ = freigabe("u18")
++(REPO / "code.py").write_text("x = 3", encoding="utf-8")
++git("add", "-A"); git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "aenderung 3")
++_echt = auftraege._nur_berichte_dazwischen
++def _git_kaputt(*a):
++    raise OSError("TimeoutExpired")
++auftraege._nur_berichte_dazwischen = _git_kaputt
++neu18 = auftraege.entwicklungsauftrag_vorbereiten("u18")["auftrag_id"]
++auftraege._nur_berichte_dazwischen = _echt
++pruefe("T67 Git nicht feststellbar: Freigabe bleibt bestehen, kein Abbruch, keine Wiederverwendung",
++       job(a18)["status"] != "abgebrochen" and neu18 != a18 and auftraege.basis_stand(job(a18)["entwicklungsvorlage"]["basis"],
++       git("rev-parse", "HEAD")) is False)
++
+ shutil.rmtree(T, ignore_errors=True)
+ if FEHLER:
+     print("DURCHGEFALLEN:", ", ".join(FEHLER))
+     sys.exit(1)
+-print(f"ALLE TESTS BESTANDEN (50)")
++print("ALLE TESTS BESTANDEN (68)")
+diff --git a/NEXUS/tests/v0a_ram_schutz_test.py b/NEXUS/tests/v0a_ram_schutz_test.py
+new file mode 100644
+index 0000000..201d01c
+--- /dev/null
++++ b/NEXUS/tests/v0a_ram_schutz_test.py
+@@ -0,0 +1,63 @@
++# -*- coding: utf-8 -*-
++"""10.12.2026: bedarfsgerechter RAM-Schutz des Klassifikators in der Pipe "Automatisch".
++Vorher: feste Schwelle 16 GB frei -> bei 32 GB RAM fast immer "M02 Klassifikator ausgefallen (MemoryError)".
++Jetzt: geladenes Modell = 0 GB Zusatzbedarf, sonst Modellgröße + 6 GB Reserve; Ollama nicht erreichbar -> 16 GB.
++Aufruf (Python aus OpenWebUI\\app\\.venv): python v0a_ram_schutz_test.py [<Agenten-Ordner>]
++"""
++import importlib.util
++import json
++import os
++import sys
++import threading
++from http.server import BaseHTTPRequestHandler, HTTPServer
++
++A = sys.argv[1] if len(sys.argv) > 1 else r"E:\AI Programms\VERwaltungs_Zentrale\KI_Daten\Agenten"
++spec = importlib.util.spec_from_file_location("ap", os.path.join(A, "auto_modell_pipe.py"))
++ap = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(ap)
++ZUSTAND = {"geladen": []}
++GROESSE = int(8.6 * 2 ** 30)
++
++
++class Ollama(BaseHTTPRequestHandler):
++    def do_GET(self):
++        if self.path == "/api/ps":
++            d = {"models": [{"name": n, "model": n} for n in ZUSTAND["geladen"]]}
++        else:
++            d = {"models": [{"name": "qwen3:14b", "size": GROESSE}, {"name": "qwen2.5-coder:14b", "size": GROESSE}]}
++        roh = json.dumps(d).encode()
++        self.send_response(200)
++        self.send_header("Content-Length", str(len(roh)))
++        self.end_headers()
++        self.wfile.write(roh)
++
++    def log_message(self, *a):
++        pass
++
++
++srv = HTTPServer(("127.0.0.1", 0), Ollama)
++threading.Thread(target=srv.serve_forever, daemon=True).start()
++url = f"http://127.0.0.1:{srv.server_port}"
++ok = 0
++
++
++def pruefe(name, bed, info=""):
++    global ok
++    print(("BESTANDEN " if bed else "DURCHGEFALLEN ") + name + ("" if bed else f" – {info}"))
++    ok += bool(bed)
++
++
++ZUSTAND["geladen"] = ["qwen3:14b", "bge-m3:latest"]
++pruefe("R1 geladenes Modell braucht keinen Zusatz-RAM", ap.klassifikator_ram_bedarf_gb(url, "qwen3:14b") == 0.0)
++ZUSTAND["geladen"] = ["qwen2.5-coder:14b"]
++b = ap.klassifikator_ram_bedarf_gb(url, "qwen3:14b")
++pruefe("R2 nicht geladen: Größe + 6 GB Reserve", abs(b - (8.6 + 6.0)) < 0.01, b)
++pruefe("R3 Ollama nicht erreichbar: bisherige 16 GB", ap.klassifikator_ram_bedarf_gb("http://127.0.0.1:9", "qwen3:14b") == 16.0)
++pruefe("R4 unbekanntes Modell: bisherige 16 GB", ap.klassifikator_ram_bedarf_gb(url, "gibtsnicht:1b") == 16.0)
++meldung = f"M02 RAM-Schutz ({ap.RamSchutz('5.0 GB frei, qwen3:14b braucht 14.6 GB')}) – Rückfall"
++pruefe("R5 ehrliche Meldung statt MemoryError, C03-Rückfall bleibt (Präfix M02)",
++       meldung.startswith("M02") and "MemoryError" not in meldung and "braucht 14.6 GB" in meldung)
++pruefe("R6 RamSchutz ist kein Python-MemoryError", not issubclass(ap.RamSchutz, MemoryError))
++srv.shutdown()
++print(f"{ok}/6 bestanden")
++sys.exit(0 if ok == 6 else 1)

@@ -410,3 +410,15 @@ Seither erledigt sind Dokumentation und Systemabdruck, der T121-Negativtest, die
 - Die Entwicklungsbeobachtung ist nur für den synthetischen KIZ-Auftragstyp aktiv.
 
 **Nächster Schritt.** Der Nutzer entscheidet über T122: entweder ein zweiter realer Entwicklungsauftrag mit eigener Zustimmung oder die Festschreibung des Umfangs. Danach folgt die Nutzerabnahme von V0a. KOL-F03 (AP11–AP15) beginnt erst danach.
+
+## T122 · Bestandsaufnahme für den zweiten echten Entwicklungsauftrag (ab 61ce864)
+
+**Übernommener Stand.** A-a203e748b066 hat Bericht und Delta übergeben. Beide sind deterministisch erzeugt und beschreiben nur ein synthetisches Ergebnis: Auftrag, Basis- und Zielrevision und einen Satz zum Ergebnisschema. Sie enthalten keinen Projektbedarf und keinen nächsten Arbeitsschritt. Ein Folgeagent kann daraus allein keinen sinnvollen nächsten Schritt ableiten.
+
+**Ausführungspfad.** entwicklungsausfuehrung._entwurf erzeugt fest drei synthetische Dateien unter Wissen/V0a_KIZ/<Auftrag>. Ein Agent kann über diesen Pfad keine echte Änderung an einer Projektdatei erzeugen, und die Prüfoperation validiert nur dieses Schema. Für eine echte Entwicklungsleistung fehlt eine Auftragsart, in der ein Agentenmodell eine Änderung an freigegebenen Projektdateien vorbereitet. Den vorhandenen Weg dafür gibt es: das Änderungsjournal mit Manifest, Testlauf, Hashbindung, Freigabe und Einspielen.
+
+**Reale, dokumentierte Folgebedarfe (klein, prüfbar, rückrollbar).**
+1. Größengrenze im Knowledge-Adapter selbst. Sie ist im KOL-F02-Bericht als offener Rest von T121 dokumentiert. openwebui_wissen_einspielen._abgleichen nimmt bisher Dateien jeder Größe an. Die Änderung betrifft eine Datei und lässt sich mit einer Datei an der Grenze, einer Datei darüber und den vorhandenen Tests prüfen.
+2. ap0301b bricht seit vor V0a mit KeyError musik-studio ab, weil Assistentenliste und Rollenregister auseinanderlaufen. Die Korrektur berührt das Rollenregister, also eine Berechtigungsgrenze. Sie eignet sich deshalb nicht als selbstständiger Agentenauftrag.
+
+**Entscheidung nötig.** Ein echter T122-Nachweis verlangt eine begrenzte Erweiterung: einen realen Änderungsauftrag über das vorhandene Änderungsjournal. Ausführen soll ihn ein lokales Agentenmodell, weil Projektcode ohne datenregel_v2 nicht in die Cloud darf. Dazu kommen der vorhandene Prüfer mit echten Tests, die Zustimmung im Dialog sowie Bericht und Delta aus dem tatsächlichen Diff. Ohne diese Entscheidung wird nichts gebaut.

@@ -5330,8 +5330,32 @@
     },
     "patch": "Master_Plan_BAUen/NEXUS_V0A_AUTOMATISCH.patch",
     "offen": [
-      "Live-Bestaetigung A-a203e748b066 ueber Automatisch",
-      "T120"
+      "T120",
+      "Verlaufsgrenze gpt-oss-120b (39640 > 16000) schon im neuen Chat"
     ]
+  },
+  "v0a_live_nachweis_2026_12_10": {
+    "auftrag": "A-a203e748b066",
+    "bestaetigt_vom_nutzer": "2026-12-10 22:37:40 (Dialog, Modell Automatisch)",
+    "vorabfreigabe": 1,
+    "journal": "U-20261210223740-822e9e",
+    "revision": "31b70f65470b",
+    "pruefer": "aporia-pruefer PASS",
+    "checkpoints": [
+      "gestartet",
+      "fachpruefung",
+      "wissensuebergabe",
+      "abruf_bestaetigt"
+    ],
+    "abruf": "aporia-planer, Auszug nennt Auftrag",
+    "nachpruefung": {
+      "bindung_neu_berechnet_identisch": true,
+      "teststand_unveraendert": true,
+      "dateien_in_sammlung": true,
+      "basis_gueltig_nach_berichtscommit": true
+    },
+    "manuelle_db_eingriffe": false,
+    "manueller_import": false,
+    "nachweis": "KI_Daten/NEXUS/Nachweise/V0a_Live_A-a203e748b066.txt"
   }
 }

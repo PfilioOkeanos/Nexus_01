@@ -537,3 +537,17 @@ Zusätzlich gibt es eine Zeitgrenze und eine Ordnergrenze für die Suche, und di
   - Fallstrick: `assistenten_einrichten.py` überschreibt Einstellungen von `modelle_ordnen.py`.
 - **W1-Entwurf** (`nexus-redline`, `baustein-zyklus` 2.0): durch diesen Auftrag überholt, nicht installiert.
 - Bericht: `Master_Plan_BAUen/SKILL_BEREINIGUNG/SKILL_BEREINIGUNG_BERICHT_2026-12-11.md`
+
+## APORIA-Prüfer arbeitsfähig (11.12.2026): Kontext 16K, KV q8_0, Arbeitsgedächtnis
+
+- **Prüfer:** `aporia-pruefer-gruendlich` (qwen3:32b) arbeitet jetzt mit 16K Kontext und KV-Cache q8_0 (Flash Attention, dauerhaft im Launcher). Das Modell liegt ganz im VRAM und antwortet mit etwa 35 tok/s. Beide Skills A1 und Manager kommen ungekürzt an (OWUI-Livetest: 10 374 Token, 5/6).
+- **Arbeitsgedächtnis:** `NEXUS/arbeitsgedaechtnis.py` mit Ablage in `KI_Projekte/ArbeitsGedächnis`. Es sichert Originale mit SHA, erzeugt Übersichten mit Fundstellen und prüft lange Quellen in mehreren Durchläufen. Es kann nachladen, nach Abbruch weitermachen (live nach `taskkill`), erkennt veraltete Quellen (AG06) und prüft Belege ohne Modell (AG09). Stilles Kürzen ist ausgeschlossen (AG01/AG10). Bedienung über NEXUS-Steuerung 1.6.0 `pruefauftrag_*`.
+- **Messung:** f16 lagert ab 16K aus. q8_0/16K findet 8/9 eingebaute Fehler, q4_0/32K nur 6/9 (R5 nie). Fehlalarm je 1 in 3 Läufen.
+- **Nutzerwünsche:** `E:\AI Programms` ist für lokale Modelle lesbar, Geheimnisse und KI_Konfig bleiben gesperrt. Neue Werkzeuge: `ordner_anzeigen`, `ordner_oeffnen`, `ordner_erstellen`, `datei_bearbeiten` (Bestätigung im Browser oder Vorabfreigabe, `.bak`).
+- **Tests:** 32/32, 19/19, 58/58, 79/79. Rückweg des Prüfer-Eintrags in beide Richtungen geprüft.
+- **Offen:**
+  - Browserabnahme der Schreibwege und von `pruefauftrag_starten`.
+  - Prüfung der Prüfer gegen Fehlalarme.
+  - Verhaltenstest der übrigen Modelle unter q8_0.
+  - KI_Konfig-Entscheidung.
+- Bericht: `Master_Plan_BAUen/PRUEFER_KONTEXT/PRUEFER_KONTEXT_BERICHT_2026-12-11.md`

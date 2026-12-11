@@ -3365,7 +3365,9 @@ Zuordnung:
 | Antwortform je Frage | AP16 | Rechercheur-Systemtext + Hinweis der Pipe | Implementiert, getestet (T125) |
 | Bedeutungsliste (Kontextsensitivität) für alle Stichwort-Auslöser | AP18 (10.05 Adaptive Modellwahl) | EINE Datei NEXUS/bedeutungen.json; vorhandene Regeln (Katalog, Werkzeugsignale, Router, aporia_suchen) prüfen den erweiterten Text – keine zweite Erkennung | Implementiert, getestet (T123) |
 | Wissen per Chat hinzufügen mit „Sind Sie sicher?“ | AP21 | Werkzeug „Wissen & Internet“ (_ablegen, Wissensbanken, frage_nutzer, Datenfilter) – keine zweite Wissensverwaltung | Implementiert, getestet (T126); Browserabnahme offen |
-| Agentennetz: Rechercheur → Fachagent (Zusammenfassung, Ideen, Bildprompt) → Prüfer | AP16/AP17/AP20 | Team-Ablauf (aporia_team_pipe), Auftragskern/Teilaufträge, Prüfer-Rolle | Geplant |
+| Agentennetz: Rechercheur → Fachagent (Zusammenfassung, Ideen, Bildprompt) → Prüfer | AP16/AP17/AP20 | Team-Ablauf (aporia_team_pipe 1.6, Netz-Modus), Rollenregister (team.gestalter = aporia-gestalter), Auftragskern/Auftragsbuch, Prüfer-Rolle | Vorgezogen auf Nutzerentscheidung 11.12.2026 18:31: implementiert, getestet (T127, 22/22 offline, 6 Live-Fälle); Browserabnahme offen |
+| Musik-Pipeline: Songauftrag richtig deuten; Songwriter (nur Dossierdaten) + Komponist im Agentennetz | AP16/AP17/AP27 | Team-Ablauf (Netz-Modus), Werkzeug „Musik & Sound“ (musik_erzeugen), Rollenregister | Nutzerauftrag 11.12.2026; in Umsetzung |
+| Chatkontext ins Arbeitsgedächtnis (neue Chats, nachlesbar statt dauerhaft im Modellkontext) | AP20/AP21 | NEXUS-Arbeitsgedächtnis (KI_Projekte\ArbeitsGedächnis) | Nutzerauftrag 11.12.2026; geplant |
 | Bildsuche mit Anzeige im Chat | AP16/AP27 | Diagnosekern (lesend), Bild-&-Video-Werkzeug | Geplant |
 | Bild/Sound/Video/3D aus den Daten | AP27 (zweiter Fachpilot) | ComfyUI-, Musik-, Blender-Wege | Geplant |
 

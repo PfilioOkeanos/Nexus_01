@@ -1,0 +1,23 @@
+ok  N01 Kette Rechercheur -> Gestalter -> Pruefer
+ok  N02 Pruefer ist nicht der Erzeuger
+ok  N03 Ergebnis + Marke + Pruefbericht
+ok  N04 Rechercheur bekommt Quelltext, keine Planungssammlung
+ok  N05 Gestalter bekommt belegte Daten + Form
+ok  N06 Auftragsbuch geschrieben (registriertes Ergebnis)
+ok  N07 ohne Form: Rechercheur -> Pruefer
+ok  N08 Rechercheur-Ausfall: Abbruch ohne Gestalter/Pruefer
+ok  N09 keine Treffer: kein Agent gestartet
+ok  N10 Rechercheur 'nicht in den Dateien': Kette endet
+ok  N11 Suchfehler -> ehrliche Meldung
+ok  N12 Gestalter-Ausfall: belegte Daten mit Warnung, keine Ergaenzung
+ok  N13 Pruefer-Ausfall: UNGEPRÜFT markiert
+ok  N14 Nachbesserung nur durch Erzeuger, Grenze 1
+ok  N15 Bildsuche ehrlich als geplant (T128), unbekannte Form ignoriert
+ok  N16 Folgefrage nutzt vorige Frage als Bezug
+ok  N17 ohne netz: alter Team-Ablauf mit Auswerter
+ok  N18 Folgefrage nach Agentenkette zaehlt als Universum
+ok  N19 Team ohne Netzmarke ist keine Universumsfolge
+ok  N20 Marke in beiden Pipes gleich
+ok  N21 Katalog: Schalter an, Rolle team.gestalter
+ok  N22 Rueckweg: ohne Schalter bleibt der Rechercheur
+22/22 bestanden

@@ -115,3 +115,24 @@ API „Automatisch“: beide Fragen → `↪ rechercheur → qwen3:14b (Regel)`,
 
 **Offen / Entscheidung Nutzer:** echtes Agentennetz in „Automatisch“ (Rechercheur liefert Daten → Fachagent formt: Zusammenfassung, Ideen, Bildprompt, Bildsuche mit Anzeige, später Sound/Video/3D).
 Backups: `*.vorUniversum.bak` (diagnose.py, ordnerfreigaben_tool.py, auto_modell_pipe.py, modellkatalog.json, assistenten_einrichten.py, aporia-rechercheur.md, themen_router_filter.py).
+
+---
+
+## Nachtrag 3 (11.12.2026): Bedeutungsliste (Kontextsensitivität), Wissen hinzufügen, Masterplan-Abgleich
+
+**Nutzerbefund:** „Grundform“ lieferte Technologien; Nutzer verlangt gleichbedeutende Wörter und Kurzsätze je Stichwort für alle Agenten, „Wissen hinzufügen“ per Chat mit Sicherheitsfrage, Agentennetz im Rahmen des Masterplans ohne zweite Architektur.
+
+**Umsetzung (Implementiert, getestet – nicht abgenommen):**
+- `NEXUS/bedeutungen.json` + `bedeutungen.py`: EINE Liste, 58 Bedeutungsfelder in 6 Bereichen (allgemein, universum, antwortform, rolle, werkzeug, projekt). Keine zweite Erkennung: `erweitern()` hängt Auslöserwörter an, die vorhandenen Regeln prüfen weiter. Wird bei jeder Nachricht über die Dateizeit neu gelesen; fehlt/defekt → bisheriges Verhalten (BD01).
+- Angebunden: Pipe „Automatisch“ (`regel_wahl` = Rollen, `werkzeug_familien` = Werkzeuge, `universum_signal`, Antwortform-Zeile an den Rechercheur), Themen-Router `treffer()` (wirkt auch für die Pipe), `diagnose.aporia_suchen` (Stichwort → Hauptbegriff, Abschnittssuche mit allen verwandten Wörtern, Umlaute gleichgestellt).
+- `Wissen & Internet` 1.1.0: neue Funktion `wissen_hinzufuegen(thema, inhalt, titel)` über den vorhandenen Speicherpfad `_ablegen` (Wissen_Themen + Sammlung „Wissen: …“). Dialog „Wissen hier hinzufuegen? – Sind Sie sicher, dass Sie dieses Wissen an dieser Stelle hinzufuegen wollen?“ mit Wissensbank (vorhanden/NEU), Ordner, Titel, Vorschau. Codes W01/W02/W05/W06/W07/W08. Pipe-Familie „wissen“ kennt die Funktion; Bedeutungsfeld `wissen_hinzufuegen` (31 Umschreibungen wie „füge Wissen hinzu“, „speichere das als Wissen“, „merk dir das dauerhaft“).
+- Masterplan V3.2: Abschnitt „ABGLEICH 11.12.2026“ (Zuordnung zu AP16/17/18/20/21/27) und Tests T123–T129; Sicherung `.vorAbgleich20261211.bak`.
+
+**Korrektur im Testlauf:** Die Regression fand zwei echte Rückschritte der Bedeutungsliste: (1) 'infos'/'informationen' als Wissens-Werkzeugwort lenkte 'suchen mir die infos über aerothanen' zum Wissenswerkzeug → entfernt; (2) Abschnittssuche verglich Wortteile ('Gestalt' traf 'Körpergestaltung', 'sehen' traf 'Vorgesehene') → jetzt ganze Wörter, Überschriften vor Textzeilen, Hauptbegriff der Umschreibung zuerst. Danach: 'Gestalt', 'Aussehen', 'wie sehen sie aus' → 'Anatomische Grundform'.
+
+**Tests:** universum_zugriff 32/32 (neu U21/U22), bedeutungen_test 21/21 (inkl. Fehlerinjektion kaputte/fehlende Liste, Erweiterbarkeit ohne Neustart), wissen_hinzufuegen_test 14/14 (Ja/Nein/kein Dialog, Admin, Grenzen, Injection, Geheimnis, Bankgrenze, Open WebUI aus – ohne echte Schreibzugriffe), universum_route 0 Fehler, diagnose 58/58, b1 79/79, dateiwerkzeuge 19/19, ap0304c_wissen 21/21, ap0310_editor 18/18; weitere Ergebnisse siehe `messwerte/regression_2026-12-11.txt`.
+Routingprobe: „füge wissen hinzu …“, „speichere das als wissen …“, „merk dir das dauerhaft …“ → Familie wissen; „male mir eine illustration“ → bild und video; „wie sehen die pyrokariden aus“ → universum.
+**Vorbestehende Ausfälle (nicht durch diese Änderung, Gegenprobe mit Pipe-Stand vor dem 11.12.):** ap0103d 7 identische Fehler (alte AP01.03d-Erwartungen M14/legacy, überholt durch AP01.03f); ap0301b KeyError musik-studio (bekannter Befund Masterplan 04.08); ap0401/ap0402/ap0403 fehlende Module (bmesh, pyloudnorm, _erreichbar) in der Test-Python.
+
+**Offen / Entscheidung Nutzer:** Agentenkette (T127), Bildsuche (T128), Fachausgaben (T129) sind laut Masterplan KOL-F04/AP27 nach AP10 (nicht abgenommen) und KOL-F03 eingeordnet – Vorziehen als Teilnachweis auf dem vorhandenen Team-Ablauf nur nach Entscheidung. Browserabnahme von Universumsweg und Wissen-hinzufügen durch den Nutzer.
+Sicherungen: `*.vorBedeutungen.bak` (auto_modell_pipe.py, themen_router_filter.py, diagnose.py), `*.vorWissenHinzufuegen.bak` (wissen_tool.py, wissen_installieren.py, auto_modell_pipe.py).

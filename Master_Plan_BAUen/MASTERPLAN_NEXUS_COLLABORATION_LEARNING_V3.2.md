@@ -2207,6 +2207,14 @@ T121 – Unveränderte Dateien, Inhalte und bestätigte Prüfungen werden bei Fo
 
 T122 – Bericht über Lernimport oder Empfangsbestätigung startet keine unendliche Bericht-/Lernschleife. Ein neuer realer Entwicklungsauftrag erzeugt genau eine logisch verarbeitete Übergabe pro Revision; ein nächster Agent setzt mit dem aktualisierten Stand fort. AP10/AP25; T111/T112 wiederverwenden.
 
+T123 – Gleichbedeutendes Wort oder kurze Umschreibung (z. B. „Gestalt“, „wie sehen sie aus“ statt „Grundform“; „Geräte“ statt „Technologien“) führt zur selben Route, zum selben Werkzeug und zur selben Antwortgrundlage wie das Hauptwort. Fehlt oder ist die Bedeutungsliste defekt, gilt unverändert das bisherige Verhalten (BD01). AP16/AP18.
+T124 – Fachfrage mit Stichwort liefert exakt die gefragte Datei bzw. den gefragten Abschnitt aus dem Quellbestand; kein selbst gewähltes anderes Thema, kein „nicht vorhanden“, solange die Quelle es enthält; jede Aussage mit Pfad. AP16/AP20.
+T125 – Antwortform wird aus der Frage erkannt und eingehalten: Zusammenfassung, vollständige Liste, Ideen (belegte Daten und eigene Vorschläge sichtbar getrennt), Bild-/Sound-/Video-/3D-Datengrundlage. AP16.
+T126 – „Wissen hinzufügen“ im Chat: Zielstelle (Wissensbank, Datei) wird angezeigt und mit „Sind Sie sicher …?“ bestätigt; Nein oder fehlender Dialog = nichts gespeichert; Geheimnisse und Modellanweisungen werden abgewiesen; Text wortgetreu mit Herkunft; Speicherung über den vorhandenen Wissenspfad, sofort abrufbar. AP21; T49/T50 wiederverwenden.
+T127 – Agentenkette über „Automatisch“: Rechercheur liefert belegte Daten als registriertes Ergebnis (06.06), ein anderer Fachagent formt daraus das gewünschte Ergebnis, der Prüfer ist nicht der erzeugende Agent; Ausfall eines Glieds wird wahrheitsgemäß gemeldet, keine erfundene Ergänzung. AP16/AP17/AP20.
+T128 – Bildsuche: vorhandene Bilder des Quellbestands werden nur lesend gefunden und im Chat angezeigt; gesperrte Ordner bleiben gesperrt. AP16/AP27.
+T129 – Bild, Sound, Video und später 3D-Asset entstehen aus denselben belegten Daten über die vorhandenen Fachwege (Bild & Video, Musik & Sound, Blender); die Datengrundlage ist im Ergebnis nachvollziehbar. AP27.
+
 Die neuen Szenarien ergänzen vorhandene Testfälle (z. B. T05, T41–T50, T52, T58, T64, T72, T79, T86–T89), statt dieselben Invarianten als unabhängige Implementierungsaufträge zu duplizieren. Ein Testlauf kann mehrere Anforderungen abdecken; Nachweis nur einmal speichern und mehrfach referenzieren.
 15.04 Anforderungen an jeden Test
 Jeder Test erhält:
@@ -3344,6 +3352,25 @@ Ergebnisse erhalten.
 Lernen und gezielt weitergeben.
 
 Was kann gleichzeitig passieren – und was muss trotzdem stimmen?
+ABGLEICH 11.12.2026 – APORIA-WISSENSKETTE, KONTEXTSENSITIVITÄT UND WISSEN HINZUFÜGEN
+
+Anlass: Nutzeranforderungen vom 11.12.2026 (Universumsfragen in „Automatisch“, Antwortformen, Agentennetz statt Einzelagent, Bildsuche mit Anzeige, später Sound/Video/3D aus denselben Daten, Bedeutungsliste für alle Stichwort-Auslöser, Wissen per Chat mit Sicherheitsfrage hinzufügen). Dieser Abgleich legt keine neue Architektur und keinen zweiten Plan an; er ordnet die Anforderungen den vorhandenen KOL-APs zu. Tests T123–T129 ergänzen 15.03.
+
+Zuordnung:
+
+| Anforderung | KOL-AP | Wiederverwendeter Bestand | Stand 11.12.2026 |
+|---|---|---|---|
+| Universumsfrage → Vermittler „Automatisch“ → APORIA-Rechercheur → Chat | AP16 Agentenauswahl, AP18 Routing | Pipe „Automatisch“, Modellkatalog, Ordnerfreigaben/Diagnosekern (nur lesen), Themen-Router | Implementiert, getestet; Browserabnahme Nutzer offen |
+| Stichwort- und Abschnittssuche (Grundform, Technologien …) | AP16 | diagnose.aporia_suchen | Implementiert, getestet (T124) |
+| Antwortform je Frage | AP16 | Rechercheur-Systemtext + Hinweis der Pipe | Implementiert, getestet (T125) |
+| Bedeutungsliste (Kontextsensitivität) für alle Stichwort-Auslöser | AP18 (10.05 Adaptive Modellwahl) | EINE Datei NEXUS/bedeutungen.json; vorhandene Regeln (Katalog, Werkzeugsignale, Router, aporia_suchen) prüfen den erweiterten Text – keine zweite Erkennung | Implementiert, getestet (T123) |
+| Wissen per Chat hinzufügen mit „Sind Sie sicher?“ | AP21 | Werkzeug „Wissen & Internet“ (_ablegen, Wissensbanken, frage_nutzer, Datenfilter) – keine zweite Wissensverwaltung | Implementiert, getestet (T126); Browserabnahme offen |
+| Agentennetz: Rechercheur → Fachagent (Zusammenfassung, Ideen, Bildprompt) → Prüfer | AP16/AP17/AP20 | Team-Ablauf (aporia_team_pipe), Auftragskern/Teilaufträge, Prüfer-Rolle | Geplant |
+| Bildsuche mit Anzeige im Chat | AP16/AP27 | Diagnosekern (lesend), Bild-&-Video-Werkzeug | Geplant |
+| Bild/Sound/Video/3D aus den Daten | AP27 (zweiter Fachpilot) | ComfyUI-, Musik-, Blender-Wege | Geplant |
+
+Reihenfolge und Grenze: Laut 2863 folgt KOL-F04 auf KOL-F02 (AP10 noch nicht abgenommen) und KOL-F03. Die bereits umgesetzten Teile sind Erweiterungen vorhandener Komponenten im laufenden Betrieb (Wartungsöffnung nach 00.07 wegen bestätigter Fehler: falsche Universumsantworten). Die geplanten Teile (Agentenkette, Bildsuche, Fachausgaben) werden erst nach Entscheidung des Nutzers vorgezogen, und zwar als Teilnachweis von AP16/AP17 auf dem vorhandenen Team-Ablauf, nicht als eigener Orchestrator.
+
 ENDE DES MASTERPLANS V3.2
 
 Diese Version ist die vorgeschlagene konsolidierte Nachfolgefassung für diese Teilplanung. Der NEXUS-Hauptmasterplan und abgeschlossene APs bleiben maßgeblich; die Zuordnung und Freigabe erfolgen in AP01–AP05. Frühere Fassungen bleiben als Versionshistorie erhalten.

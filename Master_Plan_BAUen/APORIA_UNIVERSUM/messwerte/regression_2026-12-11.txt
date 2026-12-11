@@ -1,0 +1,47 @@
+ap0102_test.py: 
+ap0103a_unit.py: 26/26 bestanden
+ap0103b_pipe_test.py: 11/11 bestanden
+ap0103b_test.py: 21/21 bestanden
+ap0103c_pipe_test.py: 5/5 bestanden
+ap0103c_test.py: 26/26 bestanden
+ap0103d_test.py: TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'
+ap0104a_test.py: 23/23 bestanden
+ap0104b_test.py: 11/11 bestanden
+ap0201b_pipe_test.py: 11/11 bestanden
+ap0201b_test.py: 22/22 bestanden
+ap0203_test.py: 35/35 bestanden
+ap0205_0206_test.py: 32/32 bestanden
+ap0205_team_test.py: 6/6 bestanden
+ap0301b_test.py: KeyError: 'musik-studio'
+ap0304c_wissen_test.py: 21 / 21
+ap0306_test.py: 46/46 bestanden
+ap0309a_unit.py: 11/11 bestanden
+ap0309b_pipe_test.py: 4/4 bestanden
+ap0310_editor_test.py: 18/18
+ap0312_test.py: 29/29 bestanden
+ap0401_musik_tool_test.py: AttributeError: module 'mt' has no attribute '_erreichbar'
+ap0402_blender_test.py: ModuleNotFoundError: No module named 'bmesh'
+ap0402_studio_test.py: AttributeError: module 'mt' has no attribute '_erreichbar'
+ap0402b_werkstatt_test.py: ModuleNotFoundError: No module named 'bmesh'
+ap0403_aufnahme_test.py: ModuleNotFoundError: No module named 'pyloudnorm'
+ap0406_0507_test.py: 31/31 bestanden
+ap0604_0605_test.py: 25/25 bestanden
+arbeitsgedaechtnis_test.py: 32/32 bestanden
+b1_diagnoseweg_test.py: ALLE TESTS BESTANDEN (79/79)
+dateiwerkzeuge_test.py: 19/19 bestanden
+pruefer_skills_owui_test.py: 3. Der letzte Satz von **NEXUSManagerSkill** lautet: *„Ziel ist eine skalierbare Zusammenarbeit, bei der jed
+skillbereinigung_test.py:    aporia-planer V5 Unklarheit Lauf 2: True (21s, prompt=10684) 
+universum_route_test.py: Fehler: 1
+universum_zugriff_test.py: 26/28 bestanden
+v0a_entwicklungsuebergabe_test.py: IndexError: list index out of range
+v0a_ram_schutz_test.py: 6/6 bestanden
+
+# Nachlauf nach Korrekturen (11.12.2026, nach diesem Lauf):
+universum_zugriff_test.py: 32/32 bestanden (U21/U22 neu)
+universum_route_test.py: Fehler: 0 (vorher 1: 'infos' als Wissenswort zu allgemein -> entfernt)
+bedeutungen_test.py: 21/21
+wissen_hinzufuegen_test.py: 14/14
+diagnose_test.py: 58/58 | b1_diagnoseweg_test.py: 79/79
+ap0103d_test.py: 7 Fehler IDENTISCH mit Pipe-Stand vor dem 11.12. (Gegenprobe) -> vorbestehend
+ap0301b_test.py: KeyError musik-studio -> vorbestehend (Masterplan 04.08)
+v0a_entwicklungsuebergabe_test.py: IndexError = fehlendes Aufrufargument, kein Funktionsbefund

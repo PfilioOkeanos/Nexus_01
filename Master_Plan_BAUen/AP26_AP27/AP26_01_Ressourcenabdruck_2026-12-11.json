@@ -1,0 +1,254 @@
+{
+ "version": "ra-1",
+ "zeit": "2026-12-11 09:03:07",
+ "hardware": {
+  "nicht_messbar": [],
+  "cpu": {
+   "Name": "AMD Ryzen 9 7950X3D 16-Core Processor          ",
+   "NumberOfCores": 16,
+   "NumberOfLogicalProcessors": 32,
+   "MaxClockSpeed": 4201
+  },
+  "ram": {
+   "frei_gb": 15,
+   "gesamt_gb": 31.1
+  },
+  "ram_module": [
+   {
+    "Capacity": 17179869184,
+    "Speed": 4800,
+    "ConfiguredClockSpeed": 4800
+   },
+   {
+    "Capacity": 17179869184,
+    "Speed": 4800,
+    "ConfiguredClockSpeed": 4800
+   }
+  ],
+  "gpu": {
+   "name": "NVIDIA GeForce RTX 4090",
+   "vram_mib": "24564",
+   "vram_belegt_mib": "15812",
+   "treiber": "621.47",
+   "temperatur_c": "31.71",
+   "leistung_w": "33.32",
+   "leistungsgrenze_w": "480.00",
+   "pcie_gen": "1",
+   "pcie_breite": "16",
+   "speichertakt_max_mhz": "10501",
+   "cuda_treiberversion": null
+  },
+  "datentraeger": [
+   {
+    "FriendlyName": "Viper VP4300L 2TB",
+    "MediaType": "SSD",
+    "BusType": "NVMe",
+    "groesse_gb": 1863
+   },
+   {
+    "FriendlyName": "Lexar SSD NM990 2TB",
+    "MediaType": "SSD",
+    "BusType": "NVMe",
+    "groesse_gb": 1908
+   },
+   {
+    "FriendlyName": "Intenso External USB 3.0",
+    "MediaType": "Unspecified",
+    "BusType": "USB",
+    "groesse_gb": 1863
+   },
+   {
+    "FriendlyName": "CT500P310SSD8",
+    "MediaType": "SSD",
+    "BusType": "NVMe",
+    "groesse_gb": 466
+   },
+   {
+    "FriendlyName": "Samsung Portable SSD T5",
+    "MediaType": "SSD",
+    "BusType": "USB",
+    "groesse_gb": 932
+   }
+  ],
+  "laufwerke": {
+   "C:\\": {
+    "gesamt_gb": 499,
+    "frei_gb": 198
+   },
+   "E:\\": {
+    "gesamt_gb": 2000,
+    "frei_gb": 210
+   },
+   "G:\\": {
+    "gesamt_gb": 1000,
+    "frei_gb": 439
+   }
+  },
+  "schreibrate_e_mb_s": {
+   "schreiben": 1773,
+   "lesen_evtl_cache": 3246
+  }
+ },
+ "software": {
+  "windows": "Windows-11-10.0.26300-SP0",
+  "python_nexus": "3.12.10",
+  "wsl": [
+   "WSL-Version: 3.0.5.0",
+   "",
+   "Kernelversion: 6.18.58.1-1"
+  ],
+  "docker": "29.10.1",
+  "ollama": "0.31.1",
+  "open_webui": "0.13.5",
+  "ollama_umgebung": {
+   "OLLAMA_MODELS": "E:\\AI Programms\\VERwaltungs_Zentrale\\KI_Daten\\Ollama\\models"
+  },
+  "ollama_umgebung_benutzer": "OLLAMA_MODELS=E:\\AI Programms\\VERwaltungs_Zentrale\\KI_Daten\\Ollama\\models"
+ },
+ "modelle": [
+  {
+   "name": "qwen3:32b",
+   "groesse_gb": 20.2,
+   "quantisierung": "Q4_K_M",
+   "parameter": "32.8B",
+   "familie": "qwen3",
+   "kontext_max": 40960,
+   "faehigkeiten": [
+    "completion",
+    "tools",
+    "thinking"
+   ],
+   "kalt_kurz": {
+    "num_ctx": 4096,
+    "gesamt_s": 16.63,
+    "ttft_s": 14.68,
+    "laden_s": 12.38,
+    "prompt_token": 33,
+    "prompt_tok_s": 142.0,
+    "gen_token": 80,
+    "gen_tok_s": 41.1
+   },
+   "speicher_gb": 21.03,
+   "vram_gb": 21.03,
+   "gpu_anteil": 1.0,
+   "warm_kurz": {
+    "num_ctx": 4096,
+    "gesamt_s": 4.29,
+    "ttft_s": 2.4,
+    "laden_s": 0.16,
+    "prompt_token": 33,
+    "prompt_tok_s": 179.3,
+    "gen_token": 80,
+    "gen_tok_s": 42.4
+   },
+   "warm_lang_16k": {
+    "num_ctx": 16384,
+    "gesamt_s": 24.45,
+    "ttft_s": 22.14,
+    "laden_s": 14.97,
+    "prompt_token": 9674,
+    "prompt_tok_s": 1888.2,
+    "gen_token": 38,
+    "gen_tok_s": 16.5
+   },
+   "vram_gb_16k": 22.8,
+   "gpu_anteil_16k": 0.919
+  },
+  {
+   "name": "qwen2.5-coder:14b",
+   "groesse_gb": 8.99,
+   "quantisierung": "Q4_K_M",
+   "parameter": "14.8B",
+   "familie": "qwen2",
+   "kontext_max": 32768,
+   "faehigkeiten": [
+    "completion",
+    "tools",
+    "insert"
+   ],
+   "kalt_kurz": {
+    "num_ctx": 4096,
+    "gesamt_s": 9.65,
+    "ttft_s": 8.48,
+    "laden_s": 6.32,
+    "prompt_token": 46,
+    "prompt_tok_s": 501.0,
+    "gen_token": 101,
+    "gen_tok_s": 86.0
+   },
+   "speicher_gb": 9.47,
+   "vram_gb": 9.47,
+   "gpu_anteil": 1.0,
+   "warm_kurz": {
+    "num_ctx": 4096,
+    "gesamt_s": 3.7,
+    "ttft_s": 2.55,
+    "laden_s": 0.17,
+    "prompt_token": 46,
+    "prompt_tok_s": 156.9,
+    "gen_token": 101,
+    "gen_tok_s": 87.8
+   },
+   "warm_lang_16k": {
+    "num_ctx": 16384,
+    "gesamt_s": 7.91,
+    "ttft_s": 7.61,
+    "laden_s": 3.7,
+    "prompt_token": 9687,
+    "prompt_tok_s": 5180.7,
+    "gen_token": 21,
+    "gen_tok_s": 72.2
+   },
+   "vram_gb_16k": 12.03,
+   "gpu_anteil_16k": 1.0
+  },
+  {
+   "name": "qwen3:14b",
+   "groesse_gb": 9.28,
+   "quantisierung": "Q4_K_M",
+   "parameter": "14.8B",
+   "familie": "qwen3",
+   "kontext_max": 40960,
+   "faehigkeiten": [
+    "completion",
+    "tools",
+    "thinking"
+   ],
+   "kalt_kurz": {
+    "num_ctx": 4096,
+    "gesamt_s": 9.57,
+    "ttft_s": 8.57,
+    "laden_s": 6.36,
+    "prompt_token": 33,
+    "prompt_tok_s": 177.9,
+    "gen_token": 85,
+    "gen_tok_s": 85.0
+   },
+   "speicher_gb": 9.65,
+   "vram_gb": 9.65,
+   "gpu_anteil": 1.0,
+   "warm_kurz": {
+    "num_ctx": 4096,
+    "gesamt_s": 3.48,
+    "ttft_s": 2.53,
+    "laden_s": 0.16,
+    "prompt_token": 33,
+    "prompt_tok_s": 101.3,
+    "gen_token": 85,
+    "gen_tok_s": 89.8
+   },
+   "warm_lang_16k": {
+    "num_ctx": 16384,
+    "gesamt_s": 7.89,
+    "ttft_s": 7.57,
+    "laden_s": 3.69,
+    "prompt_token": 9674,
+    "prompt_tok_s": 5292.9,
+    "gen_token": 21,
+    "gen_tok_s": 67.4
+   },
+   "vram_gb_16k": 11.83,
+   "gpu_anteil_16k": 1.0
+  }
+ ]
+}

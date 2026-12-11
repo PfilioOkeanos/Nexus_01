@@ -480,3 +480,24 @@ Zusätzlich gibt es eine Zeitgrenze und eine Ordnergrenze für die Suche, und di
   - Entscheidung zwischen einem stärkeren lokalen Modell und einer Vorgabe für mehrere Werkzeugrunden.
 - Weiterhin keine Schreibwerkzeuge.
 - Bericht: `KI_Daten\Agenten\KOL_Diagnosewerkzeuge_Abschlussbericht.md`.
+
+## AP26/AP27 Block B1 (11.12.2026): Diagnose über „Automatisch“, Ressourcenabdruck, Benchmark, AP27-Plan. Installiert und getestet.
+
+- **Plan:** `NEXUS_PLAN_AP26_AP27_2026-12-11.md` mit Kreislaufprüfung K1–K8. Es wird kein zweites Benchmark-, Routing- oder Lernsystem gebaut. L6 bleibt ein isolierter Versuch. AP27 ersetzt den Platzhalter „zweiter Fachpilot“. Selbstverbesserung bleibt gesperrt bis KOL-F05.
+- **Diagnose über „Automatisch“:**
+  - Leseaufträge gehen fest an den lokalen Weg `diagnose`.
+  - Dort arbeitet qwen3:32b mit Pflichtrunden; qwen3:14b ist Rückfall.
+  - Ein serverseitiger Wegbeleg pro Nachricht bindet die Werkzeuge an lokale Modelle.
+  - Cloudschutz: Platzhalter, nur lokale Fortsetzung, Siegel „🔒 lokal-diagnose“.
+- **Modellwahl nach vorab festgelegter Regel:** qwen3:32b 12/12 gegen qwen3:14b 9/12, Median 139 s gegen 13 s.
+- **Ressourcenabdruck:** RTX 4090 24 GB. qwen3:32b bei 4k vollständig auf der GPU (42 tok/s), bei 16k zu 8 % auf der CPU (16,5 tok/s). Kandidat für B3: KV-Cache-Quantisierung.
+- **Tests:** B1 79/79, diagnose 58/58, Pipe-Regression grün (ap0103d ist ein Altfehler).
+- **Live über `auto`:** Weg `diagnose` → qwen3:32b, `git_untersuchen` angefordert, Beleg lokal. Das Werkzeug liest mit Beleg; ohne Beleg kommt DG10.
+- **Unabhängige Prüfung in drei Runden:** Blocker (Cloud-Rückfall) und alle HOCH-Befunde geschlossen.
+- **Rückweg:** über `.vorAP26B1.bak` nachgewiesen.
+- **AP27:** Bestandsaufnahme und Architekturplan (FIN0); kein Code, keine Konten.
+- **Berichte:** `AP26_AP27/`.
+- **Offen:**
+  - Prüfung im Browser durch den Nutzer.
+  - 4 Entscheidungen zu AP27.
+  - B2 (Benchmark mit 10 Bereichen), B3 (KV-Cache), B4 (Kosten und Kapital).

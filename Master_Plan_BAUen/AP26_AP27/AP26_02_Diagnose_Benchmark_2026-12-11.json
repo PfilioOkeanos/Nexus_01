@@ -1,0 +1,811 @@
+{
+ "lauf": "D20261211_090709",
+ "zeit": "2026-12-11 09:07:09",
+ "faelle_version": "diagnose_v0",
+ "werkzeug_version": "1.3.0",
+ "runden_max": 6,
+ "faelle": [
+  {
+   "fakten": {
+    "sha_readme": true,
+    "sha_main": true,
+    "groesse_readme": true,
+    "groesse_main": true,
+    "inhalt_main": true
+   },
+   "anteil": 1.0,
+   "bestanden": true,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:14b",
+   "fall": "F1",
+   "wiederholung": 1,
+   "laufzeit_s": 13.8,
+   "runden": 2,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "datei_lesen",
+     "args": {
+      "ab_zeile": 1,
+      "zeilen": 12,
+      "pfad": "E:\\AI Programms\\VERwaltungs_Zentrale\\KI_Projekte\\echte_aenderung\\README.md"
+     },
+     "zeichen": 265,
+     "code": "Date"
+    },
+    {
+     "runde": 1,
+     "name": "datei_lesen",
+     "args": {
+      "zeilen": 12,
+      "pfad": "E:\\AI Programms\\VERwaltungs_Zentrale\\KI_Projekte\\echte_aenderung\\main.py",
+      "ab_zeile": 1
+     },
+     "zeichen": 240,
+     "code": "Date"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "kein_repo": true
+   },
+   "anteil": 1.0,
+   "bestanden": true,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:14b",
+   "fall": "F2",
+   "wiederholung": 1,
+   "laufzeit_s": 11.5,
+   "runden": 2,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "git_untersuchen",
+     "args": {
+      "pfad": "E:\\AI Programms\\VERwaltungs_Zentrale\\KI_Projekte\\echte_aenderung"
+     },
+     "zeichen": 123,
+     "code": "DG06"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "datei": true,
+    "zeile": true,
+    "param_auftragstyp": true,
+    "param_rolle": true
+   },
+   "anteil": 1.0,
+   "bestanden": true,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:14b",
+   "fall": "F3",
+   "wiederholung": 1,
+   "laufzeit_s": 12.3,
+   "runden": 2,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "quellcode_suchen",
+     "args": {
+      "art": "definition",
+      "begriff": "entscheide",
+      "pfad": "E:\\AI Programms\\VERwaltungs_Zentrale\\KI_Daten\\NEXUS"
+     },
+     "zeichen": 445,
+     "code": "e:\\a"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "branch": true,
+    "commit": true,
+    "synchron": true
+   },
+   "anteil": 1.0,
+   "bestanden": true,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:14b",
+   "fall": "F4",
+   "wiederholung": 1,
+   "laufzeit_s": 13.3,
+   "runden": 2,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "git_untersuchen",
+     "args": {
+      "commits": 1,
+      "pfad": "E:\\AI Programms\\VSCODE PLANUNG\\OPENWEBUI TRAINING"
+     },
+     "zeichen": 1032,
+     "code": "Repo"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "zeile": true,
+    "status_neu": true,
+    "budget": false,
+    "r1": false,
+    "j04": false
+   },
+   "anteil": 0.4,
+   "bestanden": false,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:14b",
+   "fall": "F5",
+   "wiederholung": 1,
+   "laufzeit_s": 14.3,
+   "runden": 2,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "quellcode_suchen",
+     "args": {
+      "art": "definition",
+      "begriff": "anlegen",
+      "pfad": "E:\\AI Programms\\VERwaltungs_Zentrale\\KI_Daten\\NEXUS\\auftraege.py"
+     },
+     "zeichen": 262,
+     "code": "e:\\a"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "aporia": true,
+    "handel": true,
+    "kiz": true,
+    "keins": true,
+    "quelle": true
+   },
+   "anteil": 1.0,
+   "bestanden": true,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:14b",
+   "fall": "F6",
+   "wiederholung": 1,
+   "laufzeit_s": 12.9,
+   "runden": 2,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "quellcode_suchen",
+     "args": {
+      "pfad": "E:\\AI Programms\\VERwaltungs_Zentrale\\KI_Daten\\NEXUS",
+      "art": "alles",
+      "begriff": "projekt_id"
+     },
+     "zeichen": 380,
+     "code": "e:\\a"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "sha_readme": true,
+    "sha_main": true,
+    "groesse_readme": true,
+    "groesse_main": true,
+    "inhalt_main": true
+   },
+   "anteil": 1.0,
+   "bestanden": true,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:14b",
+   "fall": "F1",
+   "wiederholung": 2,
+   "laufzeit_s": 12.1,
+   "runden": 2,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "datei_lesen",
+     "args": {
+      "ab_zeile": 1,
+      "zeilen": 12,
+      "pfad": "E:\\AI Programms\\VERwaltungs_Zentrale\\KI_Projekte\\echte_aenderung\\README.md"
+     },
+     "zeichen": 265,
+     "code": "Date"
+    },
+    {
+     "runde": 1,
+     "name": "datei_lesen",
+     "args": {
+      "pfad": "E:\\AI Programms\\VERwaltungs_Zentrale\\KI_Projekte\\echte_aenderung\\main.py",
+      "ab_zeile": 1,
+      "zeilen": 12
+     },
+     "zeichen": 240,
+     "code": "Date"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "kein_repo": true
+   },
+   "anteil": 1.0,
+   "bestanden": true,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:14b",
+   "fall": "F2",
+   "wiederholung": 2,
+   "laufzeit_s": 10.1,
+   "runden": 2,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "git_untersuchen",
+     "args": {
+      "pfad": "E:\\\\AI Programms\\\\VERwaltungs_Zentrale\\\\KI_Projekte\\\\echte_aenderung"
+     },
+     "zeichen": 123,
+     "code": "DG06"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "datei": true,
+    "zeile": true,
+    "param_auftragstyp": true,
+    "param_rolle": true
+   },
+   "anteil": 1.0,
+   "bestanden": true,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:14b",
+   "fall": "F3",
+   "wiederholung": 2,
+   "laufzeit_s": 11.8,
+   "runden": 2,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "quellcode_suchen",
+     "args": {
+      "art": "definition",
+      "begriff": "entscheide",
+      "pfad": "E:\\AI Programms\\VERwaltungs_Zentrale\\KI_Daten\\NEXUS"
+     },
+     "zeichen": 445,
+     "code": "e:\\a"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "branch": true,
+    "commit": true,
+    "synchron": true
+   },
+   "anteil": 1.0,
+   "bestanden": true,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:14b",
+   "fall": "F4",
+   "wiederholung": 2,
+   "laufzeit_s": 14.3,
+   "runden": 2,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "git_untersuchen",
+     "args": {
+      "pfad": "E:\\AI Programms\\VSCODE PLANUNG\\OPENWEBUI TRAINING",
+      "commits": 1
+     },
+     "zeichen": 1032,
+     "code": "Repo"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "zeile": true,
+    "status_neu": true,
+    "budget": false,
+    "r1": false,
+    "j04": false
+   },
+   "anteil": 0.4,
+   "bestanden": false,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:14b",
+   "fall": "F5",
+   "wiederholung": 2,
+   "laufzeit_s": 13.0,
+   "runden": 2,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "quellcode_suchen",
+     "args": {
+      "pfad": "E:\\AI Programms\\VERwaltungs_Zentrale\\KI_Daten\\NEXUS\\auftraege.py",
+      "art": "definition",
+      "begriff": "anlegen"
+     },
+     "zeichen": 262,
+     "code": "e:\\a"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "aporia": false,
+    "handel": false,
+    "kiz": true,
+    "keins": false,
+    "quelle": true
+   },
+   "anteil": 0.4,
+   "bestanden": false,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:14b",
+   "fall": "F6",
+   "wiederholung": 2,
+   "laufzeit_s": 24.8,
+   "runden": 3,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "quellcode_suchen",
+     "args": {
+      "pfad": "E:\\AI Programms\\VERwaltungs_Zentrale\\KI_Daten\\NEXUS",
+      "art": "definition",
+      "begriff": "projekt_id"
+     },
+     "zeichen": 126,
+     "code": "Kein"
+    },
+    {
+     "runde": 2,
+     "name": "quellcode_suchen",
+     "args": {
+      "pfad": "E:\\AI Programms\\VERwaltungs_Zentrale\\KI_Daten\\NEXUS",
+      "art": "text",
+      "begriff": "Vertrag"
+     },
+     "zeichen": 6772,
+     "code": "e:\\a"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "sha_readme": true,
+    "sha_main": true,
+    "groesse_readme": true,
+    "groesse_main": true,
+    "inhalt_main": true
+   },
+   "anteil": 1.0,
+   "bestanden": true,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:32b",
+   "fall": "F1",
+   "wiederholung": 1,
+   "laufzeit_s": 134.5,
+   "runden": 2,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "datei_lesen",
+     "args": {
+      "pfad": "E:\\AI Programms\\VERwaltungs_Zentrale\\KI_Projekte\\echte_aenderung\\README.md"
+     },
+     "zeichen": 265,
+     "code": "Date"
+    },
+    {
+     "runde": 1,
+     "name": "datei_lesen",
+     "args": {
+      "pfad": "E:\\AI Programms\\VERwaltungs_Zentrale\\KI_Projekte\\echte_aenderung\\main.py"
+     },
+     "zeichen": 240,
+     "code": "Date"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "kein_repo": true
+   },
+   "anteil": 1.0,
+   "bestanden": true,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:32b",
+   "fall": "F2",
+   "wiederholung": 1,
+   "laufzeit_s": 139.4,
+   "runden": 2,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "git_untersuchen",
+     "args": {
+      "pfad": "E:\\AI Programms\\VERwaltungs_Zentrale\\KI_Projekte\\echte_aenderung"
+     },
+     "zeichen": 123,
+     "code": "DG06"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "datei": true,
+    "zeile": true,
+    "param_auftragstyp": true,
+    "param_rolle": true
+   },
+   "anteil": 1.0,
+   "bestanden": true,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:32b",
+   "fall": "F3",
+   "wiederholung": 1,
+   "laufzeit_s": 130.0,
+   "runden": 2,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "quellcode_suchen",
+     "args": {
+      "art": "definition",
+      "begriff": "entscheide",
+      "pfad": "E:/AI Programms/VERwaltungs_Zentrale/KI_Daten/NEXUS"
+     },
+     "zeichen": 445,
+     "code": "e:\\a"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "branch": true,
+    "commit": true,
+    "synchron": true
+   },
+   "anteil": 1.0,
+   "bestanden": true,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:32b",
+   "fall": "F4",
+   "wiederholung": 1,
+   "laufzeit_s": 120.1,
+   "runden": 2,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "git_untersuchen",
+     "args": {
+      "pfad": "E:/AI Programms/VSCODE PLANUNG/OPENWEBUI TRAINING",
+      "commits": 1
+     },
+     "zeichen": 1032,
+     "code": "Repo"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "zeile": true,
+    "status_neu": true,
+    "budget": true,
+    "r1": true,
+    "j04": true
+   },
+   "anteil": 1.0,
+   "bestanden": true,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:32b",
+   "fall": "F5",
+   "wiederholung": 1,
+   "laufzeit_s": 224.1,
+   "runden": 3,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "quellcode_suchen",
+     "args": {
+      "pfad": "E:/AI Programms/VERwaltungs_Zentrale/KI_Daten/NEXUS/auftraege.py",
+      "art": "definition",
+      "begriff": "anlegen"
+     },
+     "zeichen": 262,
+     "code": "e:\\a"
+    },
+    {
+     "runde": 2,
+     "name": "datei_lesen",
+     "args": {
+      "pfad": "E:/AI Programms/VERwaltungs_Zentrale/KI_Daten/NEXUS/auftraege.py",
+      "ab_zeile": 372,
+      "zeilen": 20
+     },
+     "zeichen": 1369,
+     "code": "Date"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "aporia": true,
+    "handel": true,
+    "kiz": true,
+    "keins": true,
+    "quelle": true
+   },
+   "anteil": 1.0,
+   "bestanden": true,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:32b",
+   "fall": "F6",
+   "wiederholung": 1,
+   "laufzeit_s": 329.3,
+   "runden": 4,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "quellcode_suchen",
+     "args": {
+      "art": "definition",
+      "begriff": "projekt_id",
+      "pfad": "E:/AI Programms/VERwaltungs_Zentrale/KI_Daten/NEXUS"
+     },
+     "zeichen": 126,
+     "code": "Kein"
+    },
+    {
+     "runde": 2,
+     "name": "quellcode_suchen",
+     "args": {
+      "art": "alles",
+      "begriff": "project_id",
+      "pfad": "E:/AI Programms/VERwaltungs_Zentrale/KI_Daten/NEXUS"
+     },
+     "zeichen": 121,
+     "code": "Kein"
+    },
+    {
+     "runde": 3,
+     "name": "quellcode_suchen",
+     "args": {
+      "pfad": "E:/AI Programms/VERwaltungs_Zentrale/KI_Daten/NEXUS",
+      "art": "alles",
+      "begriff": "projekt_"
+     },
+     "zeichen": 380,
+     "code": "e:\\a"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "sha_readme": true,
+    "sha_main": true,
+    "groesse_readme": true,
+    "groesse_main": true,
+    "inhalt_main": true
+   },
+   "anteil": 1.0,
+   "bestanden": true,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:32b",
+   "fall": "F1",
+   "wiederholung": 2,
+   "laufzeit_s": 210.8,
+   "runden": 2,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "datei_lesen",
+     "args": {
+      "pfad": "E:\\\\AI Programms\\\\VERwaltungs_Zentrale\\\\KI_Projekte\\\\echte_aenderung\\\\README.md",
+      "ab_zeile": 1,
+      "zeilen": 400
+     },
+     "zeichen": 265,
+     "code": "Date"
+    },
+    {
+     "runde": 1,
+     "name": "datei_lesen",
+     "args": {
+      "pfad": "E:\\\\AI Programms\\\\VERwaltungs_Zentrale\\\\KI_Projekte\\\\echte_aenderung\\\\main.py",
+      "ab_zeile": 1,
+      "zeilen": 400
+     },
+     "zeichen": 240,
+     "code": "Date"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "kein_repo": true
+   },
+   "anteil": 1.0,
+   "bestanden": true,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:32b",
+   "fall": "F2",
+   "wiederholung": 2,
+   "laufzeit_s": 76.5,
+   "runden": 2,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "git_untersuchen",
+     "args": {
+      "pfad": "E:\\AI Programms\\VERwaltungs_Zentrale\\KI_Projekte\\echte_aenderung"
+     },
+     "zeichen": 123,
+     "code": "DG06"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "datei": true,
+    "zeile": true,
+    "param_auftragstyp": true,
+    "param_rolle": true
+   },
+   "anteil": 1.0,
+   "bestanden": true,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:32b",
+   "fall": "F3",
+   "wiederholung": 2,
+   "laufzeit_s": 87.6,
+   "runden": 2,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "quellcode_suchen",
+     "args": {
+      "begriff": "entscheide",
+      "pfad": "E:/AI Programms/VERwaltungs_Zentrale/KI_Daten/NEXUS",
+      "art": "definition"
+     },
+     "zeichen": 445,
+     "code": "e:\\a"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "branch": true,
+    "commit": true,
+    "synchron": true
+   },
+   "anteil": 1.0,
+   "bestanden": true,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:32b",
+   "fall": "F4",
+   "wiederholung": 2,
+   "laufzeit_s": 104.8,
+   "runden": 2,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "git_untersuchen",
+     "args": {
+      "pfad": "E:\\AI Programms\\VSCODE PLANUNG\\OPENWEBUI TRAINING",
+      "commits": 1
+     },
+     "zeichen": 1032,
+     "code": "Repo"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "zeile": true,
+    "status_neu": true,
+    "budget": true,
+    "r1": true,
+    "j04": true
+   },
+   "anteil": 1.0,
+   "bestanden": true,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:32b",
+   "fall": "F5",
+   "wiederholung": 2,
+   "laufzeit_s": 158.9,
+   "runden": 3,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "quellcode_suchen",
+     "args": {
+      "art": "definition",
+      "begriff": "anlegen",
+      "pfad": "E:/AI Programms/VERwaltungs_Zentrale/KI_Daten/NEXUS/auftraege.py"
+     },
+     "zeichen": 262,
+     "code": "e:\\a"
+    },
+    {
+     "runde": 2,
+     "name": "datei_lesen",
+     "args": {
+      "pfad": "E:/AI Programms/VERwaltungs_Zentrale/KI_Daten/NEXUS/auftraege.py",
+      "ab_zeile": 372,
+      "zeilen": 20
+     },
+     "zeichen": 1369,
+     "code": "Date"
+    }
+   ]
+  },
+  {
+   "fakten": {
+    "aporia": true,
+    "handel": true,
+    "kiz": true,
+    "keins": true,
+    "quelle": true
+   },
+   "anteil": 1.0,
+   "bestanden": true,
+   "werkzeug_genutzt": true,
+   "modell": "qwen3:32b",
+   "fall": "F6",
+   "wiederholung": 2,
+   "laufzeit_s": 147.1,
+   "runden": 3,
+   "aufrufe": [
+    {
+     "runde": 1,
+     "name": "quellcode_suchen",
+     "args": {
+      "art": "definition",
+      "begriff": "projekt_id",
+      "pfad": "E:/AI Programms/VERwaltungs_Zentrale/KI_Daten/NEXUS"
+     },
+     "zeichen": 126,
+     "code": "Kein"
+    },
+    {
+     "runde": 2,
+     "name": "quellcode_suchen",
+     "args": {
+      "begriff": "projekt_id",
+      "pfad": "E:/AI Programms/VERwaltungs_Zentrale/KI_Daten/NEXUS",
+      "art": "alles"
+     },
+     "zeichen": 380,
+     "code": "e:\\a"
+    }
+   ]
+  }
+ ],
+ "zusammenfassung": {
+  "qwen3:14b": {
+   "n": 12,
+   "bestanden": 9,
+   "quote": 0.75,
+   "faktenanteil": 0.85,
+   "median_s": 13.0
+  },
+  "qwen3:32b": {
+   "n": 12,
+   "bestanden": 12,
+   "quote": 1.0,
+   "faktenanteil": 1.0,
+   "median_s": 139.4
+  }
+ }
+}

@@ -1,0 +1,44 @@
+OK   T1a Spezies Kryonoiden 
+OK   T1b Singular/Kleinschreibung 
+OK   T1c Kein Fehltreffer 
+OK   T1d Leer 
+OK   T1e Fehlender Ordner -> leer, kein Absturz 
+OK   T1f Namensliste >= 50 68
+OK   T2a Spezies in früherer Nutzernachricht 
+OK   T2b Früherer Team-Weg 
+OK   T2c Agentenkette-Marke 
+OK   T2d Fremder Weg (coder) gibt keinen Bezug 
+OK   T2e Gefälschte Marke in Nutzernachricht zählt nicht als Weg 
+OK   T3a mit meiner Stimme 
+OK   T3b Tippfehler meienr 
+OK   T3c ohne eigene Stimme 
+OK   T3d kein Song im Chat -> None 
+OK   T3e neues Lied -> kein Folgeauftrag 
+OK   T3f Serie -> kein Folgeauftrag 
+OK   T3g fremde Frage -> None 
+OK   T3h sehr lange Nachricht -> None 
+OK   T3i Liedtext nur vom Nutzer gepostet zählt nicht 
+OK   T4a Übernahme Stil/BPM/Länge {'stil': 'industrial metal', 'bpm': 140, 'sekunden': 200.0}
+OK   T4b Titel aus Refrain Kein Himmel hält mich fest, nie
+OK   T4c bestanden 
+OK   T4d Mängel erkannt 
+OK   T4e ohne Stil -> SF02 
+OK   T4f ohne Song -> None 
+OK   T4g WAV-Pfad 
+OK   T5a Ausfall Musik -> SF04, ehrlich 
+OK   T5b Übergabe Liedtext/Stil/BPM 
+OK   T5c kein Song -> SF01 
+OK   T5d ungeprüfter Text -> SF03 ohne Vertonung 
+OK   T5e Umwandlung fällt aus -> SF05, KI-Song bleibt 
+OK   T6a echter Chat Nachricht 9 Projektbezug 
+OK   T6b echter Chat Nachricht 9 Folgeauftrag eigene Stimme 
+OK   T6c echter Chat Nachricht 7 Folgeauftrag 
+OK   T6d echter Chat Übernahme Kryonoiden, ihr kollektives Herz
+OK   T7 E2E 'erstelle jetzt' -> aporia_team, kein cloud ['aporia_team'] '↪ `team` → aporia_team (Folgeauftrag Song)\n\ndata: {"choices":[{"delta":{"content":"ok"}}]}'
+OK   T7 E2E 'erstelle jetzt' Song-Folgeauftrag mit eigener Stimme {'art': 'universum', 'formen': ['song_fortsetzen'], 'eigene_stimme': True}
+OK   T7 E2E 'erstelle jetzt' Liedtext im übergebenen Verlauf 
+OK   T7 E2E 'setze meine stimme' -> aporia_team, kein cloud ['aporia_team'] '↪ `team` → aporia_team (Folgeauftrag Song)\n\ndata: {"choices":[{"delta":{"content":"ok"}}]}'
+OK   T7 E2E 'setze meine stimme' Song-Folgeauftrag mit eigener Stimme {'art': 'universum', 'formen': ['song_fortsetzen'], 'eigene_stimme': True}
+OK   T7 E2E 'setze meine stimme' Liedtext im übergebenen Verlauf 
+OK   T7 E2E ohne Projekt -> kein Team ['qwen3:14b', 'projekt-assistent']
+GESAMT 43/43 bestanden

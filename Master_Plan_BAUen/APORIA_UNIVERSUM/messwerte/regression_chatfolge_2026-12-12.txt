@@ -1,0 +1,30 @@
+ap0103a_unit.py: 26/26 bestanden
+ap0103b_pipe_test.py: 11/11 bestanden
+ap0103b_test.py: 21/21 bestanden
+ap0103c_pipe_test.py: 5/5 bestanden
+ap0103c_test.py: 26/26 bestanden
+ap0104a_test.py: 23/23 bestanden
+ap0104b_test.py: 11/11 bestanden
+ap0201b_pipe_test.py: 11/11 bestanden
+ap0201b_test.py: 22/22 bestanden
+ap0203_test.py: 35/35 bestanden
+ap0205_0206_test.py: 32/32 bestanden
+ap0205_team_test.py: 6/6 bestanden
+ap0306_test.py: 46/46 bestanden
+ap0309a_unit.py: 11/11 bestanden
+ap0309b_pipe_test.py: 4/4 bestanden
+ap0312_test.py: 29/29 bestanden
+ap0406_0507_test.py: 31/31 bestanden
+ap0604_0605_test.py: 25/25 bestanden
+arbeitsgedaechtnis_test.py: 32/32 bestanden
+b1_diagnoseweg_test.py: ALLE TESTS BESTANDEN (79/79)
+dateiwerkzeuge_test.py: 19/19 bestanden
+universum_zugriff_test.py: 32/32 bestanden
+agentennetz_test.py: 47/47 bestanden
+songserie_test.py: 48/48 bestanden
+bedeutungen_test.py: 21/21 bestanden
+chat_arbeitsgedaechtnis_test.py: 24/24 bestanden
+diagnose_test.py: IndexError: list index out of range
+genre_bibliothek_test.py: ModuleNotFoundError: No module named 'mido'
+komponist_wissen_test.py: 16/16 bestanden
+wissen_hinzufuegen_test.py: 14/14 bestanden

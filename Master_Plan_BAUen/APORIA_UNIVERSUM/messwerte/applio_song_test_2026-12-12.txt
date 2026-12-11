@@ -1,0 +1,23 @@
+OK   T1a 4 Abschnitte für 95 s [(0.0, 31.0, 0.0, 30.0), (29.0, 32.0, 30.0, 60.0), (59.0, 32.0, 60.0, 90.0), (89.0, 6.0, 90.0, 95.0)]
+OK   T1b Kerne lückenlos 
+OK   T1c Ränder 
+OK   T1d genau 30 s -> 1 Abschnitt 
+OK   T1e 0 s -> keiner 
+OK   T2a Länge 
+OK   T2b konstant 1.0 (max Abweichung) 0.0
+OK   T2c Sinus identisch rekonstruiert 
+OK   T3a Spitze <= 0.97 -3.19
+OK   T4a ok + Datei 
+OK   T4b stiller Abschnitt nicht umgewandelt ['umgewandelt', 'still – nicht umgewandelt', 'umgewandelt']
+OK   T4c eine Verschiebung für alle 
+OK   T4d Ordnerstruktur 
+OK   T4e Pegel angeglichen (Gesang halb so laut zurück -> wieder Referenz) 
+OK   T5a Fehlerinjektion: Abschnitt behält KI-Gesang, AS04 ausgewiesen 
+OK   T5b gefälschtes zu kurzes Ergebnis -> AS04 
+OK   T6a Song fehlt -> AS01 
+OK   T6b stiller Song -> AS01 
+OK   T6c Trennen fällt aus -> AS02 
+OK   T6d nur 1 Stem -> AS02 
+OK   T6e kein Gesang -> AS03 
+OK   T7 Quelle unverändert 
+22/22 bestanden

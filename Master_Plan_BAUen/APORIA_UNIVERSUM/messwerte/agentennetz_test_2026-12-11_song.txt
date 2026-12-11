@@ -1,0 +1,48 @@
+ok  N01 Kette Rechercheur -> Gestalter -> Pruefer
+ok  N02 Pruefer ist nicht der Erzeuger
+ok  N03 Ergebnis + Marke + Pruefbericht
+ok  N04 Rechercheur bekommt Quelltext, keine Planungssammlung
+ok  N05 Gestalter bekommt belegte Daten + Form
+ok  N06 Auftragsbuch geschrieben (registriertes Ergebnis)
+ok  N07 ohne Form: Rechercheur -> Pruefer
+ok  N08 Rechercheur-Ausfall: Abbruch ohne Gestalter/Pruefer
+ok  N09 keine Treffer: kein Agent gestartet
+ok  N10 Rechercheur 'nicht in den Dateien': Kette endet
+ok  N11 Suchfehler -> ehrliche Meldung
+ok  N12 Gestalter-Ausfall: belegte Daten mit Warnung, keine Ergaenzung
+ok  N13 Pruefer-Ausfall: UNGEPRÜFT markiert
+ok  N14 Nachbesserung nur durch Erzeuger, Grenze 1
+ok  N15 Bildsuche ehrlich als geplant (T128), unbekannte Form ignoriert
+ok  N16 Folgefrage nutzt vorige Frage als Bezug
+ok  N17 ohne netz: alter Team-Ablauf mit Auswerter
+ok  N18 Folgefrage nach Agentenkette zaehlt als Universum
+ok  N19 Team ohne Netzmarke ist keine Universumsfolge
+ok  N20 Marke in beiden Pipes gleich
+ok  N21 Katalog: Schalter an, Rolle team.gestalter
+ok  N22 Rueckweg: ohne Schalter bleibt der Rechercheur
+ok  S01 Kette Rechercheur -> Songwriter -> Pruefer -> Komponist -> Musik
+ok  S02 Auftrag ist Arbeitsanweisung: Songwriter bekommt Auftrag + Dossierdaten getrennt
+ok  S03 Musik bekommt Liedtext + Stil + Tempo, Laenge auf 240 s begrenzt
+ok  S04 Ergebnis: Liedtext, Komposition, Song, Abgleich, Pruefbericht
+ok  S05 Dossiersuche: Ereignis aus dem Titel, Ueberblick, Heimatwelt
+ok  S06 Komponist sieht nur den geprueften Liedtext, nicht die Pruefnotizen
+ok  S07 kein Dossier: kein Agent, ehrliche Meldung
+ok  S08 Songwriter-Ausfall: kein erfundener Text, keine Musik
+ok  S09 MAENGEL: eine Nachbesserung, danach KEINE Vertonung
+ok  S10 Komponist ohne gueltiges JSON (2 Versuche): M5, keine Musik
+ok  S11 Musik-Werkzeug faellt aus: Text + Komposition bleiben, Fehler sichtbar
+ok  S12 Pruefer-Ausfall: UNGEPRUEFT, keine Vertonung
+ok  S13 Grenzwerte: Stil 400 Zeichen, bpm ausserhalb -> 0, Laenge >= 60
+ok  S14 leerer Stil / kaputtes JSON -> None
+ok  S15 Songauftrag mit APORIA-Bezug -> Agentennetz (nicht Audio-Werkzeug)
+ok  S16 Song ohne Universumsbezug bleibt beim Musikweg
+ok  S17 Beat ohne Song bleibt Audio-Werkzeug
+ok  S19 Rechercheur findet nichts Belegtes: Kette endet vor dem Songwriter
+ok  S20 Hauptname aus der Titelzeile, nie ein Ordnerwort
+ok  S21 Vermeide-Liste: Staemme feuer/asche, 'Verwende'-Liste zaehlt nicht
+ok  S22 Grenzfaelle: ohne Liste keine Treffer, 'Lagerfeuer' kein Treffer, Zeile mit 'Asche' Treffer
+ok  S23 Pruefer-BESTANDEN wird bei Vermeide-Verstoss durch die Code-Pruefung zu MAENGEL -> Nachbesserung -> dann vertont
+ok  S24 Verstoss bleibt nach der einen Nachbesserung: nicht vertont
+ok  S25 Werkzeug liefert (Player, Text): Text wird gezeigt, Schritt 'erledigt'
+ok  S18 Katalog-Rollen songwriter/komponist
+47/47 bestanden

@@ -38,7 +38,7 @@
 | P7 LMMS-Schichten | LMMS (S2/S2b) | Genre-Rollen (Bass, Lead, Drums, Fläche) im Song-BPM, auf die Takte aus `/analyse` gelegt, je Abschnitt an/aus laut Plan (D4) | gerendert, ohne Übersteuerung, taktgenau (Versatz < 20 ms) |
 | P8 Übergänge/Überraschungen | MOSS-SFX + LMMS + `/anpassen` | Riser/Impact/Whoosh an den Grenzen, Break oder Drop nach Plan, Ein- und Ausblendungen statt harter Schnitte | jede Grenze hat eine Übergangsmaßnahme |
 | P9 Mix/Master | Studio | Spuren in **einem** Studio-Projekt, Ducking der Instrumente unter dem Gesang, Lautheit −14 LUFS, Limiter | QC: keine Übersteuerung, Lautheit ± 1 LU |
-| P10 Ablage | – | Ordner `<Titel>\` mit Mix-WAV, Stems, LMMS-Projekt, `produktion.json` (alle Engines mit Nachweis/Ausfall) und `verstaendlichkeit.md` | vollständig |
+| P10 Ablage | – | Songordner nach 6b (feste Unterordner, `00_Uebersicht.md`, fertiger Song oben) | vollständig (T13) |
 
 - **Ausfall einer Engine:** Die Schicht entfällt und wird ehrlich ausgewiesen (`ausgelassen` mit Grund). Das Stück entsteht trotzdem.
 - **Abbruch:** Ausnahmen sind P2 und P3. Ohne Grundsong gibt es kein Stück.
@@ -112,6 +112,35 @@
 - **Mehrstimmig:** Die Hauptstimme ist die eigene Stimme. Weitere Stimmen kommen aus dem ACE-Gesang (z. B. Frauenstimme, Chor) und aus abgewandelten Dopplungen der eigenen Stimme (andere Verschiebung bzw. Formant, leicht versetzt).
 - **Nachtbetrieb ohne Eingaben:** Produktion und Serie stellen **keine Rückfragen** während eines Laufs. Was sonst eine Frage wäre, wird nach festen Regeln entschieden und in `produktion.json` bzw. `serie.json` unter `entscheidungen_fuer_morgen` gesammelt. Das betrifft auch die Serie: Bei MÄNGEL nach 2 Nachbesserungen wartet sie nicht mehr, sondern versucht automatisch den ersten Lösungsvorschlag. Scheitert auch der, wird die Spezies übersprungen und vorgemerkt, und die Serie läuft weiter (Änderung S1, in S3e).
 - Bewertungen (Lernen) bleiben **nur** Nutzereingaben. Automatische Entscheidungen werden nie als Nutzerurteil gespeichert.
+
+## 6b. Songordner (Nutzerwunsch 12.12.: „für jedes Lied wird ein Ordner in der Musikpipeline erstellt, wo alle Daten drin liegen, mit Ordnerstruktur“)
+
+Jedes Lied bekommt **einen** Ordner unter `E:\AI Programms\Musik_Pipeline_Ausgabe\`:
+- in einer Serie: `APORIA_Songs\<Gruppe>\<Spezies> – <Titel>\` (wie bisher in S1),
+- als Einzelsong: `Songs\<Titel>\`.
+
+Kommt ein Titel doppelt vor, wird ` (2)` angehängt. Nichts wird überschrieben.
+
+```
+<Titel>  00_Uebersicht.md        Titel, Spezies, Genre, Stimme(n), Engines mit Nachweis/Ausfall, WER vorher/nachher,
+                          „Entscheidungen für morgen“, Pfad zum fertigen Song
+  <Titel>.wav             FERTIGER SONG (Kopie aus 08_Mix, gut auffindbar)
+  01_Text\                liedtext.md, dossier.md, pruefbericht.md, musikprompt_de.md
+  02_Plan\                komposition.json (inkl. Abschnittsplan), produktion.json (Stand jedes Schritts, fortsetzbar)
+  03_Grundsong\           ACE-Step-Varianten (variante_1.wav …), reparierte Fassungen (repaint_<zeile>.wav)
+  04_Stems\               gesang.wav, drums.wav, bass.wav, rest.wav (Demucs)
+  05_Gesang\              verstaendlichkeit.md (WER je Zeile), transkript.json, ki_gesang.wav,
+                          eigene_stimme.wav, weitere Stimmen/Dopplungen
+  06_LMMS\                <Titel>.mmp (in LMMS öffnen und von Hand weiterbearbeiten), gerenderte Schichten je Rolle
+  07_SFX\                 Übergänge und Überraschungen (MOSS)
+  08_Mix\                 Studio-Projekt, Mix vor und nach dem Master, Messwerte (Lautheit, QC)
+  99_Logs\                Logs aller Engines (ACE-Step, Applio, LMMS, Spracherkennung)
+```
+
+- Alle Engines schreiben **direkt** in diesen Ordner, nicht verstreut in `06_Ausgabe\Applio`, `Mixdown_Final` usw. Zwischenablagen werden nach Abschluss hierher übernommen und am alten Ort nicht gelöscht, bis der Test es nachweist.
+- Die Bewertung (Lernen) kennt den Ordner. „schlecht“ verschiebt eine alte Fassung nach `_ersetzt\<Zeit>\` im selben Songordner, statt zu löschen.
+- Die zwei Testsongs vom 11.12. (`APORIA_Songs_TEST`) bleiben, wie sie sind. Nur neue Songs bekommen die Struktur.
+- Test T13: Nach einem Lauf existieren alle Unterordner, `00_Uebersicht.md` verweist auf vorhandene Dateien, und außerhalb des Songordners ist nichts Neues entstanden (außer Logs der Dienste).
 
 ## 7. Reihenfolge
 

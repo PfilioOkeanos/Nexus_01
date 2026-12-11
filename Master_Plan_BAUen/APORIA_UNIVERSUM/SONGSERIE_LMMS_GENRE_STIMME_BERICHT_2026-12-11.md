@@ -77,6 +77,18 @@ Agententexte, Pipe, Automatisch, NEXUS-Steuerung (22 Funktionen) und „Musik & 
 
 Einschränkung: Die Quelle ist ein sehr hoher KI-Gesang; die Umwandlung um eine Oktave bleibt ein Kompromiss. Bessere Quellen in S3: tiefer generierter Gesang (Tags „male vocals, baritone“) oder Qwen-TTS in Nutzertonlage, dann Applio mit kleiner Verschiebung.
 
+### 5a-2. Nutzerurteil und Nachbesserung (23:05–23:35)
+
+- Urteil: 3–8 s gut; Anfang unverständlich; ab 8 s „lallt wie besoffen“ und kratzt – bei jeder Variante. Nutzer bestätigt nach Vergleich: **die KI-Vorlage lallt bereits**.
+- Messung: Anfang der alten Probe nur 10–16 % echter Gesang (Ausschnitt nach Lautstärke gewählt = eigener Auswahlfehler).
+- Behebung 1: `applio_auto.gesang_stelle` – Fenster mit meistem echtem Gesang (stimmhaft UND laut UND f0 < 950 Hz, Ränder doppelt gewichtet). Erster Versuch ohne Lautstärke-Schwelle wählte eine fast stille Rauschstelle (1000 Hz, rms 0,0009) → Schwelle ergänzt; neues Fenster ab 48 s, 77–85 % Gesang.
+- Behebung 2: Ziel-Tonlage aus der Gesangsaufnahme (`stimmprofil.json`, 166 Hz statt 116 Hz Mischwert); `stimme_trainieren` schreibt das Profil künftig automatisch.
+- Verschiebung: -12 → 187–235 Hz (über Nutzerbereich 112–207), -18 → 132–165 Hz; Nutzerwahl „Mitte“ → Standardgrenze ±15 (`max_halbtoene`), `zusatz` übersteuert einzelne Applio-Werte (AA04 bei unbekanntem Schlüssel).
+- Hänger bei ~6,7 s: in der Vorlage Tonsprung auf 550–900 Hz + 0,1 s Lücke → Modell setzt aus. Ursache Vorlage, Variante D (Tonhöhen-Glättung) als Versuch.
+- Eigener Fehler: Ein Prüfskript überschrieb eine Probe mit der Vorlage (Pfadtrenner); neu erzeugt, Ordner gekennzeichnet.
+- 4 Vergleichsproben (-15): A Standard 200e, B Epoche 125, C protect/index 0,5, D f0-Glättung 0,4 – Einstellungen je Auftrag nachgeprüft; **Hörurteil offen**.
+- Einschätzung Verständlichkeit: Mehr Epochen helfen kaum (niedrigster Verlust bei Epoche 115 von 200); mehr klar gesungene Aufnahmen (v2) und eine saubere Gesangsvorlage (S3) sind die Hebel.
+
 ## 5b. Neue Klangrezepte automatisch (Nutzerwunsch 11.12.)
 
 Die Wissensbank wird bei jedem Komponisten-Aufruf neu gelesen (alle `*.md`, auch Unterordner), ohne Neustart. Nachweis: Die vom Nutzer neu abgelegte Datei „HIP-HOP, RAP UND URBAN MUSIC.md“ wurde ohne Änderung erkannt (39 Rezepte, gesamt 62). Neu: `komponist_wissen.ueberblick()` meldet Dateien ohne erkanntes Rezept (Überschrift muss `## KR-123 – NAME` lauten) und doppelte Nummern; Stand: keine. komponist_wissen_test 16/16 danach.

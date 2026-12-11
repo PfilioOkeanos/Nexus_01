@@ -63,3 +63,36 @@ Installiert sind 8 Funktionen im Werkzeug „Ordnerfreigaben“ und die Pipe „
 3. Optional: Suchtreffer nach Seitentyp ordnen (Planeten-Hauptseite vor Infotexten), damit Messwerte wie die Schwerkraft gefunden werden.
 
 Messwerte: `messwerte/universum_live_test.jsonl`.
+
+---
+
+# Nachtrag: Vermittler → Rechercheur (11.12.2026, nach Nutzerbefund „Aerothanen nicht gefunden“)
+
+## Befund aus dem Nutzerchat
+Die Fragen „was kannst du mir über die spezies aerothanen sagen“ und „suchen mir die infos über aerothanen heraus aus dem aporia universum“ wurden nicht richtig weitergeleitet:
+- Die Pipe „Automatisch“ leitete sie an `lokal-denken` oder `planer` weiter. Dort war nur die Planungssammlung angehängt, Werkzeuge gab es nicht.
+- Im Leseweg riet das Modell den Pfad `/home/user/Aporia`, weil es den Ort des Universums nicht kannte.
+- **Es gab keinen Weg zum Rechercheur.**
+
+## Umsetzung (Ablauf wie vom Nutzer gewünscht: Vermittler → Rechercheur → Chat)
+| Datei | Änderung | Sicherung |
+|---|---|---|
+| `NEXUS\diagnose.py` | `aporia_index` (Namensverzeichnis aus ~56 000 Ordnern, 2039 Namen, davon 1488 Eigennamen von Spezies, Himmelskörpern, Sternen und Fraktionen für die Weiterleitung; reale Namen wie Europa/Titan und Themenwörter ausgeschlossen; Datei `NEXUS\aporia_universum_index.json`, 6 h gültig); `aporia_suchen(begriff)` liefert passende Ordner mit allen Textdateien und den Anfang der ergiebigsten Datei (Allgemein › Biologie › Speziesdaten …); `_site` (Build-Kopie) ausgeschlossen | `.vorUniversum.bak` |
+| `Agenten\ordnerfreigaben_tool.py` 1.7.0 | neue Funktion `aporia_suchen` | `.vorUniversum.bak` |
+| `Agenten\auto_modell_pipe.py` | `universum_signal` (Eigenname aus dem Verzeichnis oder „APORIA“ + Universumsthema oder Folgefrage nach dem Rechercheur) → modus `universum` → Ziel `rechercheur` mit den Werkzeugen aporia_suchen/datei_lesen/ordner_anzeigen/quellcode_suchen/github_lesen, `UNIVERSUM_HINWEIS`, ohne Planungssammlung (thema_fest UNIVERSUM), kein Cloud-Wechsel | `.vorUniversum.bak` |
+| `Agenten\modellkatalog.json` | neuer Eintrag `rechercheur` → `aporia-rechercheur` (lokal, direkt, werkzeuge) | `.vorUniversum.bak` |
+| `Assistenten\assistenten_einrichten.py` + `aporia-rechercheur.md` | Rechercheur: Werkzeug „Ordnerfreigaben“, ctx 16384, keine fest zugeordnete Planungssammlung (der Router hängt sie bei Projektfragen an), Systemtext mit dem Ort des Universums | `.vorUniversum.bak` |
+
+## Tests
+| Test | Ergebnis |
+|---|---|
+| `universum_route_test.py` (neu): 13 Fälle, z. B. Aerothanen/Waldfeen/Doran/Megakolonien/Protektorat → Rechercheur; AP09-Stand, „Gold“, „Europa“ → nicht; Bildauftrag mit Aerothanen → Bildwerkzeug; Architekturbericht → Diagnose; Folgefrage → Rechercheur | 13/13 |
+| `universum_zugriff_test.py --ohne-netz` | 17/17 |
+| Regression diagnose 58/58 · b1_diagnoseweg 79/79 · dateiwerkzeuge 19/19 · Pipe-Tests ap0103b 11/11, ap0103c 5/5, ap0201b 11/11, ap0309b 4/4 | grün |
+| Live (Werkzeugschleife mit Rechercheur-Systemtext + UNIVERSUM_HINWEIS, qwen3:14b): „was kannst du mir über die spezies aerothanen sagen ?“ | aporia_suchen → datei_lesen, **22 s**, Antwort mit Größe 500 m–3 km, Lebensraum Gasplaneten-Atmosphären, Nervensystem/Kommunikation, je mit Pfad |
+
+## Offen und ehrlich
+- **Browsernachweis fehlt.** Über die API zeigt die Pipe nur die Kopfzeile, die Werkzeugschleife läuft im Browser.
+- **Erste Datei bei Planeten:** Bei Doran wird zuerst `Flora & Fauna/.../fauna.md` mitgeliefert, nicht die Planeten-Hauptseite. Die Hauptseite muss das Modell selbst nachlesen.
+- **Nicht umgesetzt: „alle Skills an Automatisch“.** Die 7 Skills haben zusammen ~52 600 Zeichen (~15 000 Token). Das würde das 16K-Fenster der lokalen Modelle füllen. Nutzerentscheidung offen.
+- **Nicht umgesetzt: `nexus_entwicklungspruefung` an Automatisch.** Das Werkzeug ist nach V0a dem Prüfer vorbehalten („Ein Modell darf nicht seine eigene Verbesserung allein bestätigen“). Die übrigen 7 Werkzeuge hat Automatisch bereits.

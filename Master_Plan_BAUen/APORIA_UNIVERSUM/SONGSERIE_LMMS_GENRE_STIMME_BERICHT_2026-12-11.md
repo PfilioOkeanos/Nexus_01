@@ -1,7 +1,7 @@
 # NEXUS – Songserie, LMMS-Klang, Genre-Bibliothek, Komponisten-Wissensbank, erweiterte Bewertung, Applio, eigene Stimme
 
 **Datum:** 11.12.2026 · **Bauplan:** `KI_Daten\Agenten\Baustein_Songproduktion_Bauplan.md` (Kopie hier: `SONGPRODUKTION_BAUPLAN_2026-12-11.md`)
-**Nachweisstufe gesamt:** implementiert, getestet – **Abnahme offen** (vergibt nur der Nutzer). Eigenes Stimmmodell: **Training läuft**.
+**Nachweisstufe gesamt:** implementiert, getestet – **Abnahme offen** (vergibt nur der Nutzer). Eigenes Stimmmodell: **trainiert (200 Epochen), Hörurteil des Nutzers offen**.
 
 ## 1. Nutzeraufträge dieses Abschnitts
 
@@ -64,6 +64,18 @@ Agententexte, Pipe, Automatisch, NEXUS-Steuerung (22 Funktionen) und „Musik & 
 7. Applio Feld 14 = 0 (siehe oben).
 8. Aufnahmeprüfung erkannte keine doppelt exportierten Dateien → ST06 ergänzt (Selbsttest 99,9 %, verschiedene Aufnahmen 7,6 %).
 9. Training brach bei `extract` ab (diese Applio-Version verlangt `--include_mutes`) → ergänzt; `--fortsetzen` führt ein abgebrochenes Training ab dem fehlgeschlagenen Schritt weiter (TR04 ohne Vorstand).
+
+## 5a. Eigenes Stimmmodell – Ergebnis
+
+| Schritt | Dauer | Ergebnis |
+|---|---|---|
+| Aufnahmen | – | Gesang 4,9 Min. (166 Hz), Sprache 11,3 Min. (102 Hz), 19:36 Min. Audio gesamt, Rauschboden −70/−78 dB |
+| preprocess / extract | 21 s / 58 s | 469 Abschnitte, rmvpe + contentvec |
+| train | 3116 s (52 Min.) | 200 Epochen, ca. 15 s/Epoche (RTX 4090); niedrigster Generator-Verlust 21,341 bei Epoche 115; Übertrainings-Erkennung löste nicht aus |
+| index | 9 s | `Eigene_Stimme_v1.index` |
+| Probe `/studio/applio/auto` | 25 s | Modell 116 Hz, Quelle (KI-Gesang „Wind der Ewigkeit“) 593 Hz → −12 (rechnerisch −28, begrenzt); 3 Proben ohne Übersteuerung, Schärfe 0,0042–0,0051 |
+
+Einschränkung: Die Quelle ist ein sehr hoher KI-Gesang; die Umwandlung um eine Oktave bleibt ein Kompromiss. Bessere Quellen in S3: tiefer generierter Gesang (Tags „male vocals, baritone“) oder Qwen-TTS in Nutzertonlage, dann Applio mit kleiner Verschiebung.
 
 ## 5b. Neue Klangrezepte automatisch (Nutzerwunsch 11.12.)
 

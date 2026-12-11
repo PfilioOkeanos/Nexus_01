@@ -86,7 +86,7 @@ Einschränkung: Die Quelle ist ein sehr hoher KI-Gesang; die Umwandlung um eine 
 - Verschiebung: -12 → 187–235 Hz (über Nutzerbereich 112–207), -18 → 132–165 Hz; Nutzerwahl „Mitte“ → Standardgrenze ±15 (`max_halbtoene`), `zusatz` übersteuert einzelne Applio-Werte (AA04 bei unbekanntem Schlüssel).
 - Hänger bei ~6,7 s: in der Vorlage Tonsprung auf 550–900 Hz + 0,1 s Lücke → Modell setzt aus. Ursache Vorlage, Variante D (Tonhöhen-Glättung) als Versuch.
 - Eigener Fehler: Ein Prüfskript überschrieb eine Probe mit der Vorlage (Pfadtrenner); neu erzeugt, Ordner gekennzeichnet.
-- 4 Vergleichsproben (-15): A Standard 200e, B Epoche 125, C protect/index 0,5, D f0-Glättung 0,4 – Einstellungen je Auftrag nachgeprüft; **Hörurteil offen**.
+- 4 Vergleichsproben (-15): A Standard 200e, B Epoche 125, C protect/index 0,5, D f0-Glättung 0,4 – Einstellungen je Auftrag nachgeprüft. **Nutzerentscheidung: A Standard** (neueste Epoche, -15, „natürlich“) – als Standard eingetragen (nur noch eine Probe je Lauf).
 - Einschätzung Verständlichkeit: Mehr Epochen helfen kaum (niedrigster Verlust bei Epoche 115 von 200); mehr klar gesungene Aufnahmen (v2) und eine saubere Gesangsvorlage (S3) sind die Hebel.
 
 ## 5b. Neue Klangrezepte automatisch (Nutzerwunsch 11.12.)

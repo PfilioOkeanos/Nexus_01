@@ -422,3 +422,42 @@ Seither erledigt sind Dokumentation und Systemabdruck, der T121-Negativtest, die
 2. ap0301b bricht seit vor V0a mit KeyError musik-studio ab, weil Assistentenliste und Rollenregister auseinanderlaufen. Die Korrektur berührt das Rollenregister, also eine Berechtigungsgrenze. Sie eignet sich deshalb nicht als selbstständiger Agentenauftrag.
 
 **Entscheidung nötig.** Ein echter T122-Nachweis verlangt eine begrenzte Erweiterung: einen realen Änderungsauftrag über das vorhandene Änderungsjournal. Ausführen soll ihn ein lokales Agentenmodell, weil Projektcode ohne datenregel_v2 nicht in die Cloud darf. Dazu kommen der vorhandene Prüfer mit echten Tests, die Zustimmung im Dialog sowie Bericht und Delta aus dem tatsächlichen Diff. Ohne diese Entscheidung wird nichts gebaut.
+
+## Diagnosewerkzeuge für lokale Agenten · datei_lesen, git_untersuchen, quellcode_suchen (11.12.2026, getestet, nicht installiert)
+
+**Auftrag.** Qwen3:14B konnte Projektdateien bisher nur auflisten. Dem Agenten fehlten Lesezugriff, Git-Analyse und Quellcodesuche.
+
+**Umsetzung.**
+- Neuer Lesekern `NEXUS\diagnose.py`. Die drei Methoden hängen am vorhandenen Werkzeug `ordnerfreigaben` (Version 1.3.0). Eine neue Werkzeugverwaltung gibt es nicht.
+- Die Werkzeuge lesen ausschließlich und starten keine Shell.
+- Zugriff haben nur Administratoren. Die Richtlinie sperrt bei Not-Aus, im LOCKDOWN-Modus und an der Rollengrenze.
+- Lesebereich: die Ordnerfreigaben plus eine feste, rein lesende Quellenliste aus `KI_Daten\NEXUS`, `KI_Daten\Agenten` und dem Planungsrepository.
+- Gesperrt sind Schlüsseldateien, `.env`, Datenbanken, Logs, Sicherungen und Dateien mit Geheimnissen im Inhalt.
+
+**Unabhängige Prüfung: ein Blocker und vier wichtige Befunde, alle behoben.**
+1. Eine präparierte Repo-Konfiguration konnte Programme starten (`filter.*.clean`, `gpg.program` mit `log.showSignature`). Behoben so:
+   - Repo-Einstellungen sind nur noch über eine Positivliste zugelassen.
+   - Globale und Systemkonfiguration werden nicht geladen.
+   - `include.path` und `info/attributes` werden abgewiesen.
+   - Das Git-Verzeichnis muss im Lesebereich liegen.
+   - Signaturanzeige und Submodule sind abgeschaltet.
+2. Ein Cloud-Modell konnte als lokal durchgehen. Behoben: Geprüft wird nur noch das wirksame Zielmodell. Es muss `owned_by=ollama` haben und darf kein `-cloud`-Modell sein und keinen `remote_host` nutzen.
+3. `B11_verbindung_vorher.json` mit einem Schlüsselfeld war lesbar. Behoben: Jede Ausgabe läuft vorher durch eine Inhaltsprüfung (Datenfilter P02/P03 und Schlüsselfelder in JSON).
+4. UNC-, Geräte- und Datenstrompfade werden jetzt vor jedem Zugriff abgewiesen.
+
+Zusätzlich gibt es eine Zeitgrenze und eine Ordnergrenze für die Suche, und die Suche verlässt den Lesebereich nicht über Junctions.
+
+**Test:** 58 von 58 bestanden. Geprüft wurden:
+- Pfade: Traversal, Junction, UNC, Datenströme.
+- Geheimnisse: Namen und Inhalte.
+- Grenzen: 2 MB, Binärdateien, Trefferzahl.
+- Git: reguläres, fehlendes und verschachteltes Repository, fehlendes Git.
+- Angriffe: präparierte Konfiguration (fsmonitor, Diff, textconv, Filter, gpg), `include`, Verweis per `gitdir:`. Kein Befehl wurde ausgeführt.
+- Modelle: Cloud, Automatisch, Täuschung über das Basismodell, `-cloud`, lokal.
+- Not-Aus und Nicht-Admin.
+- Keine Schreiboperation.
+
+**Offen.**
+- Der Nutzer muss die feste Quellenliste bestätigen.
+- Architekturbefund: Wechselt der Nutzer im selben Chat zu einem Cloud-Modell, geht der Verlauf mit den gelesenen Inhalten ungefiltert dorthin. Das kann das Werkzeug selbst nicht verhindern.
+- Danach folgen Installation, Test auf der installierten Fassung, Rückwegnachweis und die erneute Architekturprüfung durch Qwen3:14B.

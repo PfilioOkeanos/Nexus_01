@@ -1,0 +1,45 @@
+{
+ "id": "baustein-zyklus",
+ "name": "Baustein-Zyklus",
+ "beschreibung": "Projektspezifische Regeln (Ablage, Nachweisstufen, Sicherungen, Fehlercodes, Abschlussbericht) als Ergänzung zu nexus-redline.",
+ "fachgebiet": "Projektregeln",
+ "version": "2.0.0",
+ "anwendung": [
+  "APORIA-Arbeitspakete",
+  "KI-Zentrale-Bausteine",
+  "NEXUS-Arbeitspakete"
+ ],
+ "regeln": "SKILL.md: Methode, Nachweisstufen, Ablage, Haltung",
+ "abhaengigkeiten": [
+  {
+   "id": "nexus-redline",
+   "art": "setzt voraus",
+   "version": ">=1.0.0"
+  }
+ ],
+ "berechtigungen": {
+  "ausfuehren": false,
+  "lesen": false,
+  "schreiben": false,
+  "hinweis": "Skill vergibt keine Rechte"
+ },
+ "pruefkriterien": [
+  "Bauplan und Abschlussbericht in der festgelegten Ablage",
+  "Sicherung vor jeder Änderung",
+  "Nachweisstufen getrennt",
+  "Abnahme nur durch den Nutzer"
+ ],
+ "herkunft": "Baustein 8 (05.12.2026), Fassung 1 als unversionierter Skill; 2.0 bei Skill- und Wissensfoundation W1 (11.12.2026)",
+ "verlauf": [
+  {
+   "version": "1.0.0",
+   "datum": "2026-12-06",
+   "aenderung": "letzte unversionierte Fassung (Quelle-Hash 8a9fd640)"
+  },
+  {
+   "version": "2.0.0",
+   "datum": "2026-12-11",
+   "aenderung": "sieben Schritte durch Verweis auf nexus-redline ersetzt; nur Projektregeln bleiben"
+  }
+ ]
+}

@@ -501,3 +501,23 @@ Zusätzlich gibt es eine Zeitgrenze und eine Ordnergrenze für die Suche, und di
   - Prüfung im Browser durch den Nutzer.
   - 4 Entscheidungen zu AP27.
   - B2 (Benchmark mit 10 Bereichen), B3 (KV-Cache), B4 (Kosten und Kapital).
+
+## Skill-, Wissens- und Manager-Foundation W1 (11.12.2026): Bühnenfassung getestet, unabhängig geprüft, **nicht installiert**
+
+- **Aufträge:** „Skill- und Wissensfoundation“ (A–J) und „Manager-, Prüf- und Lernarchitektur“ (1–14), zusammengeführt in `SKILL_WISSEN_MANAGER/NEXUS_PLAN_SKILL_WISSEN_2026-12-11.md`.
+- **Ist-Stand der Skills:** 5 Skills, alle synchron. Vorhanden sind der Adapter `skills_abgleich` (Baustein 8) und das Register `skills_register` (AP03.03b); beide werden erweitert, nicht neu gebaut.
+- **Doppelung:** `baustein-zyklus` und die Redline beschreiben dasselbe. Vorschlag: `baustein-zyklus` 2.0 als reine Projektregeln.
+- **APORIA:**
+  - Die Weltquelle ist `D:\Aporia_BauListe\Github\Aporia\Aporia\Info_material` mit 1 417 Dossiers. Die OWUI-Sammlung „APORIA Projekt“ enthält davon nichts.
+  - Die Dateien tragen keinen Status (Entwurf/geprüft/Kanon).
+  - Der Synchronisierer kann bereits SHA-Abgleich, Wiederaufnahme und Entfernen. Es fehlen Dossier-ID, Revision, Metadaten und Unterordner.
+- **`nexus-redline` 1.0.0:** 4 Phasen, alle 16 Schritte mit Pflichtnachweis, Pflichttor, 6 Tor-Entscheidungen mit Vorrang, Eskalation, kein Phasenabschluss bei Blocker.
+  - Verhaltenstest qwen3:14b und 32b: 20/20, darunter die Rücksprünge 3→2 und 4→1.
+  - Der erste Lauf lag bei 6/8 und deckte eine Lücke im Skill auf. Daraufhin Rücksprung nach Phase 2 und Nachbesserung.
+- **`skills_abgleich` 2.0:** skill.json-Register (Teil B), S09–S12, Versionsabzüge erst nach erfolgreichem Upload, `--zurueck`, Register-Aktualisierung. Test 41/41; `ap0312` 29/29.
+- **Unabhängige Prüfung:** 0 BLOCKER, 4 HOCH, 10 MITTEL. Alle HOCH-Befunde sind behoben und mit Tests belegt. Restpunkte M7, M9 und M10 sind im Plan dokumentiert.
+- **Manager:** Zuordnung auf die vorhandenen Module (auftraege, richtlinie, router_v2, leistungsbuch, fehlerbuch, lernbuch, schule, rollen). Lücken als M1–M5; M4 = AP26 B2.
+- **Offen:**
+  - Freigabe der Installation W1.
+  - Entscheidungen E1–E4 (SSOT, Standardstatus, Austausch baustein-zyklus, Gerüste).
+  - Danach W2 (APORIA-Sync) und M1–M5.

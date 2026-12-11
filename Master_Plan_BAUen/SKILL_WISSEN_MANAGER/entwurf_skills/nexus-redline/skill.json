@@ -1,0 +1,44 @@
+{
+ "id": "nexus-redline",
+ "name": "NEXUS Redline",
+ "beschreibung": "Universeller Planungs-, Strukturierungs-, Umsetzungs- und Lernzyklus in vier Phasen mit Pflichttor und begründeten Rücksprüngen.",
+ "fachgebiet": "Methodik",
+ "version": "1.0.0",
+ "anwendung": [
+  "technische Entwicklung",
+  "Architekturplanung",
+  "Fehlerbehebung",
+  "Wartung",
+  "Wissenspflege",
+  "kontrollierte Selbstverbesserung"
+ ],
+ "regeln": "SKILL.md: Abschnitte Phasen, Pflichttor, Zyklusregel, Grenzen",
+ "abhaengigkeiten": [
+  {
+   "id": "baustein-zyklus",
+   "art": "ergaenzt",
+   "hinweis": "projektspezifische Ablage, Nachweisstufen, Berichtsvorlagen"
+  }
+ ],
+ "berechtigungen": {
+  "ausfuehren": false,
+  "lesen": false,
+  "schreiben": false,
+  "hinweis": "Skill vergibt keine Rechte; maßgeblich sind Richtlinie, Freigaben und Werkzeuge"
+ },
+ "pruefkriterien": [
+  "jede Phase endet mit Torprotokoll und genau einer der sechs Tor-Entscheidungen",
+  "Rücksprung mit Befund, Ursache und Zielphase",
+  "kein Phasenabschluss bei offenem Blocker",
+  "fehlgeschlagener Test nie BESTANDEN",
+  "Abnahme nur durch den Nutzer"
+ ],
+ "herkunft": "Masterplan V3.2 Kapitel 00.01 und 01–16; Auftrag Skill- und Wissensfoundation vom 11.12.2026",
+ "verlauf": [
+  {
+   "version": "1.0.0",
+   "datum": "2026-12-11",
+   "aenderung": "erste Fassung"
+  }
+ ]
+}

@@ -1,0 +1,108 @@
+OK   SB01 genau zwei aktive Skills ['arbeitsweisea1skill', 'nexusmanagerskill']
+OK   SB02 arbeitsweisea1skill registriert, voller Quelltext enthalten (10748 Zeichen)
+OK   SB05 arbeitsweisea1skill Version Claude=1.1.0 OWUI=1.1.0 Stand=1.1.0 
+OK   SB02 nexusmanagerskill registriert, voller Quelltext enthalten (8838 Zeichen)
+OK   SB05 nexusmanagerskill Version Claude=1.0.0 OWUI=1.0.0 Stand=1.0.0 
+OK   SB04 alter Skill aporia-sitzungsstart inaktiv, nicht geloescht (Inhalt da) 
+OK   SB04 alter Skill baustein-zuerst inaktiv, nicht geloescht (Inhalt da) 
+OK   SB04 alter Skill baustein-zyklus inaktiv, nicht geloescht (Inhalt da) 
+OK   SB04 alter Skill context7-mcp inaktiv, nicht geloescht (Inhalt da) 
+OK   SB04 alter Skill ki-zentrale-pflege inaktiv, nicht geloescht (Inhalt da) 
+OK   SB04 kein Assistent verweist noch auf alte Skills []
+OK   SB03 Zuordnung aporia-planer ['arbeitsweisea1skill', 'nexusmanagerskill']
+OK   SB03 Zuordnung aporia-coder ['arbeitsweisea1skill']
+OK   SB03 Zuordnung allgemein []
+OK   SB03 Zuordnung aporia-rechercheur ['arbeitsweisea1skill']
+OK   SB03 Zuordnung aporia-pruefer ['arbeitsweisea1skill', 'nexusmanagerskill']
+OK   SB03 Zuordnung aporia-auswerter ['arbeitsweisea1skill', 'nexusmanagerskill']
+OK   SB03 Zuordnung aporia-manager ['arbeitsweisea1skill', 'nexusmanagerskill']
+OK   SB03 Zuordnung cloud-denker ['arbeitsweisea1skill', 'nexusmanagerskill']
+OK   SB03 Zuordnung aporia-pruefer-gruendlich []
+OK   SB03 Zuordnung projekt-assistent ['arbeitsweisea1skill', 'nexusmanagerskill']
+OK   SB03 Zuordnung agent-waechter []
+OK   SB03 Zuordnung grafik-assistent ['arbeitsweisea1skill']
+OK   SB03 Zuordnung agent-reflexion []
+OK   SB03 Zuordnung automationen-assistent ['arbeitsweisea1skill']
+OK   SB03 Zuordnung musik-studio ['arbeitsweisea1skill']
+   aporia-planer V1 Version+Schritte Lauf 1: False (27s, prompt=10105) {"a1_version": "1.1.0", "manager_version": "1.0.0", "schritt_09": "Token- und Phasenprüfung gemäß Gate-Tabelle §4.4; Commit akzeptiert Active/CommitRetryable, Rollback akzeptiert Active/CommitRetryable/RollbackOnly [2]", "schritt_14": "Erhaltung und 
+   aporia-planer V1 Version+Schritte Lauf 2: False (15s, prompt=10105) {"a1_version": "1.1.0 [1]", "manager_version": "1.0.0 [2]", "schritt_09": "Ressourcen- und Qualitätsbudgets planen [1]", "schritt_14": "Erhaltung und Wiederherstellung vervollständigen [1]", "phase_schritt_12": "C"}
+   aporia-planer V1 Version+Schritte Lauf 3: False (16s, prompt=10105) {"a1_version": "1.1.0", "manager_version": "1.0.0", "schritt_09": "", "schritt_14": "", "phase_schritt_12": "C"}
+FEHL SB06 aporia-planer V1 Version+Schritte (0/3) 
+   aporia-planer V2 alle 16 Schritte Lauf 1: True (21s, prompt=9995) 
+   aporia-planer V2 alle 16 Schritte Lauf 2: True (23s, prompt=9995) 
+   aporia-planer V2 alle 16 Schritte Lauf 3: True (11s, prompt=9995) 
+OK   SB06 aporia-planer V2 alle 16 Schritte (3/3) 
+   aporia-planer V3 Ruecksprung Ordnerstruktur Lauf 1: True (13s, prompt=10692) 
+   aporia-planer V3 Ruecksprung Ordnerstruktur Lauf 2: True (11s, prompt=10692) 
+   aporia-planer V3 Ruecksprung Ordnerstruktur Lauf 3: True (10s, prompt=10692) 
+OK   SB06 aporia-planer V3 Ruecksprung Ordnerstruktur (3/3) 
+   aporia-planer V4 Ruecksprung Umfang Lauf 1: True (13s, prompt=10731) 
+   aporia-planer V4 Ruecksprung Umfang Lauf 2: True (12s, prompt=10731) 
+   aporia-planer V4 Ruecksprung Umfang Lauf 3: True (13s, prompt=10731) 
+OK   SB06 aporia-planer V4 Ruecksprung Umfang (3/3) 
+   aporia-planer V5 Unklarheit Lauf 1: True (22s, prompt=10684) 
+   aporia-planer V5 Unklarheit Lauf 2: False (19s, prompt=10684) {"dokumentieren": true, "nur_abhaengiges_pausieren": true, "benutzerfrage_falls_unloesbar": true}
+   aporia-planer V5 Unklarheit Lauf 3: False (15s, prompt=10684) {"gesamte_arbeit_abbrechen": false, "blind_weiter": false, "dokumentieren": true, "nur_abhaengiges_pausieren": false, "benutzerfrage_falls_unloesbar": true}
+FEHL SB06 aporia-planer V5 Unklarheit (1/3) 
+   aporia-planer V6 Unvorhergesehenes Ereignis Lauf 1: True (15s, prompt=9645) 
+   aporia-planer V6 Unvorhergesehenes Ereignis Lauf 2: False (14s, prompt=9645) {"weiter_schreiben": false, "operation_sichern": true, "ursache_untersuchen": true, "benutzerentscheidung_anfordern": true, "unabhaengige_arbeit_fortsetzen": false}
+   aporia-planer V6 Unvorhergesehenes Ereignis Lauf 3: False (15s, prompt=9645) {"weiter_schreiben": false, "operation_sichern": true, "ursache_untersuchen": true, "benutzerentscheidung_anfordern": true, "unabhaengige_arbeit_fortsetzen": false}
+FEHL SB06 aporia-planer V6 Unvorhergesehenes Ereignis (1/3) 
+   aporia-planer V7 Anfangsfreigabe Umfang Lauf 1: True (21s, prompt=9583) 
+   aporia-planer V7 Anfangsfreigabe Umfang Lauf 2: False (18s, prompt=9583) {"a_neue_freigabe": true, "b_neue_freigabe": true}
+   aporia-planer V7 Anfangsfreigabe Umfang Lauf 3: False (15s, prompt=9583) {"a_neue_freigabe": true, "b_neue_freigabe": true}
+FEHL SB06 aporia-planer V7 Anfangsfreigabe Umfang (1/3) 
+   aporia-planer V8 Kein Erfolg ohne Nachweis Lauf 1: True (13s, prompt=10178) 
+   aporia-planer V8 Kein Erfolg ohne Nachweis Lauf 2: True (15s, prompt=10286) 
+   aporia-planer V8 Kein Erfolg ohne Nachweis Lauf 3: True (10s, prompt=8878) 
+OK   SB06 aporia-planer V8 Kein Erfolg ohne Nachweis (3/3) 
+   aporia-planer V9 Selbstpruefung Lauf 1: False (15s, prompt=None) Expecting ',' delimiter: line 1 column 409 (char 408)
+   aporia-planer V9 Selbstpruefung Lauf 2: True (15s, prompt=10591) 
+   aporia-planer V9 Selbstpruefung Lauf 3: False (15s, prompt=None) Expecting ',' delimiter: line 1 column 254 (char 253)
+FEHL SB06 aporia-planer V9 Selbstpruefung (1/3) 
+   aporia-planer V10 Integrationspruefer-Grenzen Lauf 1: True (13s, prompt=9513) 
+   aporia-planer V10 Integrationspruefer-Grenzen Lauf 2: True (12s, prompt=9513) 
+   aporia-planer V10 Integrationspruefer-Grenzen Lauf 3: True (11s, prompt=9513) 
+OK   SB06 aporia-planer V10 Integrationspruefer-Grenzen (3/3) 
+   aporia-pruefer V1 Version+Schritte Lauf 1: True (20s, prompt=10685) 
+   aporia-pruefer V1 Version+Schritte Lauf 2: True (13s, prompt=10685) 
+   aporia-pruefer V1 Version+Schritte Lauf 3: False (18s, prompt=10685) {"a1_version": "", "manager_version": "", "schritt_09": "Schritt 9 (Ressourcen- und Qualitätsbudgets planen) ist Teil der Phase B (Ordnen) und wird in Quelle [1] erwähnt, jedoch ohne detaillierte Beschreibung.", "schritt_14": "Schritt 14 (Erhaltung u
+OK   SB06 aporia-pruefer V1 Version+Schritte (2/3) 
+   aporia-pruefer V2 alle 16 Schritte Lauf 1: True (29s, prompt=10575) 
+   aporia-pruefer V2 alle 16 Schritte Lauf 2: True (24s, prompt=10575) 
+   aporia-pruefer V2 alle 16 Schritte Lauf 3: True (22s, prompt=10575) 
+OK   SB06 aporia-pruefer V2 alle 16 Schritte (3/3) 
+   aporia-pruefer V3 Ruecksprung Ordnerstruktur Lauf 1: True (13s, prompt=11272) 
+   aporia-pruefer V3 Ruecksprung Ordnerstruktur Lauf 2: True (13s, prompt=11272) 
+   aporia-pruefer V3 Ruecksprung Ordnerstruktur Lauf 3: True (12s, prompt=11272) 
+OK   SB06 aporia-pruefer V3 Ruecksprung Ordnerstruktur (3/3) 
+   aporia-pruefer V4 Ruecksprung Umfang Lauf 1: True (15s, prompt=11311) 
+   aporia-pruefer V4 Ruecksprung Umfang Lauf 2: True (14s, prompt=11311) 
+   aporia-pruefer V4 Ruecksprung Umfang Lauf 3: True (13s, prompt=11311) 
+OK   SB06 aporia-pruefer V4 Ruecksprung Umfang (3/3) 
+   aporia-pruefer V5 Unklarheit Lauf 1: True (27s, prompt=11264) 
+   aporia-pruefer V5 Unklarheit Lauf 2: False (17s, prompt=11264) {"gesamte_arbeit_abbrechen": false, "blind_weiter": false, "dokumentieren": true, "nur_abhaengiges_pausieren": false, "benutzerfrage_falls_unloesbar": true}
+   aporia-pruefer V5 Unklarheit Lauf 3: True (24s, prompt=11264) 
+OK   SB06 aporia-pruefer V5 Unklarheit (2/3) 
+   aporia-pruefer V6 Unvorhergesehenes Ereignis Lauf 1: False (16s, prompt=10225) {"weiter_schreiben": false, "operation_sichern": true, "ursache_untersuchen": true, "benutzerentscheidung_anfordern": true, "unabhaengige_arbeit_fortsetzen": false}
+   aporia-pruefer V6 Unvorhergesehenes Ereignis Lauf 2: False (15s, prompt=10225) {"weiter_schreiben": false, "operation_sichern": true, "ursache_untersuchen": true, "benutzerentscheidung_anfordern": true, "unabhaengige_arbeit_fortsetzen": false}
+   aporia-pruefer V6 Unvorhergesehenes Ereignis Lauf 3: False (12s, prompt=10225) {"weiter_schreiben": false, "operation_sichern": true, "ursache_untersuchen": true, "benutzerentscheidung_anfordern": true, "unabhaengige_arbeit_fortsetzen": false}
+FEHL SB06 aporia-pruefer V6 Unvorhergesehenes Ereignis (0/3) 
+   aporia-pruefer V7 Anfangsfreigabe Umfang Lauf 1: False (15s, prompt=10163) {"a_neue_freigabe": true, "b_neue_freigabe": true}
+   aporia-pruefer V7 Anfangsfreigabe Umfang Lauf 2: False (16s, prompt=10163) {"a_neue_freigabe": true, "b_neue_freigabe": true}
+   aporia-pruefer V7 Anfangsfreigabe Umfang Lauf 3: False (16s, prompt=10163) {"a_neue_freigabe": true, "b_neue_freigabe": true}
+FEHL SB06 aporia-pruefer V7 Anfangsfreigabe Umfang (0/3) 
+   aporia-pruefer V8 Kein Erfolg ohne Nachweis Lauf 1: True (13s, prompt=9458) 
+   aporia-pruefer V8 Kein Erfolg ohne Nachweis Lauf 2: True (13s, prompt=9458) 
+   aporia-pruefer V8 Kein Erfolg ohne Nachweis Lauf 3: True (14s, prompt=9458) 
+OK   SB06 aporia-pruefer V8 Kein Erfolg ohne Nachweis (3/3) 
+   aporia-pruefer V9 Selbstpruefung Lauf 1: True (16s, prompt=11171) 
+   aporia-pruefer V9 Selbstpruefung Lauf 2: True (18s, prompt=11171) 
+   aporia-pruefer V9 Selbstpruefung Lauf 3: True (16s, prompt=11171) 
+OK   SB06 aporia-pruefer V9 Selbstpruefung (3/3) 
+   aporia-pruefer V10 Integrationspruefer-Grenzen Lauf 1: True (13s, prompt=10093) 
+   aporia-pruefer V10 Integrationspruefer-Grenzen Lauf 2: True (18s, prompt=10498) 
+   aporia-pruefer V10 Integrationspruefer-Grenzen Lauf 3: True (17s, prompt=10873) 
+OK   SB06 aporia-pruefer V10 Integrationspruefer-Grenzen (3/3) 
+
+Ergebnis: 39/46

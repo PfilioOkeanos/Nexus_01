@@ -521,3 +521,19 @@ Zusätzlich gibt es eine Zeitgrenze und eine Ordnergrenze für die Suche, und di
   - Freigabe der Installation W1.
   - Entscheidungen E1–E4 (SSOT, Standardstatus, Austausch baustein-zyklus, Gerüste).
   - Danach W2 (APORIA-Sync) und M1–M5.
+
+## Open-WebUI-Skill-Bereinigung (11.12.2026): zwei zentrale Skills installiert und getestet
+
+- **Aktiv:** In Open WebUI sind nur noch `ArbeitsweiseA1Skill` 1.1.0 und `NEXUSManagerSkill` 1.0.0 aktiv. Quelle ist `~/.claude/skills`, die Texte stehen wörtlich wie im Auftrag. Die Freigabeliste `Skills/skills_aktiv.json` steuert den Abgleich und das NEXUS-Register.
+- **Alt:** Die 5 alten Skills (`baustein-zyklus`, `aporia-sitzungsstart`, `baustein-zuerst`, `ki-zentrale-pflege`, `context7-mcp`) sind deaktiviert, nicht gelöscht. Kein Verweis mehr. Archiv und Rückweg: `Skills/_archiv_vorSkillBereinigung_20261211/rueckweg.py`.
+- **Tests:**
+  - Verwaltung 26/26.
+  - Rückweg in beide Richtungen bestanden.
+  - Regression AP03.12 29/29.
+  - Verhalten lokaler Modelle 13/20. Sicher sind Redline, Rücksprünge, Nachweis und Prüfergrenzen. Zu vorsichtig sind die Modelle bei V6/V7: Sie halten zu viel an und fragen zu oft.
+- **Offen:**
+  - 32b-Prüfer ohne Skills, weil der Kontext bei 4 098 Token kappt.
+  - Positiver Datei-Schreibtest im Browser.
+  - Fallstrick: `assistenten_einrichten.py` überschreibt Einstellungen von `modelle_ordnen.py`.
+- **W1-Entwurf** (`nexus-redline`, `baustein-zyklus` 2.0): durch diesen Auftrag überholt, nicht installiert.
+- Bericht: `Master_Plan_BAUen/SKILL_BEREINIGUNG/SKILL_BEREINIGUNG_BERICHT_2026-12-11.md`

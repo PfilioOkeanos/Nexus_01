@@ -96,3 +96,22 @@ Die Fragen „was kannst du mir über die spezies aerothanen sagen“ und „suc
 - **Erste Datei bei Planeten:** Bei Doran wird zuerst `Flora & Fauna/.../fauna.md` mitgeliefert, nicht die Planeten-Hauptseite. Die Hauptseite muss das Modell selbst nachlesen.
 - **Nicht umgesetzt: „alle Skills an Automatisch“.** Die 7 Skills haben zusammen ~52 600 Zeichen (~15 000 Token). Das würde das 16K-Fenster der lokalen Modelle füllen. Nutzerentscheidung offen.
 - **Nicht umgesetzt: `nexus_entwicklungspruefung` an Automatisch.** Das Werkzeug ist nach V0a dem Prüfer vorbehalten („Ein Modell darf nicht seine eigene Verbesserung allein bestätigen“). Die übrigen 7 Werkzeuge hat Automatisch bereits.
+
+---
+
+## Nachtrag 2 (11.12.2026): Nutzerbefunde „Technologien“ und „Grundform“
+
+**Befund 1:** „suche alles über aerothanen … besonders technologien“ → Antwort „keine Technologien im Projektwissen“. Datei `Aerothanen\technologien\Technologien.md` (T01–T16, 15 KB) existiert.
+**Ursache (aus Chatverlauf belegt):** (a) `aporia_suchen` lieferte nur Dateiliste + Anfang von `allgemein.md`; (b) der Rechercheur lief mit legacy function calling = genau **ein** Werkzeugaufruf, danach keine Möglichkeit `Technologien.md` zu lesen; (c) Themen-Router hängte 8 Planungsdokumente an, das Modell antwortete daraus.
+**Behebung:** `aporia_suchen(begriff, thema)` – Themendatei wird vollständig mitgeliefert (mehrteilig gelesen, Dateilisten weiterer Ordner gekürzt); Rechercheur `fc: native` (mehrere Aufrufe), `max_token 6144`; Router: Rechercheur ohne Teamvorgabe ohne Planungssammlung; Katalog: `direkt` entfernt (M14-Hinweis entfällt, „Automatisch“ reicht Werkzeuge an den Rechercheur weiter).
+
+**Befund 2:** „grundform von pyrokariden … stichpunktartig“ → Ausgabe der Technologien T01–T05.
+**Ursache:** Das Modell setzte selbst `thema="Technologien"` (Prompt-Beispiel „Technologien“ als einziges Beispiel); „Grundform“ ist kein Dateiname, sondern eine Überschrift in `Biologie.md` Z. 406.
+**Behebung:** Abschnittssuche – unbekannte Stichworte suchen Überschriften im Dossier und liefern den ganzen Abschnitt (sonst Textzeilen mit Umfeld, sonst ehrlich „steht nichts“); Prompts: `thema` = wörtlich das Stichwort der Frage, nie ein anderes. Antwortform nach Frage (alles / Zusammenfassung / Ideen getrennt als „Vorschlag“ / Bildprompt aus sichtbaren Merkmalen).
+
+**Tests (getestet, nicht abgenommen):** universum_zugriff 28/28 (neu U15–U20), universum_route 0 Fehler, diagnose 58/58, b1 79/79, dateiwerkzeuge 19/19.
+Live direkte Werkzeugschleife qwen3:14b: Technologien → `aporia_suchen(Aerothanen, Technologien)` + `datei_lesen`, 38 s, T01–T14 wiedergegeben (T15/T16 vom Modell ausgelassen – Einschränkung); Grundform → `aporia_suchen(Pyrokariden, Grundform)`, 7 s, alle 7 Punkte korrekt mit Pfad.
+API „Automatisch“: beide Fragen → `↪ rechercheur → qwen3:14b (Regel)`, kein M14 mehr. Werkzeugschleife im Browser: **vom Nutzer zu prüfen**.
+
+**Offen / Entscheidung Nutzer:** echtes Agentennetz in „Automatisch“ (Rechercheur liefert Daten → Fachagent formt: Zusammenfassung, Ideen, Bildprompt, Bildsuche mit Anzeige, später Sound/Video/3D).
+Backups: `*.vorUniversum.bak` (diagnose.py, ordnerfreigaben_tool.py, auto_modell_pipe.py, modellkatalog.json, assistenten_einrichten.py, aporia-rechercheur.md, themen_router_filter.py).

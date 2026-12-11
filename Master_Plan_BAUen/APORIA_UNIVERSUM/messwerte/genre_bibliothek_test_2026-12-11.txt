@@ -1,0 +1,21 @@
+ok  G1 15 Richtungen, 8 Kombinationen, 4 Gruppen
+ok  G2 jede Richtung vollständig (bpm, Tags, Gesang, Struktur, 4 LMMS-Rollen)
+ok  G3 alle 60 LMMS-Rollen gegen das Inventar belegt (Regel 08)
+ok  G4 Kombination: Wirkung aus Tabelle, Bass/Drums Genre 1, Lead/Fläche Genre 2, Tempo-Überschneidung  -> [110, 120]
+ok  G5 alle 8 Tabellen-Kombinationen auflösbar und als empfohlen markiert
+ok  G6 Grenzfall ohne Tempo-Überschneidung -> Tempo des ersten Genres  -> [170, 176]
+ok  G7 Fehlercodes: unbekannt G02, leer G02, drei Genres G03, Bibliothek fehlt G01
+ok  G8 Abwechslung: Vorschlag = am wenigsten genutzt; Katalog markiert Genutztes
+ok  G9 Stil: Genre-Tags vor eigener Beschreibung, max. 400 Zeichen
+ok  P1 gültiges Genre: Tags vorn, Tempo in den Bereich gezogen, Quelle Komponist  -> 112
+ok  P2 ungültiges Genre -> Rückfall auf am wenigsten genutzte Richtung  -> nu_metal
+ok  P2b ohne Serie und ohne Genre: Nutzerstil und Tempo bleiben unverändert
+ok  P3 Kombination bleibt erhalten, passendes Tempo unverändert
+ok  P4 Fehlerinjektion Bibliothek fehlt -> Komposition unverändert, G01 notiert
+ok  P5 Komponisten-JSON übernimmt das Feld genre
+ok  P6 Komponist: Genre-Regel und Nutzerbewertung (Übergänge, Überraschungen, natürliche Stimmen), kein 'abrupt stops' mehr
+ok  R1 Lead jeder Richtung rendert hörbar und ohne Übersteuerung (15)
+ok  R2 Richtungen klingen unterschiedlich: jedes Paar über 5 x Messrauschen  -> ähnlichstes Paar ('deathcore', 'drift_phonk') 0.222; unter Schwelle: []
+ok  R3 mittlerer Abstand zwischen Richtungen deutlich (>= 0,3)  -> 0.513
+
+19/19 bestanden

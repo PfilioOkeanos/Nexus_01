@@ -1,0 +1,19 @@
+ok  Basis (SoundFont) rendert hoerbar  -> rms 0.0424
+Kontrolle (nur Lautstaerke): Abstand 0.0427 -> Schwelle stark veraendert = 0.213
+ok  T11 Rezept zerrbass: tripleoscillator/HugeGrittyBass + 2 Effekte hoerbar, stark veraendert, ohne Uebersteuerung (Pegel 8.74)  -> rms 0.2164, Abstand 0.326, QC ok
+ok  T11 Rezept metallisch: tripleoscillator/AnalogBell + 2 Effekte hoerbar, stark veraendert, ohne Uebersteuerung (Pegel 50)  -> rms 0.0926, Abstand 0.394, QC ok
+ok  T11 Rezept zerfall: tripleoscillator/BrokenToy + 2 Effekte hoerbar, stark veraendert, ohne Uebersteuerung (Pegel 50)  -> rms 0.0849, Abstand 0.500, QC ok
+ok  T11 Rezept fremdartig: tripleoscillator/DetunedGhost + 2 Effekte hoerbar, stark veraendert, ohne Uebersteuerung (Pegel 50)  -> rms 0.3193, Abstand 0.341, QC ok
+ok  T11 Rezept gigantisch: tripleoscillator/PowerStrings + 2 Effekte hoerbar, stark veraendert, ohne Uebersteuerung (Pegel 8.74)  -> rms 0.0888, Abstand 0.289, QC ok
+ok  T11 Rezept pulsierend: monstro/HorrorLead + 2 Effekte hoerbar, stark veraendert, ohne Uebersteuerung (Pegel 20)  -> rms 0.0398, Abstand 0.297, QC ok
+ok  T11 Rezept einschlag: kicker/KickPower + 2 Effekte hoerbar, stark veraendert, ohne Uebersteuerung (Pegel 50)  -> rms 0.1640, Abstand 0.240, QC ok
+ok  Original-Projekt unveraendert
+ok  T12 unbekannter Parameter -> K02
+ok  T12 Wert ausserhalb -> K03
+ok  T12 Wert innerhalb wird gesetzt
+ok  K01 unbekanntes Instrument / Preset / Effekt
+ok  K04 Spur fehlt, K06 Rezept fehlt
+ok  AP19 LMMS-Wissen erzeugt (Rezepte, Instrumente, Effekte)  -> 20518 Zeichen
+Abstaende: {'zerrbass': 0.326, 'metallisch': 0.394, 'zerfall': 0.5, 'fremdartig': 0.341, 'gigantisch': 0.289, 'pulsierend': 0.297, 'einschlag': 0.24}
+
+15/15 bestanden

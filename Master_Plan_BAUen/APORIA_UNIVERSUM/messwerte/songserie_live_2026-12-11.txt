@@ -1,0 +1,27 @@
+{'ok': True, 'anzahl': 68, 'ablage': 'E:\\AI Programms\\Musik_Pipeline\\06_Ausgabe\\APORIA_Songs_TEST'}
+{'ok': True, 'anzahl': 2}
+rc 0 944 s
+{
+ "ok": true,
+ "status": "fertig",
+ "laeuft": false,
+ "zaehler": {
+  "vertont": 2
+ },
+ "aktuell": "",
+ "fertig": [
+  "Aeromorphen – Wind der Ewigkeit (E:\\AI Programms\\Musik_Pipeline\\06_Ausgabe\\APORIA_Songs_TEST\\Biologische Spezies\\Aeromorphen – Wind der Ewigkeit)",
+  "Pyrokariden – Schmelzpunkt der Ewigkeit (E:\\AI Programms\\Musik_Pipeline\\06_Ausgabe\\APORIA_Songs_TEST\\Gigantische Lebensformen\\Pyrokariden – Schmelzpunkt der Ewigkeit)"
+ ],
+ "entscheidung": null,
+ "ablage": "E:\\AI Programms\\Musik_Pipeline\\06_Ausgabe\\APORIA_Songs_TEST",
+ "protokoll": [
+  "2026-12-11 20:17:03 vorgeschlagen (68 Spezies)",
+  "2026-12-11 20:17:03 gestartet (bestaetigt Live-Test durch Claude 2026-12-11 (kein Serienstart des Nutzers), 2 Spezies)",
+  "2026-12-11 20:17:03 beginne Aeromorphen",
+  "2026-12-11 20:21:38 Aeromorphen: vertont (275 s)",
+  "2026-12-11 20:21:38 beginne Pyrokariden",
+  "2026-12-11 20:32:47 Pyrokariden: vertont (669 s)",
+  "2026-12-11 20:32:47 fertig"
+ ]
+}

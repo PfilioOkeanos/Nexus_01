@@ -1,0 +1,51 @@
+ok  T0 Spezies aus Ordnern, Spezies_hauptgruppen ausgenommen
+ok  T0b Serienauftrag erkannt (eine Spezies, keine genannt)
+ok  T0c Auftrag mit genannter Spezies ist KEIN Serienauftrag
+ok  T8 Ordnernamen: verbotene Zeichen, leer, reservierte Namen
+ok  SE02 Stand ohne Serie
+ok  SE03 Vorschlag ohne Auftrag
+ok  SE04 Start ohne Nutzerbestaetigung
+ok  Vorschlag: 3 Spezies vorgemerkt, Status vorgeschlagen
+ok  T1 Aeromorphen vertont, Ordner '<Spezies> – <Titel>' in der Gruppe
+ok  T1b Ordnerinhalt: Liedtext, Prompt, Komposition, Pruefbericht, Dossier, WAV nach Titel
+ok  T1c deutscher Musikprompt im Ordner
+ok  T4 Maengel nach allen Nachbesserungen: _nicht_vertont, Serie wartet, >=2 Vorschlaege
+ok  T4b Pyrokariden noch nicht begonnen (Serie hat angehalten)
+ok  T4c Serienhinweis aus der Code-Pruefung gelernt
+ok  T4d Fehlerbuch-Eintrag fuer den Fall
+ok  T2 Fortsetzen mit offener Entscheidung abgelehnt
+ok  SE06 ungueltige Wahl / eigene_anweisung ohne Text
+ok  Entscheidung wiederholen: Pyronoiden neu mit Maengeln als Hinweis
+ok  Register: spaetere Songs sehen frueher produzierte (Abgrenzung)
+ok  Serie fertig, alle vertont
+ok  Nachbesserungen = 2 an die Kette
+ok  Spezies ohne Titel -> Speziesname als Titel
+ok  T5 Bewertung ohne Beleg in der Nutzernachricht abgelehnt
+ok  T5b 'gut' vom Modell, Nutzer schrieb 'gefaellt mir nicht'
+ok  SE05 unbekannte Spezies
+ok  T6 gut -> L2 dauerhaft freigegeben
+ok  T6b freigegebene Bewertung wirkt beim naechsten Songwriter-Auftrag
+ok  T7 schlecht ohne Grund abgelehnt
+ok  T7 schlecht -> L1 freigegeben, alte Fassung nach _ersetzt, Spezies ueberarbeiten
+ok  T10 Geheimnis in der Bewertung -> nichts gespeichert
+ok  B1 Aspekte und Note nur aus dem Nutzertext
+ok  B2 ohne Urteil keine Aspekte
+ok  B3 Weiterleitung: Titel statt Spezies genügt, Wissensfrage nicht
+ok  B4 Titel adressiert Song; schlechte Aspekte -> Gesamt schlecht, überarbeiten
+ok  B5 je Aspekt ein freigegebener Eintrag bei der zuständigen Rolle
+ok  B6 schlechte Musikaspekte -> Komponisten-Wissensbank vermeiden.md (Testordner, nie die echte Bank)
+ok  B7 Musikaspekte als Serienhinweis für alle folgenden Songs, gute Aspekte als 'beibehalten'
+ok  B8 Modell sagt schlecht, aber ohne Grund und ohne Aspekt -> abgelehnt
+ok  T3 STOP: kein neuer Song, Status gestoppt
+ok  T9 Kette faellt aus -> SE07, Serie endet sauber
+ok  Sperrdatei nach dem Lauf entfernt
+SE01 Serie laeuft bereits
+ok  T2b SE01: zweiter Lauf, waehrend einer laeuft
+ok  P1 Serie: Spezies fest (keine Namenssuche), Themen Ueberblick/Heimatwelt/Geschichte
+ok  P2 2 Nachbesserungen (Code-Pruefung Asche), dann BESTANDEN und vertont
+ok  P3 Titel aus '### Titel' der letzten Fassung, ohne Anfuehrungszeichen
+ok  P4 Serienkontext bei Songwriter, Pruefer und Komponist
+ok  P5 prompt_de aus der Komposition
+ok  P6 Branding-Auftrag im Chat -> Serie vorgemerkt, Start erst nach 'Serie starten'
+
+48/48 bestanden

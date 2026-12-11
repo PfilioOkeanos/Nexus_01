@@ -1,0 +1,18 @@
+ok  W1 alle Rezepte des Nutzers gelesen (KR-001 … KR-018 + weitere Dateien), mit Kategorie/Genre-Mix/Wirkung  -> 62 Rezepte
+ok  W2 Rezepttext endet vor dem nächsten Rezept/der nächsten Kategorie
+ok  W3 Auswahl passt zum Auftrag (Tribal Uprising vorn)  -> ['KR-012', 'KR-040', 'KR-060']
+ok  W4 in der Serie schon genutztes Rezept wird zurückgestellt
+ok  W5 Prompt-Block: Liste aller Rezepte + Volltexte, genutzte markiert, Grenze 5000  -> 3270
+ok  W6 Fehlercodes KW01 (Bank fehlt), KW02 (Rezept unbekannt), KW03 (schlecht ohne Grund)
+ok  W7 Genre-Mix -> Genre-Bibliothek (LMMS-Rollen)  -> ['symphonic_metal', 'hybrid_cinematic']
+ok  W8 gut bewertet -> eigene Datei KR-L001/KR-L002 in _gelernt, wird als Rezept gelesen und bevorzugt  -> ['KR-L001', 'KR-L002']
+ok  W9 schlecht -> vermeiden.md, erscheint im Prompt unter VERMEIDEN
+ok  W10 Lernen schreibt nur in _gelernt (Nutzerdateien unverändert)
+ok  W11 Rezept ohne Genre -> Genre aus dem Genre-Mix (Neurofunk), Rezeptname vermerkt  -> neurofunk
+ok  W12 unbekanntes Rezept -> KW02 notiert, Genre bleibt
+ok  W13 gültiges Genre des Komponisten hat Vorrang vor dem Rezept-Mix
+ok  W14 Komponisten-JSON übernimmt 'rezept'
+ok  W15 Komponist kennt die Klangrezepte (Regel 7b, Feld rezept)
+ok  W0 echte Wissensbank des Nutzers nach dem Test bitgleich
+
+16/16 bestanden

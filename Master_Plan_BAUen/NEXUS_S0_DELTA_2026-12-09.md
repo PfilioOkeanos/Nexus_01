@@ -461,3 +461,22 @@ Zusätzlich gibt es eine Zeitgrenze und eine Ordnergrenze für die Suche, und di
 - Der Nutzer muss die feste Quellenliste bestätigen.
 - Architekturbefund: Wechselt der Nutzer im selben Chat zu einem Cloud-Modell, geht der Verlauf mit den gelesenen Inhalten ungefiltert dorthin. Das kann das Werkzeug selbst nicht verhindern.
 - Danach folgen Installation, Test auf der installierten Fassung, Rückwegnachweis und die erneute Architekturprüfung durch Qwen3:14B.
+
+### Nachtrag 11.12.2026: Diagnosewerkzeuge installiert
+
+- **Freigabe:** Der Nutzer hat am 11.12. die feste Quellenliste bestätigt: `KI_Daten\NEXUS`, `KI_Daten\Agenten` und das Planungsrepository.
+- **Installation:**
+  - Sicherungen `*.vorDiagnose.bak` plus die Registrierung als JSON.
+  - `ordnerfreigaben` 1.3.0 ist mit sechs Funktionen registriert; der registrierte Inhalt ist gleich der Datei.
+- **Installierte Fassung getestet:** 58 von 58 bestanden.
+- **Rückweg nachgewiesen:** Danach war wieder 1.2.0 mit drei Funktionen registriert, identisch mit der Sicherung. Anschließend wurde neu installiert.
+- **Qwen3:14B auf echte_aenderung:**
+  - Qwen forderte alle sechs Aufrufe korrekt an.
+  - Ergebnis mit echten Inhalten und SHA-256 (README 55 Byte, main.py 38 Byte), echtem Git-Status, DG06 für das Projekt ohne Repository und `entscheide` in richtlinie.py:194.
+  - Ausgeführt wurde mit dem registrierten Werkzeugcode über eine Prüfschleife, weil Open WebUI Werkzeuge über die API ohne Chat nicht selbst ausführt.
+  - Der Integrationsplan bleibt dünn: Das Modell hörte nach einer Runde auf, und die Suche nach `auftragsart` fand nichts.
+- **Offen:**
+  - Der Nutzer prüft im Browser-Chat.
+  - Entscheidung zwischen einem stärkeren lokalen Modell und einer Vorgabe für mehrere Werkzeugrunden.
+- Weiterhin keine Schreibwerkzeuge.
+- Bericht: `KI_Daten\Agenten\KOL_Diagnosewerkzeuge_Abschlussbericht.md`.

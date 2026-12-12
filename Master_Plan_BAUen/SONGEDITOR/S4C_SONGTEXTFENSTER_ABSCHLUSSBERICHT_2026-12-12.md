@@ -55,3 +55,10 @@ Regression:
 3. **Nächster Baustein: Ersatzmodelle (Fallback) je Agent.**
    - Die 32b-Agenten weichen auf qwen3:14b aus, der Komponist auf qwen2.5-coder:14b. Jeder Wechsel kommt ins Protokoll, Cloud-Modelle sind tabu.
    - Dazu die Speicherprüfung von Codex auf freien Grafikspeicher (VRAM) umstellen, nicht freien Arbeitsspeicher. Die Korrektur ist im Chat als Block für Codex formuliert.
+
+## Nachtrag N1 – Live-Prüfung (12.12.2026, 12:34)
+Den alten Steuerdienst (PID 23948, Befehlszeile geprüft) hat Claude auf Wunsch des Nutzers beendet und den Dienst mit neuem Code gestartet.
+- `/api/stand` liefert `text_halt` und `text_halt_minuten`. `/api/songtext` antwortet.
+- Im Browser geprüft: Tab „Songtext“ mit nummeriertem Textfeld, Hinweis „wähle eine Spezies“ und Knopf „Laufender Song“. „Bewerten“ ist im Player erreichbar, die Einstellung „Warten vor Vertonung“ ist vorhanden.
+- Nicht live geprüft, weil gerade kein Song lief: das tatsächliche Warten und Freigeben eines laufenden Songs. Das ist nur durch H1–H9 automatisch belegt.
+Nachweisstufe: **Getestet + live angezeigt**. Abgenommen ist S4c erst nach der Probe des Nutzers mit einem echten Song.

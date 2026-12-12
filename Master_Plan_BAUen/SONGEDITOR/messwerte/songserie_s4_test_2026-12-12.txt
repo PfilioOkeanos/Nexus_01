@@ -1,0 +1,48 @@
+OK   T1a echter Floranoiden-Text: keine (, *, ** mehr
+OK   T1b alle Abschnittsmarken erhalten
+OK   T1c (x3)-Refrainzeile steht 3x da
+OK   T1d Kopfzeilen (# Titel, **Spezies:**) entfernt
+OK   T1e Regie notiert (Streicher, Shout)
+OK   T2a nur Regie -> leer (SQ01 beim Aufrufer)
+OK   T2b leer/None -> leer
+OK   T3 Marke bleibt, Regie weg, x2 ohne Klammern, ** weg
+OK   T3b Gedankenstriche/Satzzeichen im Gesang bleiben
+OK   T4 maennlich: female entfernt, male vocals ergaenzt
+OK   T5 weiblich: male entfernt, female ergaenzt, kein Verwechseln
+OK   T6 fehlt -> maennlich + SQ04
+OK   T6b mehrstimmig: male lead + female backing
+OK   T6c Grenze: Stil <= 400 Zeichen, kein abgeschnittenes Tag
+OK   T6d Nutzerwunsch weibliche Stimme bestimmt die Stimmart
+OK   T7 brauchbare Fassung ersetzt, Urteil + Änderungen
+OK   T8a ohne Liedtext -> Original, SQ03
+OK   T8b zu kurz -> Original, SQ03
+OK   T8c Abschnitt fehlt -> Original, SQ03
+OK   T9 Prüfer fällt aus -> Original (ohne Regie), SQ02, Kette läuft weiter
+OK   T7b Lektor im Ablauf: Buchzeile Songtext-Prüfung, neuer Text
+OK   T7c Valve TEXTLEKTOR = aporia-textlektor (32b)
+OK   T10a mindestens 164 Rezepte, IDs eindeutig
+OK   T10b neue Rezepte haben ACE-Tags, Genre-Mix, Wirkung, Tempo
+OK   T10c 18 Kategorien, jede mit Rezepten
+OK   T10d Dateiname beginnt mit der Stimmung, dann – KR-xxx
+OK   T11a 62 Nutzer-Rezepte als Einzeldatei, Einzeldatei gewinnt (KW05 vermerkt)
+OK   T11b Rezepttext der Nutzer wörtlich enthalten (Stichprobe KR-001, KR-019, KR-062)
+OK   T12 Rezept bestimmt Klang: Stil beginnt mit Rezept-Tags, kein Metal, Tempo im Rezeptbereich
+OK   T13 Serie ohne Rezept: 10 verschiedene Rezepte in >= 8 Stimmungen
+OK   T13b schon genutztes Rezept wird in der Serie ersetzt
+OK   T14 Wissensbank fehlt -> bisheriger Genre-Weg, KW01 notiert
+OK   T14b Rezept ohne Felder: leere Tags/Tempo statt Absturz
+OK   E7a Wörterbuch: Chor/weibliche Stimme übersetzt, Englisch bleibt
+OK   E7b Modell aus -> unbekannte deutsche Teile bleiben wie eingegeben (kein Absturz)
+OK   E7c leer -> leer
+OK   E7d Vorgabe rezept: gültig angenommen, ungültig SF02
+OK   E7e ungültige Rezept-ID -> SF02
+OK   E7f feste Vorgaben: Rezept aus 'alle', Stil übersetzt, Original gemerkt
+OK   E5 Rezepte-API: 18 Kategorien, deutsche Stimmung, keine ACE-Tags in der Anzeige
+OK   T16 Banner nicht wegklickbar
+OK   E5b Fenster: aufklappbare Kategorien, kein 'englisch' im Stilfeld
+OK   P1 Songwriter: keine Regie in Klammern mehr erlaubt
+OK   P2 Komponist: Feld stimme, Rezept bestimmt Klang
+OK   P3 Komponisten-JSON übernimmt stimme
+OK   T15 Originaldateien der Wissensbank unverändert, nur Rezepte\ neu
+
+ERGEBNIS: 46/46

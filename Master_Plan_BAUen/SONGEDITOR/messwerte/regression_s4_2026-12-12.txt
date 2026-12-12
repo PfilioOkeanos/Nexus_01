@@ -1,0 +1,14 @@
+== songserie_test
+48/48 bestanden
+== songserie_s1b_test
+ERGEBNIS: 80/80
+== agentennetz_test
+47/47 bestanden
+== komponist_wissen_test
+16/16 bestanden
+== nachtbetrieb_test
+14/14 bestanden
+== ap0205_team_test
+6/6 bestanden
+== genre_bibliothek_test
+19/19 bestanden

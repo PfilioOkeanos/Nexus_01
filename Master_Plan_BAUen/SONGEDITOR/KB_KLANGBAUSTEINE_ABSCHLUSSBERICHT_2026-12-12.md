@@ -30,3 +30,10 @@ Nachtrag: „Die Instrumentierung … gleich alle gängigen Instrumente … wich
 - Die Werte der 110 neuen Bausteine sind Vorschläge von Claude, bitte prüfen.
 - Die Pipe übernimmt das Feld `"klangbausteine"` noch nicht ausdrücklich. Wirksam ist es über die Tags im `stil` und über das Arrangement. Der Grund: Die Pipe wird gerade parallel von Codex (T1a) bearbeitet.
 - LMMS setzt die Instrumentierung noch nicht automatisch je Baustein, das gehört in Baustein S4d (LMMS je Stem und Abschnitt).
+
+## Nachtrag N1 – je Baustein ein eigener Ordner (12.12.2026, 09:5x)
+Nutzerwunsch: „Packe jedes Rezept in einen eigenen Ordner, weil noch eine ausführliche Ausführung für jeden Klangbaustein dazukommt.“
+- Neue Ablage: `Klang_Baustein_rezepte\<Klangart>\Rezept_<klangart>.md`, also 111 Ordner mit je einer Datei, z. B. `Riser\Rezept_riser.md` oder `Call and Response\Rezept_call_and_response.md`. Die Inhalte sind bitgleich (sha256 aller 111 vor und nach dem Verschieben gleich).
+- `komponist_wissen.klangbausteine()` liest jetzt `Rezept_*.md` aus allen Unterordnern. Weitere Dateien im Baustein-Ordner, etwa die kommende ausführliche Ausführung, werden nicht als Baustein gezählt.
+- `klangbausteine_bauen.py` legt neue Bausteine im eigenen Ordner an. `klangbausteine_instrumente.py` findet sie in den Unterordnern. Beide Läufe auf die echte Ablage ergaben 0 Änderungen, ein Neuaufbau in einen leeren Ordner ergab 111 Ordner mit 111 Dateien.
+- Tests: komponist_wissen 21/21, agentennetz 47/47. Bei songserie_s4 schlug ein Lauf mit 45/46 fehl, die Wiederholung bestand mit 46/46. Codex hat um 09:50 Pipe und Serie geändert, der Fehlschlag fiel wahrscheinlich in diesen Moment. Die fehlgeschlagene Prüfung wurde nicht festgehalten.

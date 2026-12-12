@@ -45,3 +45,15 @@ Nutzerwunsch: „Zu jedem Baustein kommt noch ein ausführliches Rezept, siehe B
 - Prüfskript `KI_Daten\Agenten\klangbausteine_ausfuehrlich_pruefen.py`: prüft Kopf, Kopffelder, Kapitel 01–16 in Reihenfolge, Klangart gleich Ordner, jede SF2-Nummer, jedes Preset und jedes Sample gegen die LMMS-Installation (KA01–KA07). Ergebnis 4 von 4 fehlerfrei, auch das Riser-Muster des Nutzers. Fehlerinjektion (falsches Kapitel, SF2 0:200, Preset GibtEsNicht) wurde als KA03, KA04 und KA05 erkannt.
 - Absicherung: Kurzrezept-Lader und Instrumenten-Skript überspringen Dateien mit „ausf“ im Namen. Weiter 111 Kurzrezepte, Klangrezepte unverändert 164. komponist_wissen_test 21/21.
 - Offen: 107 ausführliche Rezepte (Gruppe 1 noch 13, dann Gruppen 2–6). Danach bringe ich sie dem Komponisten bei. Plan: In seinem Auftrag bekommt er nur Kapitel 13 (Auswahlregeln) und Kapitel 10 (Varianten) der Bausteine, die zu Auftrag und Rezept passen. Das vollständige Rezept bekommt erst die LMMS-Umsetzung, Baustein S4d.
+
+## Nachtrag N3 – ausführliche Rezepte, Runde 2, Übergabe (12.12.2026)
+- Neu: Crescendo KR-0005, Decrescendo KR-0006, Swell KR-0007, Reverse Swell KR-0008, je mit 16 Kapiteln nach dem Riser-Muster.
+- Prüfskript: 8 von 8 fehlerfrei, Riser eingeschlossen. Kurzrezepte 111, Klangrezepte 164, komponist_wissen_test 21/21.
+- Der Nutzer schreibt die übrigen Rezepte mit ChatGPT weiter. Offen sind 103: Gruppe 1 ab Whoosh KR-0009 bis Braam KR-0017, dann Gruppen 2–6 bis Time Stretch KR-0111, nummeriert in Listenreihenfolge.
+- Regeln für die Fortsetzung:
+  - Dateiname `<Ordner>\Rezept_<Klangart>_ausführlich.md`.
+  - Kopf `# KLANGREZEPT KR-00xx – NAME` mit den Feldern Klangart, Kategorie, Übergeordnete Funktion, Gegenstück und Kombinierbare Klangarten.
+  - Kapitel `## 01.` bis `## 16.` mit denselben Titeln wie bei Riser.
+  - LMMS-Quellen nur nennen, wenn sie installiert sind: SF2 als `GeneralUser GS b:p`, Presets als `Preset <Name>`, Samples in Backticks.
+  - Danach `python KI_Daten\Agenten\klangbausteine_ausfuehrlich_pruefen.py` laufen lassen.
+- Noch nicht gemacht: dem Komponisten die ausführlichen Rezepte beibringen, geplant wie in N2.

@@ -220,3 +220,14 @@ Teil V im Einzelnen:
    - Musikauftrag im Steuerfenster.
    - Ordner mit `04_Stems`.
 3. Danach Freigabe oder Ablehnung von Lernkandidat 12 und die Entscheidung über SK0b.
+
+## 9. Nachtrag Live-Probe (12.12.2026, ab 15:54)
+| Schritt | Ergebnis |
+|---|---|
+| Probe 1+2 (15:54, 15:57, 16:00) | Universumsweg „zusammenfassung“ statt Song. **Ursache (Diagnose im Laufstatus):** Die letzte Nachricht an „Automatisch“ war ein Werkzeug-Ergebnis (`role: tool`, 10.187 Zeichen Suchtext mit „Übersicht/vollständig“), daraus wurde die Antwortform bestimmt. **Fix:** Antwortform nur aus der letzten Nutzernachricht. Test W1, SK-Test 90/90, agentennetz 47, ma1 19, chatfolge 32. Neu eingespielt |
+| SK5 live | Status im Chat und Laufstatus-Datei funktionieren (alle drei Proben) |
+| Probe 3 (16:02) | „song“ erkannt; Musikauftrag „Chat 2026-12-12 1602 erstelle mir ein song text“ angelegt; Leseschleife läuft (Durchgang 3/6 nach ~2 min, 47/2145 Abschnitte gelesen); **Lesebeleg mit echtem Modell bestätigt** (47 Abschnitte mit wörtlichen Zitaten im Belegspeicher) |
+| Befund | Der Lesebeleg prüft nur, ob ein Zitat wörtlich im Abschnitt steht, nicht, zu welcher Spezies die Aussage gehört (Beispiel: Vergleichssatz über Pyronoiden aus `allgemein.md` bestätigt). Vorschlag: Songwriter- und Prüferhinweis „Vergleichsaussagen über andere Spezies sind keine Fakten der Spezies“ |
+| Offen | Ergebnis von Probe 3 (Liedtext, Prüfurteil, KR-033, Ordner, `04_Stems`) und Korrektur-Probe „korrigiere den liedtext …“ |
+
+Laufstatus: `KI_Daten\Logs\laufstatus\chat_c94758cc7f54b3ca.json`.

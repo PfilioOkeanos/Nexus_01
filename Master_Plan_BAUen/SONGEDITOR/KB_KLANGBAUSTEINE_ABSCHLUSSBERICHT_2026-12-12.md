@@ -37,3 +37,11 @@ Nutzerwunsch: „Packe jedes Rezept in einen eigenen Ordner, weil noch eine ausf
 - `komponist_wissen.klangbausteine()` liest jetzt `Rezept_*.md` aus allen Unterordnern. Weitere Dateien im Baustein-Ordner, etwa die kommende ausführliche Ausführung, werden nicht als Baustein gezählt.
 - `klangbausteine_bauen.py` legt neue Bausteine im eigenen Ordner an. `klangbausteine_instrumente.py` findet sie in den Unterordnern. Beide Läufe auf die echte Ablage ergaben 0 Änderungen, ein Neuaufbau in einen leeren Ordner ergab 111 Ordner mit 111 Dateien.
 - Tests: komponist_wissen 21/21, agentennetz 47/47. Bei songserie_s4 schlug ein Lauf mit 45/46 fehl, die Wiederholung bestand mit 46/46. Codex hat um 09:50 Pipe und Serie geändert, der Fehlschlag fiel wahrscheinlich in diesen Moment. Die fehlgeschlagene Prüfung wurde nicht festgehalten.
+
+## Nachtrag N2 – ausführliche Rezepte, Runde 1 (12.12.2026)
+Nutzerwunsch: „Zu jedem Baustein kommt noch ein ausführliches Rezept, siehe Beispiel Riser.“ Entscheidung des Nutzers: Claude schreibt sie in Runden, gruppenweise, in Riser-Tiefe.
+- Muster: `Riser\Rezept_Riser_ausführlich.md` des Nutzers (KR-0001, 16 Kapitel). Nummern in Listenreihenfolge: Downlifter KR-0002, Uplifter KR-0003, Build-up KR-0004.
+- Neu in Runde 1: `Downlifter\Rezept_Downlifter_ausführlich.md`, `Uplifter\Rezept_Uplifter_ausführlich.md`, `Build-up\Rezept_Build-up_ausführlich.md`.
+- Prüfskript `KI_Daten\Agenten\klangbausteine_ausfuehrlich_pruefen.py`: prüft Kopf, Kopffelder, Kapitel 01–16 in Reihenfolge, Klangart gleich Ordner, jede SF2-Nummer, jedes Preset und jedes Sample gegen die LMMS-Installation (KA01–KA07). Ergebnis 4 von 4 fehlerfrei, auch das Riser-Muster des Nutzers. Fehlerinjektion (falsches Kapitel, SF2 0:200, Preset GibtEsNicht) wurde als KA03, KA04 und KA05 erkannt.
+- Absicherung: Kurzrezept-Lader und Instrumenten-Skript überspringen Dateien mit „ausf“ im Namen. Weiter 111 Kurzrezepte, Klangrezepte unverändert 164. komponist_wissen_test 21/21.
+- Offen: 107 ausführliche Rezepte (Gruppe 1 noch 13, dann Gruppen 2–6). Danach bringe ich sie dem Komponisten bei. Plan: In seinem Auftrag bekommt er nur Kapitel 13 (Auswahlregeln) und Kapitel 10 (Varianten) der Bausteine, die zu Auftrag und Rezept passen. Das vollständige Rezept bekommt erst die LMMS-Umsetzung, Baustein S4d.

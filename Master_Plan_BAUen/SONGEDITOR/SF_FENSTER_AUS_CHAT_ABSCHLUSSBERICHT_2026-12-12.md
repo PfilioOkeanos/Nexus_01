@@ -65,3 +65,6 @@ Regression:
 ## Offen
 - **Nutzerprobe:** Im Chat „Songserie öffnen“ schreiben, das Fenster muss erscheinen.
 - **Alter Steuerdienst:** Auf Port 8790 läuft noch der alte Dienst. Das Fenster öffnet sich, zeigt aber erst nach dessen Neustart die neuen Tabs Songtext und Training.
+
+## Nachtrag N1 (12.12.2026)
+Der Nutzer hat bestätigt: „Songserie öffnen“ im Chat öffnet das Fenster. Nachweisstufe: **vom Nutzer bestätigt (Abgenommen)**.

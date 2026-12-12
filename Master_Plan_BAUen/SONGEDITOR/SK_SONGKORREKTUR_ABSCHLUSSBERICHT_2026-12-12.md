@@ -231,3 +231,12 @@ Teil V im Einzelnen:
 | Offen | Ergebnis von Probe 3 (Liedtext, Prüfurteil, KR-033, Ordner, `04_Stems`) und Korrektur-Probe „korrigiere den liedtext …“ |
 
 Laufstatus: `KI_Daten\Logs\laufstatus\chat_c94758cc7f54b3ca.json`.
+
+### 9b. Nachtrag 16:40
+| Schritt | Ergebnis |
+|---|---|
+| Probe 3 abgebrochen | „Automatisch“ wartete nur 900 s (M04) und wich auf qwen3:14b aus (allgemeiner Text „Asche der Ewigkeit“). Die Songkette wurde während Nachbesserung 1 abgebrochen; der Musikauftrag 1602 blieb ohne Ergebnis |
+| Codex-Eingriff | Codex hat in `auto_modell_pipe.py` ergänzt: `SONG_ZEITLIMIT_SEKUNDEN` 5400, Songlauf nur über die lokale Team-Pipe ohne Ausweichen, strengere Neu-/Folge-/Gesprächserkennung (Fragen, Ablehnungen, „nur Text“). Die Arbeit blieb wegen des Limits unvollendet und war nicht eingespielt |
+| Prüfung durch Claude | Diff gegen die Live-Fassung gelesen, kompiliert; Tests: SK 90/90, chatfolge 32, ma1 19, ma3 65, ma4 43, ue1 38, agentennetz 47, ap0103b 21, ap0103c 26, ap0104a 23, ap0104b 11, ap0201b 22, ap0309b 4, b1 79, universum_route 0 Fehler, bedeutungen 21, s4c 43, ersatzmodelle 19, ap0205_0206 32. **Eingespielt.** Sicherung der vorigen Live-Fassung: `auto_modell_pipe.py.vorCodexSK.live.bak` |
+| SK4 live bestätigt | Freier Chat-Song („erstelle jetzt das lied dazu …“): Musikauftrag „Chat 2026-12-12 1626 …“, Ordner `Songs\Song – Streetlight Dreams` mit WAV, Liedtext, Komposition, Prüfbericht und **`04_Stems` mit 4 Spuren** (Bass, Drums, Other, Vocals; htdemucs_ft). Status bis „Fertig“ |
+| Offen | Pyrokariden-Probe mit der neuen Fassung wiederholen (der Belegspeicher hat schon 152 Abschnitte) und danach die Korrektur-Probe |

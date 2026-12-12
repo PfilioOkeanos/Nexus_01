@@ -17,3 +17,25 @@
 ## Offen
 - Den alten Steuerdienst gezielt beenden (PID 23948, Befehlszeile `songserie_steuerung.py serve` geprüft), damit niemand im Task-Manager raten muss. Wartet auf die Zustimmung des Nutzers.
 - Vorschlag für später: Das Steuerfenster bekommt einen Knopf „Steuerprogramm neu starten“, damit der Task-Manager gar nicht nötig ist.
+
+## Nachtrag F2 – SE10 bei der Neu-Vertonung (Floranoiden)
+- **Befund:** „SE10 Neu-Vertonung fehlgeschlagen: URLError … WinError 10061“.
+- **Ursache:** `songserie._musik_api_erzeugen` schickte den Auftrag direkt an `127.0.0.1:8770`, ohne die Musik-API zu starten. Die API beendet sich nach 9 Minuten Leerlauf. Chat-Werkzeug und Agentenkette starten sie selbst, die Neu-Vertonung nicht.
+- **Behebung** in `Agenten/songserie.py` (Sicherung `.vorMusikStart.bak`): Neue Funktion `_musik_api_bereit()`. Sie nutzt denselben Startweg wie das Werkzeug (`musik_tool._api_starten`), es gibt keinen zweiten Startweg. Ein Startfehler meldet sich als „M1 …“ statt als Verbindungsfehler. Bei abweichender `SONGSERIE_MUSIK_API` (Tests) wird nichts gestartet.
+- **Test** `NEXUS/tests/songserie_musikstart_test.py`: 6/6.
+  - Start, Startfehler, fehlende Werkzeugdatei.
+  - Vertonung bricht mit M1 ab.
+  - Testmodus, echter Startweg vorhanden.
+- **Regression:**
+
+| Test | Ergebnis |
+|---|---|
+| songserie | 48/48 |
+| songserie_s1b | 80/80 |
+| songserie_s4 | 46/46 |
+| songserie_s4c | 43/43 |
+| nachtbetrieb | 14/14 |
+| songserie_fenster | 8/8 |
+
+- **Floranoiden:** Über „Song ändern“ mit der gespeicherten Änderung (Text unverändert) wieder eingereiht, Status `neu_vertonen`, Vorrang 1. Die Vertonung startet erst, wenn der Nutzer „Fortsetzen“ drückt.
+- **Hinweis:** Bei Tag versucht die Serie einen Fehler nicht von selbst erneut, nur im Nachtbetrieb (bis zu 2 Versuche).

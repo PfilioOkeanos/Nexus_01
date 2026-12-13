@@ -1,0 +1,1716 @@
+diff --git a/Musik_Pipeline/04_Skripte/musik_api.py b/Musik_Pipeline/04_Skripte/musik_api.py
+--- a/Musik_Pipeline/04_Skripte/musik_api.py
++++ b/Musik_Pipeline/04_Skripte/musik_api.py
+@@ -252,7 +252,9 @@
+         task = (antwort.get("data") or {}).get("task_id")
+         if not task:
+             raise HTTPException(500, f"ACE-Step: {antwort}")
+-        for _ in range(1800):
++        # SV2: Zeit für Kaltstart, Ausgabe und Antwort im 1800-s-Clientlimit lassen.
++        ende = time.monotonic() + 1050
++        while time.monotonic() < ende:
+             time.sleep(2)
+             res = self._post("/query_result", {"task_id_list": [task]})["data"][0]
+             if res["status"] == 2:
+@@ -265,6 +267,13 @@
+                     urllib.request.urlretrieve(self.basis + eintrag["file"], ziel)
+                     dateien.append(ziel)
+                 return dateien
++        # GPU_LOCK ist gehalten. Nur den eigenen Worker zurücksetzen.
++        if self.proc is not None:
++            self.stoppen()
++        elif self.fremd_pid:
++            pid, cmd = port_besitzer(ACE_PORT)
++            if pid == self.fremd_pid and "acestep" in cmd.lower() and str(ACE_ROOT).lower() in cmd.lower():
++                self.stoppen()
+         raise HTTPException(504, "ACE-Step: Zeitüberschreitung")
+ 
+     def stoppen(self):
+diff --git a/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie_hud.html b/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie_hud.html
+--- a/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie_hud.html
++++ b/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie_hud.html
+@@ -80,6 +80,7 @@
+ .chips{display:flex;flex-wrap:wrap;gap:6px}
+ /* S4b/E5: Klangrezepte als aufklappbare Kategorien */
+ .kb-kopf{display:flex;gap:8px;margin-bottom:6px}
++.stimmwahl{display:block;width:100%;max-width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;color:var(--frost);background:#091c28;margin:5px 0 10px}
+ .kb-kopf select{background:transparent;color:var(--frost);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+ .kb-kopf select option{background:#06121a}
+ .kb-kopf input{flex:1}
+@@ -268,6 +269,9 @@
+         <button aria-pressed="true" data-umfang="naechster">Nur nächster Song</button>
+         <button aria-pressed="false" data-umfang="alle">Alle folgenden Songs</button>
+       </div>
++      <label class="f" for="stimme">Gesangsstimme</label>
++      <select class="stimmwahl" id="stimme"></select>
++      <p class="unter">Die Auswahl steuert den Gesang über Klangvorgaben. Instrumentalstücke bleiben ohne Gesang.</p>
+       <div id="nur-naechster">
+         <label class="f" for="vorlieben">Vorlieben für den nächsten Song</label>
+         <textarea id="vorlieben" rows="3" maxlength="500" placeholder="z. B. ruhiger Anfang, Refrain zweistimmig, am Ende ein Breakdown mit Flüstern"></textarea>
+@@ -328,6 +332,9 @@
+ 
+     <div class="seite" id="s-songtext" role="tabpanel">
+       <div class="st-kopf"><h2 id="st-titel">Songtext</h2><button class="mini" id="st-laufend">Laufender Song</button></div>
++      <label class="f" for="st-auswahl">Auftrag und Lied</label>
++      <select id="st-auswahl" class="stimmwahl"><option value="">Lied auswählen …</option></select>
++      <label id="st-behalten-box" hidden><input type="checkbox" id="st-behalten"> Eigenen Text bei „Neu machen“ behalten</label>
+       <p class="st-status" id="st-status" aria-live="polite">Wähle unter „Spezies“ einen Song oder warte, bis der nächste Text entsteht.</p>
+       <div class="st-marken" id="st-marken" aria-label="Abschnitt an der Cursorstelle einfügen"><span class="lbl">Einfügen</span>
+         <button class="mini" data-marke="[intro]">Intro</button><button class="mini" data-marke="[verse]">Strophe</button>
+@@ -337,10 +344,12 @@
+       <div class="st-feld"><div class="nr" id="st-nr" aria-hidden="true">1</div>
+         <textarea id="st-text" maxlength="6000" spellcheck="true" aria-label="Liedtext" placeholder="Hier erscheint der Liedtext. Wörter einfach löschen oder überschreiben."></textarea></div>
+       <p class="unter" style="margin-top:6px">[verse], [chorus] usw. markieren Abschnitte und werden nicht gesungen. Alles in runden Klammern wird vor der Vertonung entfernt.</p>
++      <div id="st-stimmfeld" hidden><label class="f" for="st-stimme">Stimme für die Neuvertonung</label>
++        <select class="stimmwahl" id="st-stimme"></select></div>
+       <div class="st-knoepfe">
+         <button class="k gut" id="st-freigeben" hidden>Freigeben und vertonen</button>
+         <button class="k" id="st-speichern" hidden>Änderung merken</button>
+-        <button class="k gut" id="st-vorab" hidden>Als eigenen Text für diese Spezies speichern</button>
++        <button class="k gut" id="st-vorab" hidden>Vorab-Text speichern</button>
+         <button class="k" id="st-vorab-weg" hidden>Eigenen Text entfernen</button>
+         <button class="k gut" id="st-neu" hidden>Mit diesem Text neu vertonen</button>
+         <button class="k" id="st-bewerten" hidden>Song bewerten</button>
+@@ -393,6 +402,11 @@
+       </div>
+       <textarea id="au-text" rows="3" placeholder="Erstelle 3 Lieder über den Sommer …" style="margin-top:8px"></textarea>
+       <p class="unter">„Serie erstellen 3“ oder „Erstelle 3 Lieder“ plant drei Songs in einem Auftrag. „Erstelle mehrere Aufträge“ plant getrennte Aufträge. Ohne Zahl sind es drei, mit Titelliste zählt jeder Titel. Erst „Starten“ beginnt die Produktion.</p>
++      <button class="mini" id="au-vorab" aria-expanded="false" aria-controls="au-vorab-feld">Eigener Liedtext vorab · optional</button>
++      <div id="au-vorab-feld" hidden>
++        <label class="f" for="au-lied">Text für Lied 1 · weitere Texte im Reiter „Songtext“</label>
++        <textarea id="au-lied" rows="7" maxlength="6000" placeholder="[Strophe 1]"></textarea>
++      </div>
+       <textarea id="au-titel" rows="3" placeholder="Songtitel, einer je Zeile (nur bei eigenen Songs; optional bei einer Serie)" style="margin-top:8px"></textarea>
+       <div class="zeile" style="margin-top:8px"><button class="k gut" id="b-auftrag-neu">Auftrag anlegen</button></div>
+     </div>
+@@ -463,6 +477,8 @@
+   <p class="unter">Text und Klang anpassen. Der Song wird mit deinem Text neu vertont, die alte Fassung kommt nach „_ersetzt“.</p>
+   <label class="f" for="da-text">Liedtext</label>
+   <textarea id="da-text" rows="12" maxlength="6000"></textarea>
++  <label class="f" for="da-stimme">Gesangsstimme</label>
++  <select class="stimmwahl" id="da-stimme"></select>
+   <label class="f" for="da-stil">Klangwünsche (auf Deutsch)</label>
+   <input type="text" id="da-stil" maxlength="400" placeholder="leer = Klang bleibt; z. B. ruhiger, mehr Streicher, weibliche Stimme">
+   <label class="f">Länge</label><div class="schieber"><input type="range" id="da-sek" min="60" max="240" step="10"><output id="da-sek-w"></output></div>
+@@ -474,6 +490,13 @@
+ <script>
+ "use strict";
+ const $ = s => document.querySelector(s);
++const STIMMEN = {maennlich:"Männlich",bariton:"Bariton · tief und warm",tenor:"Tenor · hell",
++  weiblich:"Weiblich",alt:"Alt · tief und warm",sopran:"Sopran · hoch und klar",duett:"Duett · Mann und Frau",chor:"Gemischter Chor",
++  zufall:"Zufällig pro Lied",auto:"Komponist entscheidet"};
++for(const feld of document.querySelectorAll(".stimmwahl:not(#st-auswahl)")){
++  feld.add(new Option(feld.id==="stimme"?"Serienvorgabe übernehmen":"Bisherige Stimme beibehalten",""));
++  for(const [id,titel] of Object.entries(STIMMEN)) if(id!=="auto"||feld.id==="stimme") feld.add(new Option(titel,id));
++}
+ const FARBE = {vertont:"var(--jade)", vertont_maengel:"var(--ember)", in_arbeit:"var(--holo)", fehler:"var(--pulse)",
+   uebersprungen:"#2B4756", offen:"#16384A", neu_vertonen:"#9B7BFF", ueberarbeiten:"#2E6E86", wartet_auf_entscheidung:"var(--ember)"};
+ const STATUS_TEXT = {vertont:"fertig", vertont_maengel:"fertig, Mängel prüfen", in_arbeit:"in Arbeit", fehler:"Fehler",
+@@ -566,8 +589,11 @@
+     .map(([k,n])=>`<span class="${S.dienste[k]?"ok":""}">${n}</span>`).join("");
+   const vn = S.vorgaben_naechster||{}, va = S.vorgaben_alle||{};
+   const teile = [];
++  if(vn.stimme) teile.push("Nächste Stimme · "+STIMMEN[vn.stimme]);
++  if(va.stimme) teile.push("Serienstimme · "+STIMMEN[va.stimme]);
+   if(vn.vorlieben||vn.stil||vn.sekunden||vn.bpm) teile.push("Für den nächsten Song ist etwas vorgemerkt.");
+   if(va.stil||va.sekunden||va.bpm) teile.push(`Für alle: ${[va.stil?"Stil fest":"",va.sekunden?va.sekunden+" s":"",va.bpm?va.bpm+" BPM":""].filter(Boolean).join(", ")}.`);
++  teile.unshift("Auftrag „"+S.auftrag_id+"“"+(S.folgeanzahl?" · Alle folgenden Songs umfasst auch "+S.folgeanzahl+" Folgeauftrag/-aufträge.":""));
+   $("#vorgaben-stand").textContent = teile.join(" ");
+   ringZeichnen(); regelnZeichnen(); speziesZeichnen(false); uhr();
+ }
+@@ -695,6 +721,8 @@
+   $("#zuf-auto").checked=v.zufall>=0;
+   $("#zuf-zahl").value=String(v.zufall>=0?v.zufall:0);
+   $("#vorlieben").value = umfang==="naechster" ? (v.vorlieben||"") : "";
++  $("#stimme").options[0].textContent=umfang==="alle"?"Automatisch":"Serienvorgabe übernehmen";
++  $("#stimme").value=v.stimme||"";
+   $("#stil").value = v.stil||""; gewaehltesRezept = v.rezept||""; rezeptWahlZeigen(); rezepteZeichnen();
+   gewaehltesGenre = v.genre||null; genreWahlZeigen(); gewaehlteBausteine = (v.bausteine||[]).map(x=>({...x})); bausteinWahlZeigen();
+   REGLER["r-sekunden"].setzen(v.sekunden||0,true); REGLER["r-bpm"].setzen(v.bpm||0,true);
+@@ -734,11 +762,12 @@
+ }
+ $("#rz-suche").addEventListener("input", rezepteZeichnen);
+ $("#b-vorgaben").addEventListener("click", ()=>{
+-  const werte = {stil:$("#stil").value.trim(), sekunden:REGLER["r-sekunden"].wert, bpm:REGLER["r-bpm"].wert, rezept:gewaehltesRezept,
++  const werte = {stimme:$("#stimme").value, stil:$("#stil").value.trim(), sekunden:REGLER["r-sekunden"].wert, bpm:REGLER["r-bpm"].wert, rezept:gewaehltesRezept,
+                  genre:gewaehltesGenre||"", bausteine:gewaehlteBausteine};
+   werte.textplan=$("#zuf-text").value.trim();
+   werte.wechsel=$("#zuf-wechsel").value.trim();
+-  werte.zufall=$("#zuf-auto").checked ? Number($("#zuf-zahl").value) : -1;
++  if($("#zuf-auto").checked || umfang==="alle" || (S.vorgaben_naechster||{}).zufall!==undefined)
++    werte.zufall=$("#zuf-auto").checked ? Number($("#zuf-zahl").value) : -1;
+   if(umfang==="naechster") werte.vorlieben = $("#vorlieben").value.trim();
+   aktion("aendern", {aenderung:{art:"vorgaben", bereich:umfang, werte}}, umfang==="naechster" ? "Für den nächsten Song übernommen" : "Für alle folgenden Songs übernommen");
+ });
+@@ -761,14 +790,14 @@
+ function speziesZeichnen(scrollen){
+   const f = $("#filter").value.trim().toLowerCase(), ul=$("#spezies");
+   const liste = S.spezies.filter(s=>!f || s.name.toLowerCase().includes(f) || (s.titel||"").toLowerCase().includes(f));
+-  const schluessel = JSON.stringify([f, gewaehlt, S.vorrang, liste.map(s=>[s.name,s.status,s.titel,s.hat_song,s.note,s.bewertet,s.fehler])]);
++  const schluessel = JSON.stringify([f, gewaehlt, S.vorrang, liste.map(s=>[s.name,s.status,s.titel,s.hat_song,s.note,s.bewertet,s.fehler,s.stimmprofil])]);
+   if(ul.dataset.stand === schluessel && !scrollen) return; ul.dataset.stand = schluessel;
+   ul.innerHTML = "";
+   liste.forEach(s=>{
+     const li=document.createElement("li"); if(s.name===gewaehlt) li.className="gewaehlt";
+     const p=document.createElement("span"); p.className="punkt"; p.style.background=FARBE[s.status]||"#16384A";
+     const t=document.createElement("span"); t.className="t"; t.textContent = s.name + (S.vorrang.includes(s.name)?"  · vorgezogen":"");
+-    const sm=document.createElement("small"); sm.textContent = (STATUS_TEXT[s.status]||s.status) + (s.titel?` · „${s.titel}“`:"") + (s.note?` · deine Note ${s.note}`:(s.bewertet?` · bewertet: ${s.bewertet}`:"")) + (s.fehler?` · ${s.fehler}`:""); t.appendChild(sm);
++    const sm=document.createElement("small"); sm.textContent = (STATUS_TEXT[s.status]||s.status) + (s.titel?` · „${s.titel}“`:"") + (s.note?` · deine Note ${s.note}`:(s.bewertet?` · bewertet: ${s.bewertet}`:"")) + (s.stimmprofil?" · "+STIMMEN[s.stimmprofil]:"") + (s.fehler?` · ${s.fehler}`:""); t.appendChild(sm);
+     li.append(p,t);
+     const knopf=(text,fn,rot)=>{ const b=document.createElement("button"); b.className="mini"+(rot?" rot":""); b.textContent=text; b.addEventListener("click",fn); li.appendChild(b); };
+     const sp=(a,ok)=>()=>aktion("aendern",{aenderung:{art:"spezies", aktion:a, name:s.name}}, ok);
+@@ -800,7 +829,16 @@
+ async function auftraegeLaden(){
+   const r = await api("auftraege"), ul = $("#auftraege");
+   if(!r.ok){ ul.innerHTML = '<li class="leer"></li>'; ul.firstChild.textContent = (r.code?r.code+": ":"")+(r.grund||"Fehler"); return; }
++  const auswahl=$("#st-auswahl"), alt=auswahl.value;
+   const schluessel = JSON.stringify(r.auftraege); if(ul.dataset.stand === schluessel) return; ul.dataset.stand = schluessel;
++  auswahl.length=1;
++  for(const a of r.auftraege){
++    for(const x of a.titelwahl||[]){
++      auswahl.add(new Option(a.name+" · "+x.name+" · "+(STATUS_TEXT[x.status]||x.status)+(x.vorab?" · eigener Text":""), JSON.stringify([a.name,x.name])));
++    }
++    for(const w of a.werkbank||[]) auswahl.add(new Option(a.name+" · "+w.titel,JSON.stringify([a.name,w.titel,w.token])));
++  }
++  auswahl.value=alt; if(auswahl.selectedIndex<0) auswahl.selectedIndex=0;
+   ul.innerHTML = "";
+   const tab=document.querySelector('[data-seite="auftraege"]');
+   const fehlerzahl=r.auftraege.reduce((n,a)=>n+(a.probleme||[]).length,0);
+@@ -868,11 +906,11 @@
+   const knopf = $("#b-auftrag-neu");
+   knopf.disabled=true;
+   try {
+-    const r = await aktion("auftrag_anlegen",{name, art:$("#au-art").value, text, titel:$("#au-titel").value});
++    const r = await aktion("auftrag_anlegen",{name, art:$("#au-art").value, text, liedtext:$("#au-lied").value, titel:$("#au-titel").value});
+     if(r.ok){
+       meldung(r.name+" · "+r.songs+" Song(s)"+(r.anzahl_auftraege>1 ? " in "+r.anzahl_auftraege+" Aufträgen" : "")+
+         (r.aktiv ? " · Bereit zum Start" : " · Zum Start erst auswählen"));
+-      $("#au-name").value=""; $("#au-text").value=""; $("#au-titel").value=""; ersterStand=true; auftraegeLaden();
++      $("#au-name").value=""; $("#au-text").value=""; $("#au-titel").value=""; $("#au-lied").value=""; ersterStand=true; auftraegeLaden();
+     }
+   } finally { knopf.disabled=false; }
+ });
+@@ -1172,7 +1210,7 @@
+   const r = await api("song?name="+encodeURIComponent(name));
+   if(!r.ok){ meldung((r.code?r.code+": ":"")+r.grund, true); return; }
+   aeName = name; $("#da-titel").textContent = `Song ändern: ${r.titel || name}`;
+-  $("#da-text").value = r.liedtext || ""; $("#da-stil").value = "";
++  $("#da-text").value = r.liedtext || ""; $("#da-stil").value = ""; $("#da-stimme").value="";
+   $("#da-sek").value = Math.round(+r.sekunden || 180); $("#da-bpm").value = Math.round(+r.bpm || 120);
+   $("#da-sek-w").textContent = $("#da-sek").value+" s"; $("#da-bpm-w").textContent = $("#da-bpm").value+" BPM";
+   $("#d-aendern").showModal();
+@@ -1182,7 +1220,7 @@
+ $("#da-abbruch").addEventListener("click", ()=>$("#d-aendern").close());
+ $("#da-senden").addEventListener("click", async ()=>{
+   if(spielt===aeName){ audio.pause(); audio.removeAttribute("src"); audio.load(); }
+-  const r = await aktion("song_aendern", {name:aeName, liedtext:$("#da-text").value, stil:$("#da-stil").value.trim(),
++  const r = await aktion("song_aendern", {name:aeName, stimme:$("#da-stimme").value, liedtext:$("#da-text").value, stil:$("#da-stil").value.trim(),
+     sekunden:+$("#da-sek").value, bpm:+$("#da-bpm").value}, "Änderung gespeichert – der Song wird als Nächstes neu vertont");
+   if(r.ok){ $("#d-aendern").close(); if(S && !S.laeuft) meldung("Gespeichert. Drück „Fortsetzen“, dann wird der Song neu vertont."); }
+ });
+@@ -1198,7 +1236,9 @@
+     neu:a==="fertig", bewerten:a==="fertig", hoeren:a==="fertig"||(a==="chat"&&!!ST.chat&&!!ST.chat.hat_audio),
+     "cw-speichern":a==="chat", "cw-neu":a==="chat"};
+   Object.entries(z).forEach(([k,an])=>{ $("#st-"+k).hidden = !an; });
+-  $("#st-text").readOnly = !a || a==="in_arbeit";
++  $("#st-stimmfeld").hidden = !["chat","fertig"].includes(a);
++  $("#st-behalten-box").hidden=a!=="vorab";
++  $("#st-text").readOnly = !a || a==="in_arbeit" || a==="archiv";
+   $("#st-marken").hidden = !a || a==="in_arbeit";
+   $("#st-bew-text").hidden = !(a==="fertig" || a==="chat");
+   $("#st-bew-song").hidden = a!=="chat";
+@@ -1214,6 +1254,7 @@
+     else el.textContent = "Der Text ist fertig, die Serie wartet nicht. Änderungen bis zum Start der Vertonung werden übernommen.";
+     if(r.stil) el.title = "Klang: "+r.stil;
+   } else if(r.art==="in_arbeit") el.textContent = `Für ${r.name} schreiben die Agenten gerade den Text …`;
++  else if(r.art==="archiv") el.textContent="Fertiger Song. Zum Bearbeiten den Auftrag aktivieren.";
+   else if(r.art==="vorab") el.textContent = r.liedtext ? "Dein eigener Text – er ersetzt Songwriter und Prüfer für diese Spezies." :
+     "Noch kein Song. Schreib hier einen eigenen Text, dann vertont die Serie ihn statt eines Agententexts.";
+   else if(r.art==="fertig") el.textContent = "Fertiger Song. Ändere den Text und vertone neu, oder bewerte ihn, damit die Agenten lernen.";
+@@ -1223,10 +1264,29 @@
+     if(r.diagnose) el.textContent=r.diagnose;
+     if(v.startsWith("fehler")||r.diagnose) el.classList.add("wartet"); }
+ }
+-async function songtextLaden(name, erzwingen){
+-  const r = await api("songtext"+(name?"?name="+encodeURIComponent(name):""));
++$("#au-vorab").onclick=()=>{
++  const feld=$("#au-vorab-feld"); feld.hidden=!feld.hidden;
++  $("#au-vorab").setAttribute("aria-expanded",String(!feld.hidden));
++};
++$("#tab-songtext").addEventListener("click",auftraegeLaden);
++$("#st-auswahl").onchange=()=>{
++  if(!$("#st-auswahl").value) return;
++  if(ST.geaendert && !confirm("Ungespeicherte Änderungen verwerfen?")){ $("#st-auswahl").value=""; return; }
++  const [auftrag,name,token]=JSON.parse($("#st-auswahl").value);
++  if(token) return chatSongOeffnen(auftrag,{token});
++  ST.folgen=false; songtextLaden(name,true,auftrag);
++};
++let textAbruf=0;
++async function songtextLaden(name, erzwingen, auftrag=""){
++  const nr=++textAbruf;
++  const r = await api("songtext"+(name?"?name="+encodeURIComponent(name)+"&auftrag="+encodeURIComponent(auftrag):""));
++  if(nr!==textAbruf) return r;
+   if(!r.ok){ if(erzwingen){ $("#st-status").textContent = r.grund; ST={name:"",art:"",geaendert:false}; stKnoepfe(); } return r; }
+   const neu = r.name!==ST.name || r.art!==ST.art;
++  if(neu || erzwingen){
++    $("#st-stimme").value=""; $("#st-behalten").checked=!!r.behalten;
++    ST.auftrag=auftrag;
++  }
+   if(neu || erzwingen || !ST.geaendert){
+     if(neu || erzwingen || $("#st-text").value!==(r.liedtext||"")){ $("#st-text").value = r.liedtext||""; nummern(); }
+     ST.geaendert = false;
+@@ -1261,6 +1321,7 @@
+   const c = ST.chat; if(!c) return;
+   const r = await api(`chat/song?a=${encodeURIComponent(c.a)}&t=${encodeURIComponent(c.t)}`);
+   if(!r.ok){ $("#st-status").textContent = (r.code?r.code+": ":"")+r.grund; return; }
++  if(ST.chat!==c) return;
+   const neuerTon = c.audio_stand !== undefined && c.audio_stand !== r.audio_stand;
+   Object.assign(c, {stil_fehlt:r.stil_fehlt,hat_audio:r.hat_audio, audio_stand:r.audio_stand, vertonung:r.vertonung, titel:r.titel});
+   $("#st-cw-neu").textContent=r.stil_fehlt?"Klangstil ergänzen und vertonen":r.diagnose?"Vertonung erneut versuchen":"Mit diesem Text neu vertonen";
+@@ -1270,6 +1331,8 @@
+   stStatus(Object.assign({}, r, {art:"chat"})); stKnoepfe(); $("#st-cw-neu").disabled = r.vertonung==="laeuft" || r.vertonung==="stems";
+ }
+ function chatSongOeffnen(auftrag, w){
++  ++textAbruf;
++  $("#st-stimme").value="";
+   ST = {name:"", art:"chat", status:"", geaendert:false, gezeigtFuer:ST.gezeigtFuer, folgen:false, chat:{a:auftrag, t:w.token}};
+   reiter("songtext"); chatSongLaden(true);
+ }
+@@ -1283,7 +1346,7 @@
+ $("#st-cw-neu").addEventListener("click", async ()=>{ if(spielt==="chat:"+ST.chat.t){ audio.pause(); audio.removeAttribute("src"); audio.load(); }
+   const stil=ST.chat.stil_fehlt?prompt("Klangstil für diesen Liedtext","cinematic pop, warm piano, deep bass"):"";
+   if(stil===null) return;
+-  const r = await aktion("chat/vertonen", {stil,a:ST.chat.a, t:ST.chat.t, liedtext:$("#st-text").value}, "Vertonung gestartet – die alte Fassung bleibt unter _ersetzt");
++  const r = await aktion("chat/vertonen", {stimme:$("#st-stimme").value,stil,a:ST.chat.a, t:ST.chat.t, liedtext:$("#st-text").value}, "Vertonung gestartet – die alte Fassung bleibt unter _ersetzt");
+   if(r.ok){ ST.geaendert=false; chatSongLaden(false); } });
+ function songtextOeffnen(name){ ST.folgen=false; ST.geaendert=false; reiter("songtext"); songtextLaden(name, true); }
+ $("#st-laufend").addEventListener("click", ()=>{ ST.folgen=true; ST.geaendert=false; songtextLaden("", true); });
+@@ -1291,17 +1354,17 @@
+   if(r.ok){ ST.geaendert=false; songtextLaden(ST.folgen?"":ST.name); } });
+ $("#st-speichern").addEventListener("click", async ()=>{ const r = await aktion("freigeben",{name:ST.name, liedtext:$("#st-text").value, weiter:false}, "Änderung gemerkt");
+   if(r.ok) ST.geaendert=false; });
+-$("#st-vorab").addEventListener("click", async ()=>{ const r = await aktion("liedtext_vorab",{name:ST.name, liedtext:$("#st-text").value}, `Eigener Text für ${ST.name} gespeichert`);
++$("#st-vorab").addEventListener("click", async ()=>{ const r = await aktion("liedtext_vorab",{auftrag:ST.auftrag, behalten:$("#st-behalten").checked, name:ST.name, liedtext:$("#st-text").value}, `Eigener Text für ${ST.name} gespeichert`);
+   if(r.ok){ ST.geaendert=false; ST.hatVorab=true; stKnoepfe(); } });
+-$("#st-vorab-weg").addEventListener("click", async ()=>{ const r = await aktion("liedtext_vorab",{name:ST.name, liedtext:""}, "Eigener Text entfernt – die Agenten schreiben");
+-  if(r.ok) songtextLaden(ST.name, true); });
++$("#st-vorab-weg").addEventListener("click", async ()=>{ const r = await aktion("liedtext_vorab",{auftrag:ST.auftrag, name:ST.name, liedtext:""}, "Eigener Text entfernt – die Agenten schreiben");
++  if(r.ok) songtextLaden(ST.name, true, ST.auftrag); });
+ $("#st-neu").addEventListener("click", async ()=>{ if(spielt===ST.name){ audio.pause(); audio.removeAttribute("src"); audio.load(); }
+-  const r = await aktion("song_aendern",{name:ST.name, liedtext:$("#st-text").value}, "Gespeichert – der Song wird als Nächstes neu vertont");
++  const r = await aktion("song_aendern",{stimme:$("#st-stimme").value,name:ST.name, liedtext:$("#st-text").value}, "Gespeichert – der Song wird als Nächstes neu vertont");
+   if(r.ok){ ST.geaendert=false; if(S && !S.laeuft) meldung("Gespeichert. Drück „Fortsetzen“, dann wird der Song neu vertont."); } });
+ $("#st-bewerten").addEventListener("click", ()=>bewertenOeffnen(ST.name));
+ function songtextTakt(){
+   const e = S && S.entwurf, akt = S && S.aktuell;
+-  if(e && akt && e.spezies===akt.name && e.status==="wartet" && ST.gezeigtFuer!==e.spezies+e.bis){   // wartet: Fenster nach vorn holen
++  if(!ST.geaendert && ST.folgen && e && akt && e.spezies===akt.name && e.status==="wartet" && ST.gezeigtFuer!==e.spezies+e.bis){   // wartet: Fenster nach vorn holen
+     ST.gezeigtFuer = e.spezies+e.bis; ST.folgen = true; reiter("songtext"); songtextLaden("", true); meldung("Der Songtext wartet auf deine Freigabe"); return; }
+   if(ST.art==="chat"){ if(ST.chat && /^(laeuft|stems)$/.test(ST.chat.vertonung||"")) chatSongLaden(false); }
+   else if(ST.folgen && $("#s-songtext").classList.contains("an")) songtextLaden("");
+diff --git a/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie_steuerung.py b/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie_steuerung.py
+--- a/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie_steuerung.py
++++ b/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie_steuerung.py
+@@ -289,6 +289,8 @@
+             z = ma._serie(ea) if ea else {}
+             if a.get("chat"):
+                 a["werkbank"] = cw.werkbank_songs(z)
++            a["titelwahl"] = [{"name": x["name"], "status": x["status"], "vorab": bool(x.get("liedtext_nutzer"))}
++                              for x in z.get("spezies", []) if not a.get("chat")]
+             probleme = []
+             for i, s in enumerate(z.get("spezies", [])):
+                 if s.get("status") not in ("fehler", "nicht_vertont") and not str(s.get("cw_status", "")).startswith("fehler"):
+@@ -350,6 +352,13 @@
+             r.pop("warteschlange", None)
+         ma.speichern(r)
+         ss.ablage_sync()
++        if folgen := _folgen(r, jobs[0]):
++            z0 = ma._serie(jobs[0])
++            for folge_job in folgen:
++                zf = ma._serie(folge_job)
++                if zf.get("status") == "vorgeschlagen" and ss._vorgaben_uebertragen(z0, zf):
++                    zf.setdefault("protokoll", []).append(f"{_zeit()} SV30 Vorgaben vom Start-Auftrag übernommen")
++                    ma._serie_schreiben(folge_job, zf)
+         ergebnis = ss.fortsetzen(f"Start im Steuerfenster {_zeit()}")
+         if not ergebnis.get("ok"):
+             ma.speichern(vorher)
+@@ -370,6 +379,9 @@
+     name = str(d.get("name") or "")
+     if art == "anlegen":
+         text = str(d.get("text") or "").strip()
++        liedtext = str(d.get("liedtext") or "").strip()
++        if len(liedtext) > ss.LIEDTEXT_MAX:
++            return _fehler("SV10", f"Liedtext länger als {ss.LIEDTEXT_MAX} Zeichen")
+         plan = ma.stapel_plan(text, fenster=True)
+         if not plan and (kopf := ma.stapel_plan(name, fenster=True)):
+             plan, name = kopf, ""
+@@ -377,10 +389,10 @@
+                 plan["thema"] = text
+         aktiv = d.get("aktivieren", True) is not False
+         if plan:
+-            r = ma.stapel_anlegen(plan, name, d.get("titel"), aktiv, d.get("art") == "aporia")
++            r = ma.stapel_anlegen(plan, name, d.get("titel"), aktiv, d.get("art") == "aporia", liedtext_vorab=liedtext or None)
+         else:
+             r = ma.anlegen(name, text, "aporia" if d.get("art") == "aporia" else "frei",
+-                           titel=d.get("titel") or None, aktivieren=aktiv)
++                           titel=d.get("titel") or None, aktivieren=aktiv, liedtext_vorab=liedtext or None)
+     elif art == "aktivieren":
+         r = ma.aktivieren(name)
+     elif art == "umbenennen":
+@@ -412,11 +424,14 @@
+         wartend = len([d for d in os.listdir(ss._pfad("aenderungen")) if d.endswith(".json")])
+     except OSError:
+         wartend = 0
+-    return {"ok": True, "auftrag_id": os.path.basename(ss.AUSGABE), "status": z.get("status"), "laeuft": ss.laeuft(), "zaehler": zahl, "gesamt": len(z["spezies"]),
++    reg = _ma().laden()
++    aktiv = next((x for x in reg["auftraege"] if x["ordner"] == reg.get("aktiv")), None)
++    return {"ok": True, "folgeanzahl": len(_folgen(reg, aktiv)) if aktiv else 0, "auftrag_id": os.path.basename(ss.AUSGABE), "status": z.get("status"), "laeuft": ss.laeuft(), "zaehler": zahl, "gesamt": len(z["spezies"]),
+             "aktuell": ({"name": akt["name"], "gruppe": akt["gruppe"], "begonnen": akt.get("begonnen", ""),
+                          "vorgaben": akt.get("vorgaben") or {}} if akt else None),
+             "pause_angefordert": os.path.exists(ss._pfad("STOP")),
+             "spezies": [{"name": s["name"], "gruppe": s["gruppe"], "status": s["status"], "titel": s.get("titel", ""),
++                         "stimmprofil": s.get("stimmprofil", ""),
+                          "hat_song": bool(s.get("ordner") and _song_datei(s["ordner"])),
+                          "note": (s.get("bewertung") or {}).get("note"),
+                          "bewertet": ("gut" if (s.get("bewertung") or {}).get("gut") else "schlecht") if s.get("bewertung") else "",
+@@ -431,6 +446,42 @@
+             "zeit": _zeit()}
+ 
+ 
++def _sync_folgeauftraege(a):
++    """SV3: Aenderungen fuer 'Alle folgenden Songs', Regeln oder Einstellungen auch in wartende Folgeauftraege uebernehmen."""
++    art = a.get("art")
++    if not (art in ("regel_neu", "regel_weg", "einstellung") or (art == "vorgaben" and a.get("bereich") == "alle")):
++        return 0
++    try:
++        ma = _ma()
++        reg = ma.laden()
++        aktiv_ordner = reg.get("aktiv")
++        aktiv_job = next((x for x in reg["auftraege"] if x["ordner"] == aktiv_ordner), None)
++        if not aktiv_job or ma._abs(aktiv_ordner) != os.path.realpath(ss.AUSGABE):
++            return 0
++        quelle = ma._serie(aktiv_job)
++        ss.aenderung_anwenden(quelle, a)
++        n = 0
++        for job in _folgen(reg, aktiv_job):
++            if ma._laeuft(job):
++                continue
++            zj = ma._serie(job)
++            if zj.get("status") == "vorgeschlagen" and ss._vorgaben_uebertragen(quelle, zj):
++                zj.setdefault("protokoll", []).append(f"{_zeit()} SV30 Vorgaben synchronisiert")
++                ma._serie_schreiben(job, zj)
++                n += 1
++        return n
++    except (ValueError, KeyError, OSError) as ex:
++        raise ValueError(f"SV31 Vorgabenabgleich fehlgeschlagen: {ex}") from ex
++
++
++def _folgen(reg, job):
++    wartend = reg.get("warteschlange") or []
++    if wartend and wartend[0] == job["ordner"]:
++        return [x for x in reg["auftraege"] if x["ordner"] in wartend[1:] and not x.get("chat")]
++    return [x for x in reg["auftraege"] if job.get("stapel") and x.get("stapel") == job["stapel"]
++            and x.get("platz", 0) > job.get("platz", 0) and not x.get("chat")]
++
++
+ # ---------------------------------------------------------------- Aendern
+ def aendern(a):
+     if not isinstance(a, dict):
+@@ -442,8 +493,12 @@
+         ss.aenderung_anwenden(json.loads(json.dumps(z)), a, nur_pruefen=True)
+     except ValueError as e:
+         code, _, grund = str(e).partition(" ")
+-        return _fehler(code if code[:2] in ("SF", "SE", "TR", "KV") else "SF01", grund or str(e))
++        return _fehler(code if code[:2] in ("SF", "SE", "TR", "KV", "SV") else "SF01", grund or str(e))
+     ss.aenderung_einreichen(a)
++    try:
++        _sync_folgeauftraege(a)
++    except ValueError as ex:
++        return _fehler("SV31", str(ex))
+     if not ss.laeuft():   # niemand haelt den Zustand: sofort anwenden
+         ss.speichern(ss.laden())
+         return {"ok": True, "wirkt": "sofort"}
+@@ -524,8 +579,30 @@
+         return None
+ 
+ 
+-def songtext(name=""):
++def songtext(name="", auftrag=""):
+     """Text fuer das Songtext-Fenster: laufender Entwurf, Vorab-Text einer offenen Spezies oder Text eines fertigen Songs."""
++    ss.ablage_sync()
++    if auftrag:
++        ma = _ma()
++        reg = ma.laden()
++        a = ma._finden(reg, auftrag)
++        if not a:
++            return _fehler("SV11", f"Auftrag „{auftrag}“ unbekannt")
++        if ma._abs(a["ordner"]) != os.path.realpath(ss.AUSGABE):
++            z_ziel = ma._serie(a)
++            if not z_ziel or not z_ziel.get("spezies"):
++                return _fehler("SV11", f"Auftrag „{auftrag}“ hat keine Songs")
++            s = next((x for x in z_ziel["spezies"] if x["name"] == name), None) if name else z_ziel["spezies"][0]
++            if not s:
++                return _fehler("SF03", "Spezies unbekannt")
++            if s.get("ordner") and _song_datei(s["ordner"]):
++                if not os.path.realpath(s["ordner"]).startswith(ma._abs(a["ordner"]) + os.sep):
++                    return _fehler("SF08", "Songordner ungültig")
++                return {"ok": True, "art": "archiv", "name": s["name"], "titel": s.get("titel", ""),
++                        "liedtext": _cw()._liedtext(s["ordner"])[0], "auftrag": a["name"]}
++            return {"ok": True, "art": "vorab", "name": s["name"], "auftrag": a["name"], "titel": s.get("titel_nutzer", ""),
++                    "liedtext": s.get("liedtext_nutzer", ""), "behalten": bool(s.get("liedtext_behalten")),
++                    "status": s["status"], "text_halt": bool(z_ziel.get("text_halt"))}
+     e = entwurf_lesen()
+     z = ss.laden() or {}
+     akt = next((s for s in z.get("spezies", []) if s["status"] == "in_arbeit"), None)
+@@ -545,7 +622,7 @@
+     if s.get("ordner") and _song_datei(s["ordner"]):
+         return dict(song_lesen(name), art="fertig")
+     return {"ok": True, "art": "vorab", "name": name, "titel": s.get("titel_nutzer", ""), "liedtext": s.get("liedtext_nutzer", ""),
+-            "status": s["status"], "text_halt": bool(z.get("text_halt"))}
++            "behalten": bool(s.get("liedtext_behalten")), "status": s["status"], "text_halt": bool(z.get("text_halt"))}
+ 
+ 
+ def freigeben(d):
+@@ -570,8 +647,36 @@
+ 
+ 
+ def liedtext_vorab(d):
+-    return aendern({"art": "liedtext_vorab", "name": str(d.get("name") or ""), "liedtext": d.get("liedtext", ""),
+-                    "titel": d.get("titel", "")})
++    ss.ablage_sync()
++    if d.get("auftrag"):
++        try:
++            ss.vorab_pruefen(str(d.get("liedtext") or "").strip())
++        except ValueError as ex:
++            return _fehler(str(ex)[:4], str(ex)[5:])
++    a = {"art": "liedtext_vorab", "name": str(d.get("name") or ""), "liedtext": d.get("liedtext", ""),
++         "titel": d.get("titel", "")}
++    if "behalten" in d:
++        a["behalten"] = bool(d["behalten"])
++    auftrag = str(d.get("auftrag") or "").strip()
++    if auftrag:
++        ma = _ma()
++        reg = ma.laden()
++        job = ma._finden(reg, auftrag)
++        if not job:
++            return _fehler("SV11", f"Auftrag „{auftrag}“ unbekannt")
++        if ma._abs(job["ordner"]) != os.path.realpath(ss.AUSGABE):
++            if ma._laeuft(job):
++                return _fehler("AU02", "Der Auftrag läuft gerade")
++            zj = ma._serie(job)
++            try:
++                text = ss.aenderung_anwenden(zj, a)
++                zj.setdefault("protokoll", []).append(f"{_zeit()} Steuerfenster: {text}")
++                ma._serie_schreiben(job, zj)
++                return {"ok": True, "wirkt": "sofort"}
++            except ValueError as e:
++                code, _, grund = str(e).partition(" ")
++                return _fehler(code if code[:2] in ("SF", "SE", "SV") else "SF01", grund or str(e))
++    return aendern(a)
+ 
+ 
+ def texthalt(d):
+@@ -585,7 +690,7 @@
+ 
+ def song_aendern(d):
+     a = {"art": "song_aendern", "name": str(d.get("name") or ""), "liedtext": d.get("liedtext", "")}
+-    for k in ("stil", "sekunden", "bpm"):
++    for k in ("stil", "sekunden", "bpm", "stimme"):
+         if k in d:
+             a[k] = d[k]
+     return aendern(a)
+@@ -960,7 +1065,8 @@
+                 return self._audio(r["audio"])
+             return self._antwort(200 if r["ok"] else 404, r)
+         if pfad == "/api/songtext":
+-            return self._antwort(200, songtext(name))
++            auftrag = urllib.parse.parse_qs(abfrage).get("auftrag", [""])[0]
++            return self._antwort(200, songtext(name, auftrag))
+         if pfad == "/api/audio":
+             return self._audio(song_datei(name))
+         return self._antwort(404, _fehler("SF01", "unbekannter Pfad"))
+diff --git a/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie.py b/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie.py
+--- a/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie.py
++++ b/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie.py
+@@ -185,6 +185,24 @@
+ SPEZIES_AKTIONEN = ("naechster", "ueberspringen", "neu", "aufnehmen")
+ 
+ 
++STIMMEN = ("maennlich", "bariton", "tenor", "weiblich", "alt", "sopran", "duett", "chor")
++
++
++def vorab_pruefen(text):
++    if len(text) > LIEDTEXT_MAX:
++        raise ValueError(f"SV10 Liedtext länger als {LIEDTEXT_MAX} Zeichen")
++    if text and not re.search(r"[^\W_]", re.sub(r"\[[^\]]*\]", "", _pipe_modul().gesangstext(text)[0])):
++        raise ValueError("SV12 Nach Entfernen der Regie fehlt singbarer Text")
++
++
++def stimme_waehlen(wert):
++    if wert == "zufall":
++        return random.choice(STIMMEN)
++    if wert not in ("", "auto", *STIMMEN):
++        raise ValueError("SF02 Unbekannte Gesangsstimme")
++    return wert
++
++
+ def _vorgabe_werte(w):
+     """Geprueft und begrenzt; wirft ValueError (SF02) bei ungueltigen Werten."""
+     w = dict(w or {})
+@@ -195,6 +213,10 @@
+             if len(wert) > (1000 if feld == "textplan" else 120):
+                 raise ValueError("SF02 Textplan oder Übergang zu lang")
+             aus[feld] = wert
++    if "stimme" in w:
++        if w["stimme"] not in ("", "auto", "zufall", *STIMMEN):
++            raise ValueError("SF02 Unbekannte Gesangsstimme")
++        aus["stimme"] = w["stimme"]
+     if "zufall" in w:
+         if type(w["zufall"]) is not int or not -1 <= w["zufall"] <= 16:
+             raise ValueError("SF02 Zufall muss -1, 0 oder 1 bis 16 sein")
+@@ -502,7 +524,7 @@
+         text = str(a.get("liedtext") or "").strip()
+         if not text or len(text) > LIEDTEXT_MAX:
+             raise ValueError(f"SF02 Liedtext leer oder laenger als {LIEDTEXT_MAX} Zeichen")
+-        werte = _vorgabe_werte({k: a.get(k) for k in ("stil", "sekunden", "bpm") if k in a})
++        werte = _vorgabe_werte({k: a.get(k) for k in ("stil", "sekunden", "bpm", "stimme") if k in a})
+         if not nur_pruefen:
+             s["aenderung"] = dict(werte, liedtext=text, zeit=_zeit())
+             s["status"] = "neu_vertonen"
+@@ -594,13 +616,17 @@
+         text = str(a.get("liedtext") or "").strip()
+         if len(text) > LIEDTEXT_MAX:
+             raise ValueError(f"SF02 Liedtext laenger als {LIEDTEXT_MAX} Zeichen")
+-        titel = str(a.get("titel") or "").strip()[:80]
++        vorab_pruefen(text)
++        titel = str(a.get("titel") or s.get("titel_nutzer") or "").strip()[:80]
+         if not nur_pruefen:
+             if text:
+                 s["liedtext_nutzer"], s["titel_nutzer"] = text, titel
++                if "behalten" in a:
++                    s["liedtext_behalten"] = bool(a["behalten"])
+             else:
+                 s.pop("liedtext_nutzer", None)
+                 s.pop("titel_nutzer", None)
++                s.pop("liedtext_behalten", None)
+         return f"Vorab-Text {name}: {'gespeichert' if text else 'entfernt'}"
+     raise ValueError("SF01 unbekannte Aenderung")
+ 
+@@ -1141,10 +1167,10 @@
+     pflicht = []
+     if regeln:
+         pflicht.append("REGELN DES NUTZERS (für jeden Song):\n- " + "\n- ".join(regeln))
+-    regie = eigen.get("textplan", alle.get("textplan"))
++    regie = eigen.get("textplan") or alle.get("textplan")
+     if regie and not s.get("liedtext_nutzer"):
+         pflicht.append("TEXTPLAN für den Songwriter. Formuliere eigene, zum Thema passende Zeilen. Die Anweisungen selbst bleiben ungesungen.\n" + regie)
+-    wechsel = eigen.get("wechsel", alle.get("wechsel"))
++    wechsel = eigen.get("wechsel") or alle.get("wechsel")
+     if wechsel:
+         pflicht.append("ÜBERGANG für das Arrangement – " + wechsel)
+     if vorlieben:
+@@ -1296,14 +1322,17 @@
+     """Stil/Laenge/BPM: Vorgabe fuer diesen Song vor Vorgabe fuer alle; 0/leer = Komponist entscheidet."""
+     alle, eigen = z.get("vorgaben_alle") or {}, s.get("vorgaben") or {}
+     aus = {}
+-    for feld in ("stil", "sekunden", "bpm", "rezept", "genre", "bausteine"):   # MA4: + genre, bausteine
++    for feld in ("stil", "sekunden", "bpm", "rezept", "genre", "bausteine", "stimme"):   # MA4: + genre, bausteine
+         wert = eigen.get(feld) or alle.get(feld)
+         if wert:
+             aus[feld] = wert
+     for feld in ("textplan", "wechsel"):
+-        wert = eigen.get(feld, alle.get(feld))
++        wert = eigen.get(feld) or alle.get(feld)
+         if wert and not (feld == "textplan" and s.get("liedtext_nutzer")):
+             aus[feld] = wert
++    if aus.get("stimme") == "zufall":
++        aus["stimme"] = stimme_waehlen("zufall")
++        s.setdefault("vorgaben", {})["stimme"] = aus["stimme"]
+     if aus.get("stil"):   # S4b/E7: Stilwuensche des Nutzers auf Deutsch -> englische Tags fuer den Generator
+         aus["stil_nutzer"] = aus["stil"]
+         aus["stil"] = stil_englisch(aus["stil"])
+@@ -1421,6 +1450,7 @@
+ 
+ def _musik_api_erzeugen(stil, liedtext, sekunden, bpm):
+     """Vertonung ueber die Musik-API (/musik, ACE-Step) - derselbe Dienst wie in der Team-Pipe. -> Pfad der WAV."""
++    import urllib.error
+     import urllib.request
+     try:   # Sprachmodelle aus dem Grafikspeicher (Befund Nachtserie: zu wenig VRAM fuer ACE-Step)
+         spec = importlib.util.spec_from_file_location("serie_pipe_vram", os.path.join(HIER, "aporia_team_pipe.py"))
+@@ -1432,14 +1462,49 @@
+     daten = {"beschreibung": stil, "lyrics": liedtext, "sekunden": float(sekunden), "sprache_gesang": "de"}
+     if bpm:
+         daten["bpm"] = int(bpm)
+-    fehler = _musik_api_bereit()
+-    if fehler:
+-        raise RuntimeError(fehler)
+     op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+-    with op.open(urllib.request.Request(MUSIK_API + "/musik", data=json.dumps(daten).encode("utf-8"),
+-                                        headers={"Content-Type": "application/json"}), timeout=1800) as a:
+-        erg = json.loads(a.read())
+-    return erg["ergebnisse"][0]["datei"]
++    letzter_fehler = None
++    for versuch in range(2):
++        fehler = _musik_api_bereit()
++        if fehler:
++            if not versuch and "Startdatei fehlt" not in fehler:
++                time.sleep(2)
++                continue
++            raise RuntimeError(fehler)
++        try:
++            with op.open(urllib.request.Request(MUSIK_API + "/musik", data=json.dumps(daten).encode("utf-8"),
++                                                headers={"Content-Type": "application/json"}), timeout=1800) as a:
++                erg = json.loads(a.read())
++            wav = erg["ergebnisse"][0]["datei"]
++            daten_qc = {"art": "musik", "beschreibung": stil, "datei": wav}
++            if not os.environ.get("SONGSERIE_MUSIK_API"):
++                # Nur der lokale Musikdienst erhält den Zugang aus dem vorhandenen Werkzeug.
++                spec = importlib.util.spec_from_file_location("serie_qc", MUSIK_WERKZEUG)
++                tool = importlib.util.module_from_spec(spec)
++                spec.loader.exec_module(tool)
++                qc = tool._ruf("POST", "/studio/erfassen", daten_qc, 120)
++            else:
++                with op.open(urllib.request.Request(
++                        MUSIK_API + "/studio/erfassen", data=json.dumps(daten_qc).encode("utf-8"),
++                        headers={"Content-Type": "application/json"}), timeout=120) as qc_a:
++                    qc = json.loads(qc_a.read() or "{}")
++            if not isinstance(qc, dict) or "fehler" not in qc:
++                raise ValueError("SV23 Audio-Prüfung unvollständig")
++            if qc["fehler"]:
++                raise ValueError("SV23 Audio-QC: " + str(qc["fehler"])[:240])
++            if not _audio_vorhanden(wav):
++                raise ValueError("SV23 Audiodatei fehlt oder ist leer")
++            return wav
++        except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError, IndexError, RuntimeError) as ex:
++            if isinstance(ex, urllib.error.HTTPError) and ex.code < 500 and ex.code not in (408, 409, 429):
++                raise
++            letzter_fehler = ex
++            if versuch == 0:
++                time.sleep(2)
++                continue
++            raise
++    if letzter_fehler:
++        raise letzter_fehler
+ 
+ 
+ def _audio_vorhanden(pfad):
+@@ -1474,10 +1539,20 @@
+     sekunden = ae.get("sekunden") or k.get("sekunden") or 180
+     bpm = ae.get("bpm") or k.get("bpm") or 0
+     try:
+-        gesang = _pipe_modul().gesangstext(ae.get("liedtext", ""))[0]
++        modul = _pipe_modul()
++        if ae.get("stimme"):
++            ae["stimme"] = stimme_waehlen(ae["stimme"])
++            k["stil"] = stil
++            stil = modul.stimmprofil_anwenden(k, ae["stimme"])["stil"]
++        gesang = modul.gesangstext(ae.get("liedtext", ""))[0]
+         if not gesang:
+             raise ValueError("SQ01 Kein singbarer Text nach Entfernen der Regie")
+-        wav = erzeugen(stil, gesang, max(60, min(240, float(sekunden))), int(float(bpm or 0)) or None)
++        try:
++            wav = erzeugen(stil, gesang, max(60, min(240, float(sekunden))), int(float(bpm or 0)) or None)
++        except (ConnectionError, TimeoutError):
++            if erzeugen is _musik_api_erzeugen:
++                raise  # Produktion hat bereits einen begrenzten Wiederholungsversuch
++            wav = erzeugen(stil, gesang, max(60, min(240, float(sekunden))), int(float(bpm or 0)) or None)
+     except Exception as e:
+         s.update(status="fehler", fehler=f"SE10 Neu-Vertonung fehlgeschlagen: {type(e).__name__}: {str(e)[:160]}")
+         return "fehler"
+@@ -1524,7 +1599,7 @@
+     except OSError as e:
+         s.update(status="fehler", fehler=f"SE08 Ablage der Neu-Vertonung fehlgeschlagen: {e}")
+         return "fehler"
+-    s.update(ordner=ordner, titel=titel, stil=stil, bpm=bpm, refrain=_refrain(gesang), status="vertont", ersetzt=ziel_alt)
++    s.update(ordner=ordner, titel=titel, stil=stil, stimmprofil=k.get("stimmprofil", ""), bpm=bpm, refrain=_refrain(gesang), status="vertont", ersetzt=ziel_alt)
+     s.pop("aenderung", None)
+     _registrieren(z, s)
+     return "vertont"
+@@ -1589,13 +1664,17 @@
+         s.update(status="fehler", fehler=f"SE08 {e}")
+         return "fehler"
+     k = erg.get("komposition") or {}
+-    s.update(ordner=ordner, titel=erg.get("titel") or s["name"], stil=k.get("stil", ""), bpm=k.get("bpm", ""), genre=k.get("genre", ""), rezept=k.get("rezept", ""),
++    s.update(ordner=ordner, titel=erg.get("titel") or s["name"], stimmprofil=k.get("stimmprofil", ""), stil=k.get("stil", ""), bpm=k.get("bpm", ""), genre=k.get("genre", ""), rezept=k.get("rezept", ""),
+              refrain=_refrain(erg.get("liedtext")), urteil=erg.get("urteil"), versuche=s.get("versuche", 0) + 1)
+     if not erg["wav"] and (erg.get("urteil") == "BESTANDEN" or serie.get("trotz_maengel")):
+         # Nach dem letzten Mängelversuch nur noch begrenzte technische Wiederholungen.
+         grund = "Audiodatei fehlt oder ist leer" if wav else audio[:200] or "keine Audiodatei"
+         if not k.get("stil"):
+             grund = "Komposition fehlt – Klangstil ergänzen"
++        # Der Tageslauf wiederholt nur Ausfälle außerhalb des bereits wiederholten Werkzeugaufrufs.
++        if (k.get("stil") and erg.get("urteil") == "BESTANDEN" and not z.get("nachtbetrieb")
++                and (wav or audio.startswith(("Musik & Sound ausgefallen (Connection", "Musik & Sound ausgefallen (Timeout")))):
++            s["aenderung"] = {"liedtext": erg["liedtext"], "zeit": _zeit()}
+         s.update(status="fehler", fehler=f"SE09 Vertonung fehlgeschlagen: {grund}")
+         return "fehler"
+     if erg["wav"]:
+@@ -1639,6 +1718,39 @@
+                                                "kategorie": rezept["kategorie"], "stimmung": rezept["stimmung"]})
+     except (OSError, ValueError, KeyError, TypeError):
+         return {}
++
++
++def _vorgaben_uebertragen(quelle, ziel):
++    """SV3: Alle unter Eingreifen, Regeln und Einstellungen gesetzten Vorgaben verlustfrei auf den Folgeauftrag uebertragen."""
++    if not isinstance(quelle, dict) or not isinstance(ziel, dict):
++        return False
++    va = quelle.get("vorgaben_alle") or {}
++    bisher = ziel.get("sv_geerbt") or {}
++    neu = dict(bisher)
++    aenderung = False
++    alle = ziel.get("vorgaben_alle") or {}
++    for feld in ("stil", "sekunden", "bpm", "rezept", "genre", "bausteine", "textplan", "wechsel", "stimme", "zufall",
++                 "nachtbetrieb", "text_halt", "text_halt_minuten"):
++        betrieb = feld in ("nachtbetrieb", "text_halt", "text_halt_minuten")
++        von, nach = (quelle, ziel) if betrieb else (va, alle)
++        if feld not in von:
++            continue
++        if feld in nach and (betrieb or feld == "zufall" or nach[feld]) and nach[feld] != bisher.get(feld):
++            continue
++        if von[feld] != nach.get(feld):
++            nach[feld] = json.loads(json.dumps(von[feld]))
++            neu[feld] = json.loads(json.dumps(von[feld]))
++            aenderung = True
++    if "regeln" in va:
++        eigene = [r for r in alle.get("regeln", []) if r not in bisher.get("regeln", [])]
++        extra = [r for r in va["regeln"] if r and r not in eigene][:max(0, REGELN_MAX-len(eigene))]
++        if eigene + extra != alle.get("regeln", []):
++            alle["regeln"] = eigene + extra
++            neu["regeln"] = extra
++            aenderung = True
++    if aenderung:
++        ziel.update(vorgaben_alle=alle, sv_geerbt=neu)
++    return aenderung
+ 
+ 
+ def lauf(pipe_fabrik=_pipe, neu_erzeugen=None):
+@@ -1668,10 +1780,9 @@
+             folge = laden()
+             if not folge or folge.get("status") != "vorgeschlagen":
+                 return 1
+-            if (z.get("vorgaben_alle") or {}).get("zufall", -1) >= 0:
+-                folge.setdefault("vorgaben_alle", {}).setdefault("zufall", z["vorgaben_alle"]["zufall"])
++            uebernommen = _vorgaben_uebertragen(z, folge)
+             folge.update(bestaetigt_um=z["bestaetigt_um"], status="laeuft")
+-            folge["protokoll"].append(f"{_zeit()} nächster Auftrag im Stapel")
++            folge["protokoll"].append(f"{_zeit()} nächster Auftrag im Stapel" + (" (SV30 Vorgaben übernommen)" if uebernommen else ""))
+             speichern(folge)
+     finally:
+         _ABLAGE_FEST = fest
+@@ -1735,12 +1846,13 @@
+                 continue
+             naechster = z.get("vorgaben_naechster") or {}
+             _VF = ("vorlieben", "stil", "sekunden", "bpm", "rezept", "genre", "bausteine")   # MA4: + genre, bausteine
+-            _VF += ("textplan", "wechsel", "zufall")
++            _VF += ("textplan", "wechsel", "zufall", "stimme")
+             if any(naechster.get(k) for k in _VF) or "zufall" in naechster:   # S1b: gilt fuer genau diesen Song
+-                s["vorgaben"] = {k: v for k, v in naechster.items() if k in _VF and (v or k in ("zufall","textplan","wechsel"))}
++                s["vorgaben"] = {k: v for k, v in naechster.items() if k in _VF and (v or k == "zufall")}
+                 z["vorgaben_naechster"] = {}
+             eigen = s.get("vorgaben") or {}
+-            zufall = eigen.get("zufall", (z.get("vorgaben_alle") or {}).get("zufall", -1))
++            alle_vg = z.get("vorgaben_alle") or {}
++            zufall = eigen.get("zufall", alle_vg.get("zufall", -1))
+             if zufall >= 0 and not eigen.get("gewuerfelt"):
+                 try:
+                     plan = zufallsplan(zufall)
+@@ -1749,7 +1861,9 @@
+                     z["protokoll"].append(f"Zufallsauswahl fehlgeschlagen: {e}")
+                     speichern(z)
+                     return 1
+-                s["vorgaben"] = dict(eigen, **plan, gewuerfelt=True)
++                fest = {k: (eigen.get(k) or alle_vg.get(k)) for k in ("genre", "rezept", "bausteine", "textplan", "wechsel")
++                        if (eigen.get(k) or alle_vg.get(k))}
++                s["vorgaben"] = {**plan, **eigen, **fest, "gewuerfelt": True}
+             s["status"] = "in_arbeit"
+             s["begonnen"] = _zeit()
+             z["status"] = "laeuft"
+@@ -1758,9 +1872,14 @@
+             _banner()
+             t = time.time()
+             ergebnis = ein_song(z, s, pipe_fabrik)
+-            if ergebnis == "vertont" and s.get("liedtext_nutzer"):   # S4c: Vorab-Text verbraucht (ein „Neu machen“ nutzt wieder die Agenten)
+-                s.pop("liedtext_nutzer", None)
+-                s.pop("titel_nutzer", None)
++            if (ergebnis == "fehler" and not z.get("nachtbetrieb") and s.get("aenderung")
++                    and s.get("fehler", "").startswith("SE09") and not os.path.exists(_pfad("STOP"))):
++                z["protokoll"].append(f"{_zeit()} SE09 Nur die Vertonung erneut versuchen")
++                ergebnis = neu_vertonen(z, s, neu_erzeugen)
++            if ergebnis == "vertont" and s.get("liedtext_nutzer"):   # S4c: Vorab-Text verbraucht (sofern nicht behalten gewaehlt)
++                if not s.get("liedtext_behalten"):
++                    s.pop("liedtext_nutzer", None)
++                    s.pop("titel_nutzer", None)
+                 s["liedtext_vom_nutzer"] = True
+             z["protokoll"].append(f"{_zeit()} {s['name']}: {ergebnis} ({time.time() - t:.0f} s)")
+             z["protokoll"] = z["protokoll"][-200:]
+diff --git a/VERwaltungs_Zentrale/KI_Daten/Agenten/chat_werkbank.py b/VERwaltungs_Zentrale/KI_Daten/Agenten/chat_werkbank.py
+--- a/VERwaltungs_Zentrale/KI_Daten/Agenten/chat_werkbank.py
++++ b/VERwaltungs_Zentrale/KI_Daten/Agenten/chat_werkbank.py
+@@ -291,6 +291,12 @@
+     if not stil and song(d.get("a"), d.get("t")).get("stil_fehlt"):
+         return _fehler("CW02", "Bitte zuerst einen Klangstil eintragen")
+     ss = ss or _modul("cw_songserie", os.path.join(HIER, "songserie.py"))
++    stimme = d.get("stimme", "")
++    if stimme:
++        try:
++            stimme = ss.stimme_waehlen(stimme)
++        except ValueError as ex:
++            return _fehler("CW02", str(ex))
+     try:
+         serie_laeuft = bool(ss.laeuft())
+     except Exception:
+@@ -304,7 +310,7 @@
+ 
+     def arbeit():
+         try:
+-            s2 = dict(s, gruppe=s.get("gruppe") or "Songs", aenderung={"liedtext": text, "zeit": _zeit(), "stil": stil})
++            s2 = dict(s, gruppe=s.get("gruppe") or "Songs", aenderung={"liedtext": text, "zeit": _zeit(), "stil": stil, "stimme": stimme})
+             with _AUSGABE_SPERRE:
+                 alt = ss.AUSGABE
+                 ss.AUSGABE = ma._abs(a["ordner"])
+@@ -320,7 +326,7 @@
+                 ziel["cw_status"] = f"fehler: CW06 {s2.get('fehler') or 'Vertonung fehlgeschlagen'}"[:300]
+             else:
+                 ziel.pop("hinweis", None)
+-                ziel.update(ordner=s2["ordner"], status="vertont", cw_status="stems")
++                ziel.update(ordner=s2["ordner"], stimmprofil=s2.get("stimmprofil", ""), status="vertont", cw_status="stems")
+                 ma._serie_schreiben(a, z2)
+                 alt_b = os.path.join(s2.get("ersetzt") or "", "bewertungen.jsonl")
+                 if s2.get("ersetzt") and os.path.isfile(alt_b):   # Bewertungen der alten Fassung bleiben beim Song
+diff --git a/VERwaltungs_Zentrale/KI_Daten/Agenten/aporia_team_pipe.py b/VERwaltungs_Zentrale/KI_Daten/Agenten/aporia_team_pipe.py
+--- a/VERwaltungs_Zentrale/KI_Daten/Agenten/aporia_team_pipe.py
++++ b/VERwaltungs_Zentrale/KI_Daten/Agenten/aporia_team_pipe.py
+@@ -102,6 +102,8 @@
+         roh = m.get("content") if isinstance(m.get("content"), str) else ""
+         lt = re.search(r"^## Liedtext \([^\n]*\n(.*?)(?=^## |^</?details>|\Z)", roh, re.S | re.M)
+         ko = re.search(r"^## Komposition \([^\n]*\n(.*?)(?=^## |^</?details>|\Z)", roh, re.S | re.M)
++        if lt and not ko and "Der Komponist hat keine verwertbare Komposition" in roh:
++            return {"fehler": "SF02 Komposition fehlt"}
+         if not (lt and ko):
+             continue
+         stil = re.search(r"\*\*Stil:\*\*\s*(.+)", ko.group(1))
+@@ -159,36 +161,165 @@
+     return aus
+ 
+ 
++def _stil_text(val):
++    if isinstance(val, list):
++        return ", ".join(str(x).strip() for x in val if str(x).strip())
++    if isinstance(val, str):
++        return val.strip()
++    return ""
++
++
+ def _komposition(roh):
+-    """JSON des Komponisten pruefen und in die Grenzen von musik_erzeugen bringen; ungueltig -> None (M5)."""
+-    # Begleittext und mehrere JSON-Blöcke getrennt lesen. Nur vollständige Objekte mit Stil akzeptieren.
++    """JSON des Komponisten pruefen und in die Grenzen von musik_erzeugen bringen; ungueltig -> None (M5).
++    SV2 (13.12.2026): akzeptiert auch stil als Liste, tempo/laenge-Aliase und reine rezept/genre-Objekte."""
+     decoder = json.JSONDecoder(strict=False)
+     text = str(roh or "")[:64000]
++    k = None
+     for treffer in list(re.finditer(r"\{", text))[:64]:
+         try:
+-            k, _ = decoder.raw_decode(text, treffer.start())
++            cand, _ = decoder.raw_decode(text, treffer.start())
+         except (ValueError, RecursionError):
+             continue
+-        if isinstance(k, dict) and isinstance(k.get("stil"), str) and k["stil"].strip():
++        if not isinstance(cand, dict):
++            continue
++        for key in ("song", "music"):
++            if isinstance(cand.get(key), dict):
++                cand = {**cand, **cand[key]}
++        if not cand.get("genre") and isinstance(cand.get("genres"), (str, list)):
++            cand["genre"] = cand["genres"]
++        stil_c = _stil_text(cand.get("stil"))
++        rz_c = str(cand.get("rezept") or cand.get("recipe") or "").strip()
++        ge_c = cand.get("genre") or ((cand.get("genres") or {}).get("recommended") if isinstance(cand.get("genres"), dict) else "")
++        kb_c = cand.get("klangbausteine")
++        inst_c = _stil_text(cand.get("instrumente") or cand.get("stimmung"))
++        if stil_c or (re.search(r"\bKR-[A-Z]?\d{1,4}\b", rz_c, re.I)) or ge_c or (isinstance(kb_c, list) and kb_c) or inst_c:
++            k = cand
+             break
++    if not k:
++        return None
++    rz_roh = str(k.get("rezept") or k.get("recipe") or "").strip()
++    rz_m = re.search(r"\b(KR-[A-Z]?\d{1,4})\b", rz_roh, re.I)
++    rezept = rz_m.group(1).upper() if rz_m else rz_roh[:20]
++    genre_roh = k.get("genre")
++    if not genre_roh and isinstance(k.get("genres"), dict):
++        rec = k["genres"].get("recommended")
++        if isinstance(rec, str):
++            genre_roh = rec
++        elif isinstance(rec, list) and rec:
++            genre_roh = str(rec[0] or "")
++    elif isinstance(genre_roh, list):
++        genre_roh = "+".join(str(x).strip() for x in genre_roh[:2] if str(x).strip())
++    genre = str(genre_roh or "").strip()[:80]
++    bausteine, katalog = [], None
++    for b in (k.get("klangbausteine") if isinstance(k.get("klangbausteine"), list) else []):
++        if isinstance(b, dict) and str(b.get("baustein") or "").strip():
++            bausteine.append({"abschnitt": str(b.get("abschnitt") or "alle").strip()[:30], "baustein": str(b.get("baustein") or "").strip()[:40]})
++        elif isinstance(b, str) and b.strip():
++            try:
++                if katalog is None:
++                    kw = _wissen_modul()
++                    katalog = kw.klangbausteine()
++                name = kw.baustein(b.strip().replace("_", " "), katalog).get("Klangart")
++                if name:
++                    bausteine.append({"abschnitt": "alle", "baustein": name})
++            except (ImportError, OSError, AttributeError, ValueError):
++                continue
++    bausteine = bausteine[:16]
++    stil = _stil_text(k.get("stil"))
++    if not stil:
++        tags = ""
++        if rezept:
++            try:
++                tags = _stil_text((_wissen_modul().rezept(rezept) or {}).get("ace_tags"))
++            except (OSError, KeyError, ValueError, ImportError, AttributeError):
++                pass
++        teile = [_stil_text(k.get("stimmung")), _stil_text(k.get("instrumente")),
++                 genre.replace("_", " ").replace("+", ", ") if genre else "",
++                 ", ".join(b["baustein"].lower() for b in bausteine),
++                 tags or ("expressive melodic arrangement" if rezept and not genre else "")]
++        stil = ", ".join(t for t in teile if t).strip()
++    if not stil:
++        return None
++    bpm_roh = k.get("bpm") if k.get("bpm") not in (None, "") else k.get("tempo")
++    bpm = 0
++    try:
++        bpm = int(float(bpm_roh or 0))
++    except Exception:
++        m_bpm = re.search(r"\b(\d{2,3})\b", str(bpm_roh or ""))
++        if m_bpm:
++            bpm = int(m_bpm.group(1))
++    sek_roh = next((k.get(f) for f in ("sekunden", "laenge", "länge", "duration") if k.get(f) not in (None, "")), 180)
++    sek = 180.0
++    try:
++        sek = float(sek_roh or 180)
++    except Exception:
++        m_mmss = re.search(r"(\d{1,2})\s*:\s*(\d{2})", str(sek_roh or ""))
++        if m_mmss:
++            sek = int(m_mmss.group(1)) * 60 + int(m_mmss.group(2))
++        else:
++            m_sek = re.search(r"\b(\d{2,3})\b", str(sek_roh or ""))
++            if m_sek:
++                sek = float(m_sek.group(1))
++    lyr_roh = k.get("lyrics")
++    if isinstance(lyr_roh, dict):
++        lyrics = "\n\n".join(f"[{sec}]\n{val}" for sec, val in lyr_roh.items() if str(val or "").strip()).strip()[:6000]
+     else:
+-        return None
+-    try:
+-        bpm = int(float(k.get("bpm") or 0))
+-    except Exception:
+-        bpm = 0
+-    try:
+-        sek = float(k.get("sekunden") or 180)
+-    except Exception:
+-        sek = 180.0
+-    return {"stil": k["stil"].strip()[:400], "bpm": bpm if 30 <= bpm <= 300 else 0,
+-            "sekunden": max(60.0, min(240.0, sek)), "lyrics": str(k.get("lyrics") or "").strip()[:6000],
++        lyrics = str(lyr_roh or "").strip()[:6000]
++    return {"titel": str(k.get("titel") or k.get("title") or "")[:120], "stil": stil[:400], "bpm": bpm if 30 <= bpm <= 300 else 0,
++            "sekunden": max(60.0, min(240.0, sek)), "lyrics": lyrics,
+             "arrangement": k.get("arrangement") if isinstance(k.get("arrangement"), list) else [],
+-            "prompt_de": str(k.get("prompt_de") or "").strip()[:4000], "genre": str(k.get("genre") or "").strip()[:80],
+-            "rezept": str(k.get("rezept") or "").strip()[:20], "stimme": str(k.get("stimme") or "").strip()[:20],
+-            "klangbausteine": [{"abschnitt": str(b.get("abschnitt") or "").strip()[:30], "baustein": str(b.get("baustein") or "").strip()[:40]}
+-                               for b in (k.get("klangbausteine") if isinstance(k.get("klangbausteine"), list) else [])
+-                               if isinstance(b, dict) and str(b.get("baustein") or "").strip()][:16]}
++            "prompt_de": str(k.get("prompt_de") or "").strip()[:4000], "genre": genre,
++            "rezept": rezept, "stimme": str(k.get("stimme") or "").strip()[:20],
++            "klangbausteine": bausteine}
++
++
++def _komposition_rueckfall(auftrag_text, vg=None, klang=None, r_genutzt=None):
++    """SV2: deterministische gueltige Komposition aus Vorgaben, Klangwuenschen oder serien_vorschlag()."""
++    vg = vg if isinstance(vg, dict) else {}
++    klang = klang if isinstance(klang, dict) else {}
++    rezept = str(vg.get("rezept") or klang.get("rezept") or "").strip().upper()
++    genre = str(vg.get("genre") or klang.get("genre") or "").strip()
++    stil = str(vg.get("stil") or "").strip()
++    bpm = int(float(vg.get("bpm") or 0)) if str(vg.get("bpm") or "").strip() else 0
++    sek = float(vg.get("sekunden") or 180.0) if str(vg.get("sekunden") or "").strip() else 180.0
++    bausteine = list(vg.get("bausteine") or [])
++    if not bausteine and klang.get("bausteine"):
++        bausteine = [{"abschnitt": "alle", "baustein": b} for b in klang["bausteine"][:16]]
++    if not stil and rezept:
++        try:
++            rz = _wissen_modul().rezept(rezept)
++            stil = ", ".join(rz.get("ace_tags") or []) or rz.get("name", rezept)
++            if not bpm and rz.get("bpm"):
++                lo, hi = (rz["bpm"] + [0, 0])[:2]
++                if lo and hi:
++                    bpm = (lo + hi) // 2
++        except Exception:
++            pass
++    if not stil and not rezept and not genre:
++        try:
++            rz = _wissen_modul().serien_vorschlag(str(auftrag_text or "")[:3000], list(r_genutzt or []))
++            rezept = rz.get("id", "")
++            stil = ", ".join(rz.get("ace_tags") or []) or rz.get("name", "")
++            if not bpm and rz.get("bpm"):
++                lo, hi = (rz["bpm"] + [0, 0])[:2]
++                if lo and hi:
++                    bpm = (lo + hi) // 2
++        except Exception:
++            pass
++    if not stil and genre:
++        try:
++            g = _genre_modul()
++            r = g.aufloesen(genre, g.laden())
++            stil = g.stil_text(r, "")
++        except Exception:
++            stil = genre.replace("_", " ").replace("+", ", ")
++    if not stil:
++        stil = "cinematic electronic, atmospheric synth, warm bass, expressive natural vocals"
++    return {"stil": stil[:400], "bpm": bpm if 30 <= bpm <= 300 else 110,
++            "sekunden": max(60.0, min(240.0, sek)), "lyrics": "",
++            "arrangement": [], "prompt_de": "", "genre": genre,
++            "rezept": rezept, "stimme": str(vg.get("stimme") or "maennlich"),
++            "klangbausteine": bausteine[:16], "komposition_quelle": "SV22 Rückfall"}
+ 
+ 
+ # ---------------------------------------------------------------- S4a (12.12.2026): Gesangstext und Stimmart
+@@ -232,6 +363,34 @@
+ 
+ _WEIBL_RE = re.compile(r"\b(female|woman|women|girl|soprano|mezzo|diva|feminine)\b", re.I)
+ _MAENNL_RE = re.compile(r"\b(male|man|men|baritone|tenor|masculine|bass vocals?)\b", re.I)
++
++
++STIMMPROFILE = {
++    "maennlich": ("maennlich", "expressive male lead vocals"),
++    "bariton": ("maennlich", "deep warm male baritone vocals"),
++    "tenor": ("maennlich", "bright male tenor vocals"),
++    "weiblich": ("weiblich", "expressive female lead vocals"),
++    "alt": ("weiblich", "warm low female contralto vocals"),
++    "sopran": ("weiblich", "clear high female soprano vocals"),
++    "duett": ("mehrstimmig", "male and female vocal duet"),
++    "chor": ("mehrstimmig", "mixed choir vocals"),
++}
++
++
++def stimmprofil_anwenden(k, profil, pflicht=()):
++    if profil not in STIMMPROFILE:
++        return k
++    art, tag = STIMMPROFILE[profil]
++    # Nur widersprechende Gesangstags entfernen, Instrumente und Klangbausteine erhalten.
++    tags = [x.strip() for x in str(k.get("stil") or "").split(",") if x.strip()]
++    rest = [x for x in tags if not (_MAENNL_RE.search(x) or _WEIBL_RE.search(x)
++            or re.search(r"\b(choir|duet|contralto|vocals?|singer|instrumental|gesang|stimme)\b", x, re.I))]
++    fest = [tag, *pflicht]
++    if len(", ".join(fest)) > 400:
++        raise ValueError("Stimme und Klangbausteine überschreiten 400 Zeichen")
++    k.update(stimme=art, stimmprofil=profil, stil=_baustein_stil(", ".join(rest), fest))
++    k.pop("stimme_hinweis", None)
++    return k
+ 
+ 
+ def _stimme_angleichen(k):
+@@ -314,7 +473,7 @@
+     k = dict(komposition)
+     stil = str(vorgaben.get("stil") or "").strip()
+     if stil:   # S4b: Wunsch des Nutzers zuerst, Rezept-/Komponisten-Tags danach (statt ersetzt)
+-        rest = [x.strip() for x in str(k.get("stil") or "").split(",") if x.strip()] if k.get("klang_quelle") else []
++        rest = [x.strip() for x in str(k.get("stil") or "").split(",") if x.strip()]
+         k["stil"] = ", ".join(dict.fromkeys([x.strip() for x in stil.split(",") if x.strip()] + rest))[:400]
+         w, m = bool(_WEIBL_RE.search(stil)), bool(_MAENNL_RE.search(stil))
+         if w or m:   # ausdruecklicher Stimmwunsch des Nutzers bestimmt die Stimmart
+@@ -495,7 +654,8 @@
+         lt = re.search(r"^## Liedtext \([^\n]*\n(.*?)(?=^## |^</?details>|\Z)", roh, re.S | re.M)
+         pb = re.search(r"^## Prüfbericht Liedtext \([^\n]*\n(.*?)(?=^## |^</?details>|\Z)", roh, re.S | re.M)
+         ma = re.search(r"\*\*Musikauftrag:\*\*\s*`([^`]+)`", roh)
+-        return {"auftrag": str(auftrag or ""), "liedtext": lt.group(1).strip() if lt else "",
++        return {"auftrag": str(auftrag or ""), "liedtext": lt.group(1).split("> ⚠️ Der Komponist")[0].strip() if lt else "",
++                "bestanden": bool(pb and re.search(r"\bBESTANDEN\b", pb.group(1), re.I) and not re.search(r"Prüfurteil zum Liedtext:|NICHT\s+BESTANDEN", roh, re.I)),
+                 "maengel": pb.group(1).strip()[:6000] if pb else "", "musikauftrag": ma.group(1) if ma else "",
+                 "frei": "Freier Musikauftrag" in roh or "ohne APORIA-Bezug" in roh, "titel": _refrain_titel(lt.group(1) if lt else "")}
+     return None
+@@ -512,6 +672,9 @@
+ def _klang_vorgaben_block(vg):
+     """MA4: feste Klangvorgaben fuer den Komponisten-Auftrag (leer, wenn keine)."""
+     z = []
++    if vg.get("stimme") in STIMMPROFILE:
++        art, tag = STIMMPROFILE[vg["stimme"]]
++        z.append(f"- Gesang verbindlich: {tag} (stimme: {art})")
+     if vg.get("rezept"):
+         z.append(f"- Klangrezept: {vg['rezept']} (trage es in \"rezept\" ein)")
+     if vg.get("genre"):
+@@ -1644,7 +1807,10 @@
+             liedtext = _abschnitt(lied, "Liedtext") or lied
+             erg["titel"] = _songtitel(lied)
+             if nutzertext:   # S4c: Nutzertext wird nicht umgeschrieben, nur Regie entfernt
+-                liedtext = gesangstext(liedtext)[0] or liedtext
++                liedtext = gesangstext(nutzertext)[0]
++                if not liedtext or len(nutzertext) > 6000:
++                    grund = "SV10 Liedtext zu lang" if len(nutzertext) > 6000 else "SV12 Kein singbarer Text"
++                    return antwort([grund], "NICHTS")
+             else:
+                 liedtext = await self._lektorieren(liedtext, auftrag_text, daten, emitter, buch, verlauf, erg)
+             nachbesserungen = serie.get("nachbesserungen", self.valves.NETZ_NACHBESSERUNGEN)
+@@ -1732,14 +1898,22 @@
+             except (OSError, ImportError, AttributeError, UnicodeError) as e:
+                 verlauf.append(f"KB2 Detailrezepte nicht verfügbar ({type(e).__name__})")
+         komposition, k_fehler = None, ""
++        vg_k = serie.get("vorgaben") if isinstance(serie.get("vorgaben"), dict) else {}
++        reparatur_kurz = (
++            "Reparatur M5: Antworte AUSSCHLIESSLICH mit genau EINEM flachen JSON-Objekt (kein Text, kein Markdown, keine Arrays bei stil):\n"
++            '{"stil": "english comma separated tags", "bpm": 120, "sekunden": 180, "genre": "optional_id", "rezept": "KR-001", "stimme": "maennlich"}\n\n'
++            f"Auftrag (kurz): {auftrag_text[:1200]}\n"
++            + (f"{kv_block}\n" if kv_block else "")
++            + (f"Klangwunsch: {klang.get('rezept', '')} {klang.get('genre', '')}\n" if klang.get("rezept") or klang.get("genre") else "")
++            + "Lass lyrics, prompt_de und arrangement weg."
++        )
+         for versuch in range(2):
+             try:
+-                auftrag = k_auftrag if not versuch else k_auftrag + (
+-                    "\n\nReparatur M5: Liefere nur ein kurzes gültiges JSON-Objekt mit stil (englische Klang-Tags), "
+-                    "bpm und sekunden (Zahlen), genre, rezept und stimme. Keine Markdown-Blöcke, keine Kommentare. "
+-                    "Lass lyrics, prompt_de und arrangement weg. Der vorhandene Liedtext wird direkt übernommen.")
++                auftrag = k_auftrag if not versuch else reparatur_kurz
+                 roh, dt = await self._song_agent(erg, "komponist", ko, auftrag)
+                 komposition = _komposition(roh)
++                if komposition:
++                    verlauf.append("SV20 Kompositionsdaten normalisiert und geprüft.")
+                 buch.append([len(buch) + 1, ko, "Komposition (Stil, Tempo, Länge, Arrangement)",
+                              "erledigt" if komposition else "M5 kein gültiges JSON", dt])
+                 verlauf.append(f"### Komponist ({ko}) Versuch {versuch + 1}\n{roh}")
+@@ -1751,7 +1925,26 @@
+                 k_fehler = type(e).__name__
+                 buch.append([len(buch) + 1, ko, "Komposition", f"ausgefallen ({k_fehler})", 0])
+                 break
+-        if komposition and (instr or not komposition.get("lyrics")):
++        if not komposition and not ohne_vertonung:
++            ersatz_ko = next((z for z in self._ersatzkette(ko) if "coder" in z.lower()), None)
++            if ersatz_ko:
++                try:
++                    roh, dt = await self._song_agent(erg, "komponist", ersatz_ko, reparatur_kurz)
++                    komposition = _komposition(roh)
++                    if komposition:
++                        komposition["lyrics"] = ""
++                    buch.append([len(buch) + 1, ersatz_ko, "SV21 Komposition Ersatzmodell",
++                                 "erledigt" if komposition else "M5 kein gültiges JSON", dt])
++                    verlauf.append(f"### Komponist Ersatz ({ersatz_ko})\n{roh}")
++                except Exception as e:
++                    buch.append([len(buch) + 1, ersatz_ko, "SV21 Komposition Ersatzmodell", f"ausgefallen ({type(e).__name__})", 0])
++            if not komposition:
++                r_g = [str(x) for x in (serie.get("rezepte_genutzt") or [])]
++                komposition = _komposition_rueckfall(auftrag_text, vg_k, klang, r_g)
++                erg.setdefault("songherkunft", {})["komponist"] = {"modell": "SV22", "quelle": "Klangwissen"}
++                buch.append([len(buch) + 1, "Code-Rückfall", "SV22 Komposition aus Vorgaben/Klangwissen", "erledigt", 0])
++                verlauf.append(f"### Komponist Rückfall (SV22)\n{json.dumps(komposition, ensure_ascii=False)}")
++        if komposition and (instr or serie.get("liedtext_nutzer") or not komposition.get("lyrics")):
+             komposition["lyrics"] = "" if instr else liedtext
+         k_roh = dict(komposition) if komposition else {}   # MA4: Wahl des Komponisten vor allen Korrekturen
+         vg = serie.get("vorgaben") if isinstance(serie.get("vorgaben"), dict) else {}
+@@ -1799,6 +1992,8 @@
+             fest = [b["baustein"].lower() for b in vg["bausteine"]]
+             komposition["stil"] = _baustein_stil(komposition["stil"], fest + (["instrumental", "no vocals"] if instr else []))
+ 
++        if komposition and not instr and vg.get("stimme") in STIMMPROFILE:
++            stimmprofil_anwenden(komposition, vg["stimme"], [b["baustein"].lower() for b in vg.get("bausteine") or []])
+         if not ohne_vertonung and komposition and serie.get("entwurf_datei") and (urteil == "BESTANDEN" or serie.get("trotz_maengel")):
+             komposition, geaendert = await self._entwurf_halt(komposition, serie, erg, buch, verlauf, emitter)
+             if geaendert:
+@@ -1883,10 +2078,23 @@
+             return self._netz_abschluss(frage[:300], teile, urteil, buch, verlauf, "Song vertonen (Folgeauftrag)", auftrag_id)
+ 
+         s = letzte_songantwort(nachrichten)
+-        if not s:
+-            await self._status(emitter, "Fertig", True)
+-            return antwort(["**SF01** In diesem Chat steht noch kein fertiger Liedtext mit Komposition. Bitte zuerst den "
+-                            "Song schreiben lassen (z. B. „generiere ein Lied für die Spezies …“)."], "NICHTS")
++        if not s or s.get("fehler"):
++            chat_song = _songauftrag_aus_chat(nachrichten)
++            if chat_song and chat_song.get("liedtext"):
++                kl = {}
++                try:
++                    kl = _klangwuensche((chat_song.get("auftrag") or "")[:3000], self._bedeutungen_mod())
++                except Exception:
++                    pass
++                fb = _komposition_rueckfall(chat_song.get("auftrag") or frage, klang=kl)
++                s = {"liedtext": chat_song["liedtext"], "stil": fb["stil"], "bpm": fb["bpm"],
++                     "sekunden": fb["sekunden"], "titel": chat_song.get("titel") or "Song",
++                     "bestanden": chat_song.get("bestanden", False)}
++                verlauf.append("SV22 Komposition aus Chat-Auftrag nachgezogen (vorher ohne gültige Komposition)")
++            elif not s:
++                await self._status(emitter, "Fertig", True)
++                return antwort(["**SF01** In diesem Chat steht noch kein fertiger Liedtext mit Komposition. Bitte zuerst den "
++                                "Song schreiben lassen (z. B. „generiere ein Lied für die Spezies …“)."], "NICHTS")
+         if s.get("fehler"):
+             await self._status(emitter, "Fertig", True)
+             return antwort([f"**{s['fehler']}**"], "NICHTS")
+@@ -1897,6 +2105,11 @@
+         verlauf.append(f"Übernommen aus dem Chat: Titel {s['titel'] or '–'}, Stil {s['stil'][:120]}, {s['bpm']} BPM, {s['sekunden']:.0f} s")
+         buch.append([1, "Chat", "Liedtext + Komposition übernommen", "erledigt", 0])
+         await self._status(emitter, "1/2 Musik & Sound erzeugt den Song (einige Minuten) …")
++        try:
++            n = await asyncio.to_thread(_ollama_entladen)
++            verlauf.append(f"Grafikspeicher: {n} Ollama-Modell(e) vor der Vertonung entladen")
++        except Exception:
++            pass
+         t0 = time.time()
+         try:
+             audio = await self._musik().musik_erzeugen(beschreibung=s["stil"], sekunden=s["sekunden"], lyrics=s["liedtext"],
+diff --git a/VERwaltungs_Zentrale/KI_Daten/Agenten/auto_modell_pipe.py b/VERwaltungs_Zentrale/KI_Daten/Agenten/auto_modell_pipe.py
+--- a/VERwaltungs_Zentrale/KI_Daten/Agenten/auto_modell_pipe.py
++++ b/VERwaltungs_Zentrale/KI_Daten/Agenten/auto_modell_pipe.py
+@@ -961,15 +961,17 @@
+ 
+     auftrag_text = (kopfzeile(rest, [chat], "Auftrag") + "\n\nGemeinsame Vorgaben:\n" + kopf.strip()
+                     + "\n\n" + "\n\n".join(abschnitte[n].strip() for n in rest))
+-    liedtext_nutzer = ""
+-    if len(rest) == 1:   # eigener Liedtext der Auftrags-Spezies -> unveraendert (S4c), Auftragstext ohne Liedtext
+-        lt = eigener_liedtext(auftrag_text)
++    texte = {}
++    for n in rest:
++        lt = eigener_liedtext(abschnitte[n])
+         if lt:
+-            liedtext_nutzer, auftrag_text = lt["liedtext"], lt["anweisung"]
++            texte[n] = lt["liedtext"]
++            auftrag_text = auftrag_text.replace(abschnitte[n].strip(), lt["anweisung"], 1)
++    liedtext_nutzer = texte.get(rest[0], "") if len(rest) == 1 else ""
+     if len(auftrag_text) > SA_TEXT_MAX:
+         return {"code": "SA03", "grund": f"Der Auftragstext für {', '.join(rest)} hat {len(auftrag_text)} Zeichen "
+                                          f"(höchstens {SA_TEXT_MAX})", "spezies": reihe}
+-    return {"chat": chat, "rest": rest, "auftrag_text": auftrag_text, "liedtext_nutzer": liedtext_nutzer,
++    return {"texte": texte, "chat": chat, "rest": rest, "auftrag_text": auftrag_text, "liedtext_nutzer": liedtext_nutzer,
+             "chat_text": kopfzeile([chat], rest, "hier im Chat") + "\n\n" + text}
+ 
+ 
+@@ -985,25 +987,39 @@
+ 
+ 
+ def eigener_liedtext(text):
+-    """None oder {"liedtext", "anweisung"}. Liedtext = vom ersten Abschnitts-Tag bis [ENDE] (sonst bis „diese Klangbausteine“,
+-    sonst Textende). Nur mit Benutze-Satz vor dem Liedtext und mindestens 2 Abschnitts-Tags darin."""
++    """Eindeutige Einleitung oder markierter Liedtext. Nachfolgende Klangwünsche getrennt lassen."""
+     if not text:
+         return None
+-    erster = LT_ABSCHNITT_RE.search(text)
+-    if not erster or not LT_BENUTZE_RE.search(text[:erster.start()]):
+-        return None
+-    ende = LT_ENDE_RE.search(text, erster.start())
+-    if ende:
+-        lied_ende, rest_ab = ende.start(), ende.end()
++    intro = re.search(r"\b(?:hier\s+ist\s+mein|(?:benutz\w*|nutz\w*|verwend\w*|vertone\w*|nimm|mit|zu|für|fuer)\s+(?:diese[nm]?|meine[nm]?|folgende[nm]?|den|dem))\s+(?:eigenen?\s+)?(?:(?:song|lied)[- ]?text|text|lyrics)\b[ \t]*:?[ \t]*", text, re.I)
++    tag = LT_ABSCHNITT_RE.search(text)
++    if intro:
++        ab = intro.end()
++        if tag and tag.start() >= ab and "\n" not in text[ab:tag.start()]:
++            ab = tag.start()
++    elif tag and (not text[:tag.start()].strip() or re.search(r"\b(?:vertone|songtext|liedtext|lyrics)\b", text[:tag.start()], re.I)):
++        ab = tag.start()
+     else:
+-        k = LT_KLANG_RE.search(text, erster.start())
+-        lied_ende = rest_ab = k.start() if k else len(text)
+-    lied = text[erster.start():lied_ende].strip()
+-    if len(LT_ABSCHNITT_RE.findall(lied)) < 2 or len(lied) < 80:
+-        return None
+-    anweisung = (text[:erster.start()].rstrip() + " [Liedtext des Nutzers liegt vor und wird unverändert übernommen] "
+-                 + text[rest_ab:].strip()).strip()
+-    return {"liedtext": lied, "anweisung": anweisung}
++        block = re.search(r"(?im)^(?:\x60{3}|>)", text)
++        if not block or not MUSIK_AUFTRAG_RE.search(text[:block.start()]):
++            return None
++        ab = block.start()
++    ende = LT_ENDE_RE.search(text, ab)
++    klang = LT_KLANG_RE.search(text, ab)
++    stop = ende or klang
++    lied = text[ab:stop.start() if stop else None].strip()
++    rest = text[(ende.end() if ende else klang.start()) if stop else len(text):]
++    if lied.startswith("\x60\x60\x60"):
++        block = re.match(r"\x60{3}[^\n]*\n(.*?)\x60{3}(.*)", lied, re.S)
++        if block:
++            lied, rest = block[1].strip(), block[2] + rest
++    lied = re.sub(r"(?m)^[ \t]*>[ \t]?", "", lied).strip()
++    zeilen = [z for z in lied.splitlines() if z.strip()]
++    if len(zeilen)<2 or (len(lied)<16 and not LT_ABSCHNITT_RE.search(lied)):
++        return None
++    return {"liedtext": lied, "anweisung": (text[:ab].rstrip() + " [Liedtext des Nutzers liegt vor und wird unverändert übernommen] " + rest.strip()).strip()}
++
++
++eigener_liedtext_vorab = eigener_liedtext
+ 
+ 
+ def sa_rueckfrage(sa):
+@@ -1027,12 +1043,14 @@
+             doppelt = erg.get("code") == "AU05" and re.search(r"gibt es schon|existiert schon", str(erg.get("grund", "")))
+             if erg.get("ok") or not doppelt:
+                 break
+-        if erg.get("ok") and sa.get("liedtext_nutzer"):   # S4c-Feld im Song-Eintrag, wie aus dem Songtext-Fenster
++        if erg.get("ok") and (sa.get("texte") or sa.get("liedtext_nutzer")):   # S4c-Feld im Song-Eintrag, wie aus dem Songtext-Fenster
+             p = os.path.join(erg["ordner"], "serie.json")
+             with open(p, encoding="utf-8") as f:
+                 z = json.load(f)
+             for s in z.get("spezies") or []:
+-                s.update(liedtext_nutzer=sa["liedtext_nutzer"], titel_nutzer="")
++                lt = (sa.get("texte") or {}).get(s["name"]) or sa.get("liedtext_nutzer")
++                if lt:
++                    s.update(liedtext_nutzer=lt, titel_nutzer="")
+             z.setdefault("protokoll", []).append("Eigener Liedtext des Nutzers aus dem Chat übernommen (SA)")
+             with open(p + ".tmp", "w", encoding="utf-8") as f:
+                 json.dump(z, f, ensure_ascii=False, indent=1)
+@@ -1962,7 +1980,15 @@
+         volle = list(nachrichten)   # 12.12.: ganzer Chat für Projektschutz und Song-Folgeauftrag
+         modus = None if gespraech else werkzeug_absicht(nachrichten)
+         songnetz = automatisch_song and katalog.get("agentennetz_v1") and eintrag(katalog, "team")
+-        folge = song_folgeauftrag(volle) if songnetz and not gespraech and modus != "songserie" else None
++        vorab = eigener_liedtext(songfrage) if songnetz and not sa_hinweis and not gespraech and modus in (None, "", "musik", "universum") else None
++        if vorab and not MUSIK_KEIN_RE.search(songfrage):
++            if len(vorab["liedtext"]) > 6000:
++                return "SV10 Bitte den Liedtext auf 6000 Zeichen kürzen."
++            if not re.search(r"[^\W_]", re.sub(r"\[[^\]]*\]|\([^)]*\)", "", vorab["liedtext"])):
++                return "SV12 Bitte singbare Zeilen ergänzen."
++            modus = "universum" if song_auftrag(songfrage) else "musik"
++            songbezug = False
++        folge = song_folgeauftrag(volle) if not vorab and songnetz and not gespraech and modus != "songserie" else None
+         # SA/SK5 (12.12.2026): nur Anfang/Ende als Anweisung – „KI: Korrektur.“ im eingefuegten Liedtext ist kein Korrekturauftrag
+         steuer = _steuerteil(songfrage)
+         if not folge and songbezug and not gespraech and not SONG_NEU_RE.search(songfrage) and (
+@@ -2031,7 +2057,7 @@
+             v["netz"]["serie"] = dict(v["netz"].get("serie") or {}, instrumental=True)
+         if (songlauf and "song" in v["netz"].get("formen", []) and not sa_hinweis
+                 and not (v["netz"].get("serie") or {}).get("instrumental")):
+-            lt = eigener_liedtext(songfrage)   # SA/LT: eigener Liedtext unveraendert (S4c), Anweisung ohne Liedtext
++            lt = eigener_liedtext_vorab(songfrage)   # SA/LT + SV1: eigener Liedtext unveraendert (S4c), Anweisung ohne Liedtext
+             if lt:
+                 v["netz"]["serie"] = dict(v["netz"].get("serie") or {}, liedtext_nutzer=lt["liedtext"])
+                 v["frage"] = lt["anweisung"]
+diff --git a/VERwaltungs_Zentrale/KI_Daten/Agenten/musik_tool.py b/VERwaltungs_Zentrale/KI_Daten/Agenten/musik_tool.py
+--- a/VERwaltungs_Zentrale/KI_Daten/Agenten/musik_tool.py
++++ b/VERwaltungs_Zentrale/KI_Daten/Agenten/musik_tool.py
+@@ -13,6 +13,7 @@
+ import importlib.util
+ import json
+ import os
++import re
+ import shutil
+ import socket
+ import subprocess
+@@ -412,31 +413,45 @@
+         lernart = {"/sfx": "sfx", "/musik": "musik", "/stimme": "stimme"}.get(pfad, "bearbeitung")
+         wunsch = str(daten.get("beschreibung") or daten.get("text") or os.path.basename(str(daten.get("datei", ""))))
+         grafik, karte, hinweise = "", {}, []
+-        try:
+-            if lernart in ("sfx", "musik"):
+-                g = await asyncio.to_thread(_ruf, "GET", "/studio/prompt?" + urllib.parse.urlencode({"art": lernart, "text": wunsch}))
+-                daten = dict(daten, beschreibung=g["text"])
+-                if g["beruecksichtigt"]:
+-                    hinweise.append("Aus deinen Bewertungen beruecksichtigt: " + ", ".join(g["beruecksichtigt"]))
+-            for versuch in range(2):   # technisch schlechte Ergebnisse (still, uebersteuert) einmal neu erzeugen
++        timeout = 1800 if pfad == "/musik" else 900
++        try:
++            prompt_geholt = False
++            for versuch in range(2):   # technisch schlechte Ergebnisse (still, uebersteuert) oder kurze API-Aussetzer einmal neu versuchen
+                 antwort = {}
+-                if pfad == "/sfx" and versuch == 0 and not nur_ki:   # echte Aufnahmen klingen besser als KI-Geraeusche
+-                    try:
+-                        antwort = await asyncio.to_thread(_ruf, "POST", "/studio/echt", {"beschreibung": wunsch, "sekunden": daten["sekunden"]})
+-                    except RuntimeError:
+-                        antwort = {}
+-                    if antwort.get("quelle"):
+-                        hinweise.append("Echte Aufnahme aus der eigenen Bibliothek: " + os.path.basename(antwort["quelle"]) + ". Gefaellt sie nicht: sound_erzeugen mit neu_mit_ki=true.")
+-                if not antwort:
+-                    antwort = await asyncio.to_thread(_ruf, "POST", pfad, daten)
+-                ds = _dateien(antwort)
+-                if not ds:
+-                    break
+-                karte = await asyncio.to_thread(_ruf, "POST", "/studio/erfassen", {"art": lernart, "beschreibung": wunsch, "datei": ds[0]["datei"]})
+-                grafik = karte["html"]
+-                if not karte["fehler"] or lernart == "bearbeitung":
+-                    break
+-                await self._status(emitter, f"{art}: Qualitaetspruefung nicht bestanden, neuer Versuch ...")
++                try:
++                    if not prompt_geholt and lernart in ("sfx", "musik"):
++                        g = await asyncio.to_thread(_ruf, "GET", "/studio/prompt?" + urllib.parse.urlencode({"art": lernart, "text": wunsch}))
++                        daten = dict(daten, beschreibung=g["text"])
++                        if g["beruecksichtigt"]:
++                            hinweise.append("Aus deinen Bewertungen beruecksichtigt: " + ", ".join(g["beruecksichtigt"]))
++                        prompt_geholt = True
++                    if pfad == "/sfx" and versuch == 0 and not nur_ki:   # echte Aufnahmen klingen besser als KI-Geraeusche
++                        try:
++                            antwort = await asyncio.to_thread(_ruf, "POST", "/studio/echt", {"beschreibung": wunsch, "sekunden": daten["sekunden"]})
++                        except RuntimeError:
++                            antwort = {}
++                        if antwort.get("quelle"):
++                            hinweise.append("Echte Aufnahme aus der eigenen Bibliothek: " + os.path.basename(antwort["quelle"]) + ". Gefaellt sie nicht: sound_erzeugen mit neu_mit_ki=true.")
++                    if not antwort:
++                        antwort = await asyncio.to_thread(_ruf, "POST", pfad, daten, timeout)
++                    ds = _dateien(antwort)
++                    if not ds:
++                        if pfad == "/musik":
++                            raise RuntimeError("M2 Keine Audiodatei geliefert")
++                        break
++                    karte = await asyncio.to_thread(_ruf, "POST", "/studio/erfassen", {"art": lernart, "beschreibung": wunsch, "datei": ds[0]["datei"]})
++                    grafik = karte["html"]
++                    if not karte["fehler"] or lernart == "bearbeitung":
++                        break
++                    await self._status(emitter, f"{art}: Qualitaetspruefung nicht bestanden, neuer Versuch ...")
++                except RuntimeError as ex:
++                    status = re.search(r"HTTP (\d{3})", str(ex))
++                    temporaer = not status or int(status[1]) >= 500 or int(status[1]) in (408, 409, 429)
++                    if versuch == 0 and temporaer and lernart != "bearbeitung" and not str(ex).startswith(("M3", "M1 Startdatei fehlt", "M1 Auf ")):
++                        await self._status(emitter, f"{art}: Verbindungs-/API-Aussetzer, neuer Versuch ...")
++                        await asyncio.sleep(2)
++                        continue
++                    raise
+         except RuntimeError as ex:
+             await self._status(emitter, "Fehler", True)
+             return str(ex)
+diff --git a/VERwaltungs_Zentrale/KI_Daten/Agenten/musikauftraege.py b/VERwaltungs_Zentrale/KI_Daten/Agenten/musikauftraege.py
+--- a/VERwaltungs_Zentrale/KI_Daten/Agenten/musikauftraege.py
++++ b/VERwaltungs_Zentrale/KI_Daten/Agenten/musikauftraege.py
+@@ -324,7 +324,7 @@
+             "titel":teile if liste_erkannt and len(teile)>1 else []}
+ 
+ 
+-def stapel_anlegen(plan, name="", titel=None, aktivieren=True, aporia=False):
++def stapel_anlegen(plan, name="", titel=None, aktivieren=True, aporia=False, liedtext_vorab=None):
+     if not plan["ok"]:
+         return plan
+     thema = plan["thema"]
+@@ -372,7 +372,8 @@
+         if count > 1 and titel:
+             inhalt = f"{inhalt}\nThema dieses Auftrags: {titel[i]}"
+         e = anlegen(bez, inhalt, "aporia" if spezies else "frei", aktivieren=False,
+-                    _register=r, _stapel=gruppe if count>1 else None, _songs=[songs[i]] if count>1 else songs)
++                    _register=r, _stapel=gruppe if count>1 else None, _songs=[songs[i]] if count>1 else songs,
++                    liedtext_vorab=liedtext_vorab if i == 0 else None)
+         if not e["ok"]:
+             return e
+         if count > 1:
+@@ -415,9 +416,14 @@
+     return _abs(ziel["ordner"])
+ 
+ 
+-def anlegen(name, text="", art="frei", titel=None, aktivieren=True, nur=None, *, _register=None, _songs=None, _stapel=None):
++def anlegen(name, text="", art="frei", titel=None, aktivieren=True, nur=None, *, _register=None, _songs=None, _stapel=None, liedtext_vorab=None):
+     """Neuer Auftrag mit eigenem Ordner. art 'frei' = eigene Songtitel (ohne APORIA), 'aporia' = ein Song je Spezies.
+     nur (SA, 12.12.2026): bei 'aporia' nur diese Spezies (Namen wie in Alle_spezies_daten); keine davon bekannt -> AU05."""
++    if liedtext_vorab:
++        try:
++            _ss().vorab_pruefen(str(liedtext_vorab).strip())
++        except ValueError as ex:
++            return _fehler(str(ex)[:4], str(ex)[5:])
+     ordner_name = _ordnername(name)
+     if not ordner_name:
+         return _fehler("AU05", "Name fehlt oder ist ungueltig")
+@@ -460,9 +466,14 @@
+             os.makedirs(ort, exist_ok=True)
+             with open(os.path.join(ort, "Auftrag.md"), "w", encoding="utf-8") as datei:
+                 datei.write(f"# {song['name']}\n\n{text or ordner_name}\n")
++    vorab_txt = str(liedtext_vorab or "").strip()
++    if vorab_txt and eintraege:
++        eintraege[0]["liedtext_nutzer"] = vorab_txt[:TEXT_MAX]
++        eintraege[0]["titel_nutzer"] = eintraege[0]["name"] if art == "frei" else ""
+     z = {"version": 1, "art": art, "status": "vorgeschlagen", "erstellt": _zeit(), "auftrag": text or ordner_name,
+          "spezies": eintraege, "register": [], "hinweise": [], "entscheidung": None,
+-         "protokoll": [f"{_zeit()} Auftrag angelegt ({len(eintraege)} Songs, {art})"]}
++         "protokoll": [f"{_zeit()} Auftrag angelegt ({len(eintraege)} Songs, {art})"
++                       + (" (mit Vorab-Liedtext)" if vorab_txt else "")]}
+     if _stapel:
+         z["stapel"] = _stapel
+     with open(os.path.join(pfad, "serie.json"), "w", encoding="utf-8") as f:
+diff --git a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/agentennetz_test.py b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/agentennetz_test.py
+--- a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/agentennetz_test.py
++++ b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/agentennetz_test.py
+@@ -158,7 +158,7 @@
+ x, a, such, ger = song({R: DATEN, SW: [LIED, LIED], P: ["URTEIL: MÄNGEL\n- erfunden", "URTEIL: MÄNGEL\n- noch"], KO: KOMP})
+ pruef("S09 MAENGEL: eine Nachbesserung, danach KEINE Vertonung", [m for m, _, _ in a] == [R, SW, P, SW, P, KO] and not ger and "NICHT vertont" in x)
+ x, a, such, ger = song({R: DATEN, SW: LIED, P: "URTEIL: BESTANDEN", KO: ["kein json", "immer noch kein json"]})
+-pruef("S10 Komponist ohne gueltiges JSON (2 Versuche): M5, keine Musik", [m for m, _, _ in a] == [R, SW, P, KO, KO] and not ger and "M5" in x)
++pruef("S10 M5: Ersatzmodell und SV22 liefern Vertonung", [m for m, _, _ in a] == [R, SW, P, KO, KO, "qwen2.5-coder:14b"] and bool(ger) and "SV22" in x)
+ x, a, such, ger = song({R: DATEN, SW: LIED, P: "URTEIL: BESTANDEN", KO: KOMP}, musik=OSError("Musik-API weg"))
+ pruef("S11 Musik-Werkzeug faellt aus: Text + Komposition bleiben, Fehler sichtbar", "Musik & Sound ausgefallen" in x and "## Liedtext" in x)
+ x, a, such, ger = song({R: DATEN, SW: LIED, P: TimeoutError(), KO: KOMP})
+diff --git a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/songserie_s1b_test.py b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/songserie_s1b_test.py
+--- a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/songserie_s1b_test.py
++++ b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/songserie_s1b_test.py
+@@ -165,7 +165,7 @@
+ pp = modul("pipe_t", "aporia_team_pipe.py")
+ k = {"stil": "metal", "sekunden": 180.0, "bpm": 120, "lyrics": "x"}
+ pruef("T5a Stil/Laenge/BPM gesetzt", pp._vorgaben_anwenden(k, {"stil": "dark ambient", "sekunden": 200, "bpm": 90}) ==
+-      {"stil": "dark ambient", "sekunden": 200.0, "bpm": 90, "lyrics": "x"})
++      {"stil": "dark ambient, metal", "sekunden": 200.0, "bpm": 90, "lyrics": "x"})
+ pruef("T5b Grenzen 300 s -> 240, 10 s -> 60, BPM 500 -> 220", pp._vorgaben_anwenden(k, {"sekunden": 300, "bpm": 500})["sekunden"] == 240.0
+       and pp._vorgaben_anwenden(k, {"sekunden": 10})["sekunden"] == 60.0 and pp._vorgaben_anwenden(k, {"bpm": 500})["bpm"] == 220)
+ pruef("T5c leere Vorgaben: unveraendert, Original nicht veraendert", pp._vorgaben_anwenden(k, {"stil": "", "sekunden": "x"}) == k and k["stil"] == "metal")
+diff --git a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/sa_songaufteilung_test.py b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/sa_songaufteilung_test.py
+--- a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/sa_songaufteilung_test.py
++++ b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/sa_songaufteilung_test.py
+@@ -147,8 +147,8 @@
+       "erstelle einen beat zu diesen song text aporia humanoide"))
+ pruef("L1 ohne Benutze-Satz -> None (Songwriter schreibt selbst)",
+       ap.eigener_liedtext("erstelle einen song für die humanoide [INTRO] a b c [VERSE 1] " + "x " * 60) is None)
+-pruef("L2 nur ein Abschnitts-Tag -> None", ap.eigener_liedtext("benutze diesen text [INTRO] " + "zeile\n" * 40) is None)
+-pruef("L3 ohne Tags -> None", ap.eigener_liedtext("benutze diesen text: " + "zeile\n" * 40) is None)
++pruef("L2 nur ein Abschnitts-Tag -> eigener Text", ap.eigener_liedtext("benutze diesen text [INTRO] " + "zeile\n" * 40) is not None)
++pruef("L3 ohne Tags -> eigener Text", ap.eigener_liedtext("benutze diesen text: " + "zeile\n" * 40) is not None)
+ r = ap.eigener_liedtext("song für humanoide, benutze meinen text [VERSE 1]\n" + "wir gehen\n" * 10 + "[HOOK]\nlalala\n" * 3
+                         + "und diese klang bausteine Riser, Braam")
+ pruef("L4 ohne [ENDE]: Liedtext endet vor „diese Klangbausteine“", r and "Braam" in r["anweisung"] and "Braam" not in r["liedtext"]
+diff --git a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/songserie_sv_test.py b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/songserie_sv_test.py
+new file mode 100644
+--- /dev/null
++++ b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/songserie_sv_test.py
+@@ -0,0 +1,155 @@
++"""SV1–3 und Stimmen. Temporäre Aufträge, simulierte Musikdienste."""
++import asyncio, io, json, os, sys, tempfile, unittest, urllib.error
++from pathlib import Path
++from unittest.mock import patch, Mock, AsyncMock
++
++sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"Agenten"))
++import auto_modell_pipe as auto
++import aporia_team_pipe as team
++import songserie_steuerung as hud
++ss=hud.ss
++
++
++class SongserieSV(unittest.TestCase):
++    def setUp(self):
++        tmp=tempfile.TemporaryDirectory()
++        self.addCleanup(tmp.cleanup)
++        self.root=Path(tmp.name)
++        env=patch.dict(os.environ,MUSIKAUFTRAEGE_WURZEL=tmp.name, SONGSERIE_FENSTER_AUS="1")
++        env.start()
++        self.addCleanup(env.stop)
++        for obj,key,val in [(ss,"_ABLAGE_FEST",False),(ss,"AUSGABE",tmp.name),
++                            (ss,"_hintergrund_starten",lambda:None),(ss,"_banner",lambda:None),(hud,"banner",lambda:None)]:
++            p=patch.object(obj,key,val)
++            p.start()
++            self.addCleanup(p.stop)
++        self.text="[Refrain]\nWir tanzen heute durch den Regen\nUnd sehen wie die Sterne schweben"
++
++    def anlegen(self,n,txt=""):
++        return hud.auftrag_aktion("anlegen",dict(name=n,titel=n,text="Pop am Meer",liedtext=txt,aktivieren=n=="A"))
++
++    def test_vorab(self):
++        self.assertTrue(self.anlegen("A",self.text)["ok"])
++        self.assertTrue(self.anlegen("B")["ok"])
++        self.assertEqual(hud.songtext("A","A")["liedtext"],self.text)
++        self.assertTrue(hud.liedtext_vorab(dict(auftrag="B",name="B",liedtext=self.text,behalten=True))["ok"])
++        self.assertTrue(hud.songtext("B","B")["behalten"])
++        self.assertEqual(hud.songtext("B","B")["liedtext"],self.text)
++        self.assertTrue(hud.liedtext_vorab(dict(auftrag="B",name="B",liedtext=""))["ok"])
++        self.assertFalse(hud.songtext("B","B")["liedtext"])
++        self.assertEqual(hud.songtext("A","X")["code"],"SV11")
++
++    def test_grenzen(self):
++        for text,code in [("x"*6001,"SV10"),("[Refrain]\n(nur leise)","SV12")]:
++            self.assertEqual(self.anlegen("X",text)["code"],code)
++
++    def test_chat(self):
++        for p in ["Hier ist mein Songtext:\n","Vertone diesen Text:\n","Nutze folgenden Text\n",""]:
++            self.assertEqual(auto.eigener_liedtext(p+self.text)["liedtext"],self.text)
++        self.assertEqual(auto.eigener_liedtext("Hier ist mein Songtext:\n> Erste Zeile\n> Zweite Zeile")["liedtext"],"Erste Zeile\nZweite Zeile")
++        self.assertFalse(auto.eigener_liedtext("Schreib ein Lied über das Meer"))
++
++    def test_json(self):
++        k=team._komposition('{"music":{"stil":["pop","bass"],"tempo":"105 BPM","länge":"3:30","title":"A"}}')
++        self.assertEqual((k["stil"], k["bpm"], k["sekunden"], k["titel"]), ("pop, bass",105,210,"A"))
++        for roh in ['{"rezept":"KR-046"}','{"genre":"rock"}','{"genres":["rock"]}']:
++            self.assertTrue(team._komposition(roh)["stil"])
++        self.assertTrue(team._komposition_rueckfall("Pop")["stil"])
++
++    def test_stimmen(self):
++        self.assertEqual(set(ss.STIMMEN),set(team.STIMMPROFILE))
++        for st,(art,tag) in team.STIMMPROFILE.items():
++            pflicht=["sound "+str(i) for i in range(16)]
++            k=team.stimmprofil_anwenden(dict(stil="female vocals, male vocals, "+"piano, "*90),st,pflicht)
++            self.assertIn(tag,k["stil"])
++            self.assertTrue(set(pflicht)<=set(k["stil"].split(", ")))
++            self.assertEqual(k["stimme"],art)
++            self.assertLessEqual(len(k["stil"]),400)
++        with self.assertRaises(ValueError):
++            ss._vorgabe_werte(dict(stimme="unbekannt"))
++        self.assertIn(ss.stimme_waehlen("zufall"),ss.STIMMEN)
++
++    def test_uebernahme(self):
++        v=dict(stil="piano",rezept="KR-046",genre="rock",bausteine=[dict(baustein="kick",abschnitt="intro")],
++               sekunden=60,bpm=102,textplan="test",wechsel="drop",regeln=["A"],stimme="alt",zufall=0)
++        q=dict(vorgaben_alle=v,nachtbetrieb=True,text_halt=False,text_halt_minuten=2)
++        ziel=dict(vorgaben_alle=dict(bpm=120,regeln=["B"]))
++        ss._vorgaben_uebertragen(q,ziel)
++        self.assertEqual(ziel["vorgaben_alle"],dict(v,bpm=120,regeln=["B","A"]))
++        self.assertTrue(ziel["nachtbetrieb"])
++        self.assertFalse(ziel["text_halt"])
++        self.assertEqual(ziel["text_halt_minuten"],2)
++        v.update(bpm=125,stil="ambient",regeln=[])
++        ss._vorgaben_uebertragen(q,ziel)
++        self.assertEqual(ziel["vorgaben_alle"],dict(v,bpm=120,regeln=["B"]))
++        self.assertEqual(ss.feste_vorgaben(q,{"vorgaben":{"wechsel":"","textplan":""}})["wechsel"],"drop")
++
++    def test_lauf(self):
++        self.anlegen("A")
++        self.anlegen("B")
++        hud.liedtext_vorab(dict(name="A",auftrag="A",liedtext=self.text,behalten=True))
++        self.assertTrue(hud.auftrag_starten({"namen":["A","B"]})["ok"])
++        self.assertTrue(hud.aendern(dict(art="vorgaben",bereich="alle",werte=dict(stimme="tenor",bpm=110,zufall=4,textplan="fest")))["ok"])
++        self.assertEqual(hud._ma()._serie(hud._ma().laden()["auftraege"][1])["vorgaben_alle"]["bpm"],110)
++        gesehen=[]
++        def song(z,s,p):
++            gesehen.append((ss.feste_vorgaben(z,s),s["vorgaben"]))
++            s["status"]="vertont"
++            return "vertont"
++        with patch.object(ss,"ein_song",song):
++            self.assertEqual(ss.lauf(),0)
++        self.assertEqual(len(gesehen),2)
++        for fest,eigen in gesehen:
++            self.assertEqual((fest["bpm"],fest["stimme"],eigen["textplan"]),(110,"tenor","fest"))
++        self.assertEqual(hud._ma()._serie(hud._ma().laden()["auftraege"][0])["spezies"][0]["liedtext_nutzer"],self.text)
++
++    @patch.dict(os.environ,SONGSERIE_MUSIK_API="http://127.0.0.1:9")
++    def test_qc(self):
++        wav=self.root/"test.wav"
++        wav.write_bytes(b"RIFF"+bytes(256))
++        def antwort(d):
++            return io.BytesIO(json.dumps(d).encode())
++        def ton():
++            return antwort({"ergebnisse":[{"datei":str(wav)}]})
++        for fehler in ("stille","verbindung","zweimal"):
++            op=Mock()
++            op.open.side_effect=([urllib.error.URLError("offline")] if fehler=="verbindung" else [ton(),antwort({"fehler":["still"]})])+[ton(),antwort({"fehler":["still"] if fehler=="zweimal" else []})]
++            with patch("urllib.request.build_opener",return_value=op),patch.object(ss,"_musik_api_bereit",return_value=""),patch.object(ss.time,"sleep"),patch.object(ss.importlib.util,"spec_from_file_location",side_effect=ImportError):
++                if fehler=="zweimal":
++                    with self.assertRaisesRegex(ValueError,"SV23"):
++                        ss._musik_api_erzeugen("pop",self.text,60,100)
++                else:
++                    self.assertEqual(ss._musik_api_erzeugen("pop",self.text,60,100),str(wav))
++            self.assertEqual(len([c for c in op.open.call_args_list if c.args[0].full_url.endswith("/musik")]),2)
++
++    def test_ersatzmodell(self):
++        p=team.Pipe()
++        p._nexus_start=lambda *a:None
++        p._netz_abschluss=lambda *a:a
++        p._song_agent=AsyncMock(side_effect=[("kein JSON",0),("fehlt",0),
++                                            ('{"stil":["piano","warm"],"lyrics":"fremd"}',0)])
++        werkzeug=Mock()
++        werkzeug.musik_erzeugen=AsyncMock(return_value="M2 Test")
++        p._musik=lambda:werkzeug
++        with patch.object(team,"_ollama_entladen",return_value=0):
++            asyncio.run(p._song("Lied am Meer",[],None,dict(frei=True,liedtext_nutzer=self.text,
++                                                          vorgaben=dict(stimme="sopran"))))
++        self.assertEqual(p._song_agent.await_args.args[2],"qwen2.5-coder:14b")
++        self.assertEqual(werkzeug.musik_erzeugen.await_args.kwargs["lyrics"],team.gesangstext(self.text)[0])
++        self.assertIn("soprano",werkzeug.musik_erzeugen.await_args.kwargs["beschreibung"])
++
++    def test_folge(self):
++        p=team.Pipe()
++        p._nexus_start=lambda *a:None
++        p._netz_abschluss=lambda *a:a
++        musik=Mock()
++        musik.musik_erzeugen=AsyncMock(return_value="M2 offline")
++        p._musik=lambda:musik
++        with patch.object(team,"_ollama_entladen",return_value=1) as frei, patch.object(team,"letzte_songantwort",return_value=dict(titel="A",stil="rock",bpm=100,sekunden=60,liedtext=self.text,bestanden=True)):
++            asyncio.run(p._song_fortsetzen("vertonen",{},[],None))
++            frei.assert_called_once()
++            musik.musik_erzeugen.assert_awaited_once()
++
++
++if __name__=="__main__":
++    unittest.main()

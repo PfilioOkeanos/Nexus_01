@@ -28,3 +28,12 @@ Dateien (KI_Daten): neu `NEXUS/qualitaet.py` (Audio, Blender, Unreal-Protokoll; 
 - Plankorrektur: Cloud-Modelle dürfen `musik_sound` (Nutzerentscheidung, Grund: Blender + 32 GB RAM); andere PC-Werkzeuge bleiben für Cloud gesperrt.
 
 - 17:05 Befund: cloud.auto im Modus legacy rief Werkzeuge nur über das Hilfsmodell auf, Bearbeitungen wurden nie ausgeführt, Antwort "kein Zugriff". Fix: cloud.auto/:smart/:fast auf function_calling=native (Test per API: Modell ruft sound_bearbeiten mit stille_entfernen + hohe_toene_ab_hz=5000 selbst auf). Sicherung assistenten_einrichten.py.vorNative.bak. Ausführung im Chat: Nutzertest offen.
+
+
+## AP04.02 – Fortsetzung der Blender-Übergabe am 07.12.2026
+
+| Befund | Status | Nachweis |
+| --- | --- | --- |
+| OpenWebUI enthält noch acht Funktionen, während `blender_tool.py` 2.0.0 und der Installer 15 erwarten. | Aktualisierung offen | Werkzeug `blender_3d` in OpenWebUI read-only geprüft, acht Funktionen gespeichert. `auto`, `cloud.auto:smart` und `qwen3:14b` haben die Werkzeug-ID bereits zugewiesen. |
+| Textursuche übersah Kartensätze mit generischen Dateinamen unter Auflösungsordnern wie `Ziegel/rot/2K`. Gleichnamige Treffer konnten eine besser passende Variante überschreiben. | Korrigiert und mit Testdaten geprüft | Suche berücksichtigt den relativen Pfad, sammelt Karten pro Satz und behält bei Namensgleichheit den bevorzugten Treffer. Geprüft mit verschachteltem Satz, doppeltem Namen, Umlaut und unvollständigem Satz. Sicherung `blender_tool.py.vorTextursuche.bak`. |
+| Diese Codex-Sitzung erreicht den lokalen OpenWebUI-Port nicht und kann Blender 5.3 auf E: nicht starten. | Live-Nachweis offen | HTTP-Healthcheck endet mit WinError 10013. Blender endet bereits bei `--version` mit `0xC0000022`. |

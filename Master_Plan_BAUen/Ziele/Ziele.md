@@ -10,3 +10,5 @@ vorschläge amchen können wie man geld verdienen kann und den markt analysieren
 eine visuelle oberfläche selbst ständig für jeden komplexen bericht ausarbeiten 
 website erstellen können und ihre entwicklungsstand festhalten niederschreiben über sagenw ir github 
 davinci resolve blender unreal krita audacity  comfy steuern können per prompt und selbst ständig nodes einbauen verbinden testen prüfen auf richtig keit und verbessern 
+Agenten Solle sich selbst verbesser agenten die nichts dazu lernen oder fehler ausgeben werden durch ein schlaueres zuverlässigeres modell ersetzt 
+weitere aufgaben die im chat reingeschrieben werden sollte für das training verwendet werden für die agenten und modelle die lokal laufen 

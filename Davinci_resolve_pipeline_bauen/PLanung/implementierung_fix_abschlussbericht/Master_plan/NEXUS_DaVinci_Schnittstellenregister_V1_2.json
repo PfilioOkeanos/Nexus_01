@@ -1,0 +1,303 @@
+{
+  "schema_version": "1.2",
+  "register_id": "NEXUS_DAVINCI_API",
+  "stand": "2026-12-17",
+  "zielsystem": {
+    "anwendung": "DaVinci Resolve",
+    "edition": "Free",
+    "version": "21.2.0.6",
+    "betriebssystem": "Windows",
+    "projekt": "NEXUS_VIDEO_FOUNDATION_V1",
+    "budget_eur": 0,
+    "regeln": [
+      "Keine Studio-Pflicht",
+      "Originalmedien nicht kopieren oder veraendern",
+      "Master-Timelines unveraendert lassen",
+      "Nur lokal bestaetigte Funktionen fuer autonome Produktion freigeben",
+      "Nach Versionswechsel erneut testen"
+    ]
+  },
+  "statuswerte": {
+    "BESTAETIGT": "In der lokalen Resolve-Installation durch den Nutzer erfolgreich ausgefuehrt",
+    "EINGESCHRAENKT": "Lokal nur teilweise oder mit defensiver Behandlung funktionsfaehig",
+    "NICHT_VERFUEGBAR": "Im angegebenen lokalen Ausfuehrungskontext nicht verfuegbar",
+    "UNGETESTET": "Noch kein lokaler Funktionsnachweis"
+  },
+  "schnittstellen": [
+    {
+      "id": "DR-001",
+      "bereich": "Lua-Konsole",
+      "aufruf": "print('NEXUS funktioniert')",
+      "kontext": "interne Lua-Konsole",
+      "status": "BESTAETIGT",
+      "nachweis": "Konsolenausgabe im Screenshot"
+    },
+    {
+      "id": "DR-002",
+      "bereich": "Projektverwaltung",
+      "aufruf": "resolve:GetProjectManager():GetCurrentProject()",
+      "kontext": "interne Lua-Konsole",
+      "status": "BESTAETIGT",
+      "nachweis": "Erfolgreiche Medienordner-Erstellung ueber das aktuelle Projekt"
+    },
+    {
+      "id": "DR-003",
+      "bereich": "Medienpool",
+      "aufruf": "project:GetMediaPool()",
+      "kontext": "interne Lua-Konsole",
+      "status": "BESTAETIGT",
+      "nachweis": "Erfolgreiche Medienordner-Erstellung"
+    },
+    {
+      "id": "DR-004",
+      "bereich": "Medienordner",
+      "aufruf": "pool:GetRootFolder()",
+      "kontext": "interne Lua-Konsole",
+      "status": "BESTAETIGT",
+      "nachweis": "Nutzer bestaetigt Ausfuehrung des korrigierten Ordnerstruktur-Codes"
+    },
+    {
+      "id": "DR-005",
+      "bereich": "Medienordner",
+      "aufruf": "folder:GetSubFolderList()",
+      "kontext": "interne Lua-Konsole",
+      "status": "EINGESCHRAENKT",
+      "nachweis": "Erster Durchlauf meldete attempt to index local 'f' (a number value); korrigierter Durchlauf erfolgreich",
+      "regel": "Eintraege defensiv mit pcall und GetName pruefen; ungueltige Eintraege ignorieren"
+    },
+    {
+      "id": "DR-006",
+      "bereich": "Medienordner",
+      "aufruf": "folder:GetName()",
+      "kontext": "interne Lua-Konsole",
+      "status": "BESTAETIGT",
+      "nachweis": "Ordnererkennung im korrigierten Code erfolgreich"
+    },
+    {
+      "id": "DR-007",
+      "bereich": "Medienordner",
+      "aufruf": "pool:AddSubFolder(parent, name)",
+      "kontext": "interne Lua-Konsole",
+      "status": "BESTAETIGT",
+      "nachweis": "Testordner 01_Weltraum im Screenshot; komplette Struktur laut Nutzer erstellt",
+      "regel": "Vor Erstellung nach gleichnamigem Unterordner suchen"
+    },
+    {
+      "id": "DR-008",
+      "bereich": "Medienordner",
+      "aufruf": "pool:GetCurrentFolder()",
+      "kontext": "interne Lua-Konsole",
+      "status": "BESTAETIGT",
+      "nachweis": "Testordner im ausgewaehlten Medienordner erstellt"
+    },
+    {
+      "id": "DR-009",
+      "bereich": "Medienordner",
+      "aufruf": "pool:SetCurrentFolder(folder)",
+      "kontext": "interne Lua-Konsole",
+      "status": "UNGETESTET",
+      "nachweis": "Aufruf im erfolgreichen Gesamtskript enthalten; Rueckgabewert und Zielordner nicht separat geprueft"
+    },
+    {
+      "id": "DR-010",
+      "bereich": "Skriptausfuehrung",
+      "aufruf": "dofile(path)",
+      "kontext": "interne Lua-Konsole",
+      "status": "NICHT_VERFUEGBAR",
+      "nachweis": "attempt to call global 'dofile' (a nil value)",
+      "regel": "Nicht als Voraussetzung fuer die Produktionspipeline verwenden"
+    },
+    {
+      "id": "DR-011",
+      "bereich": "Skriptausfuehrung",
+      "aufruf": "Workspace > Scripts > Lua-Datei",
+      "kontext": "Skriptmenue",
+      "status": "UNGETESTET",
+      "nachweis": "Vorheriger Aufruf ohne sichtbares Ergebnis; Ursache nicht eindeutig geklaert"
+    },
+    {
+      "id": "DR-012",
+      "bereich": "Medienimport",
+      "aufruf": "pool:ImportMedia(paths)",
+      "status": "UNGETESTET"
+    },
+    {
+      "id": "DR-013",
+      "bereich": "Timeline",
+      "aufruf": "timeline:DuplicateTimeline(name)",
+      "status": "UNGETESTET"
+    },
+    {
+      "id": "DR-014",
+      "bereich": "Timeline",
+      "aufruf": "pool:AppendToTimeline(clipInfo)",
+      "status": "UNGETESTET"
+    },
+    {
+      "id": "DR-015",
+      "bereich": "Fusion",
+      "aufruf": "Fusion-Komposition, Nodes und Parameter",
+      "status": "UNGETESTET"
+    },
+    {
+      "id": "DR-016",
+      "bereich": "Rendern",
+      "aufruf": "project:AddRenderJob(); project:StartRendering()",
+      "status": "UNGETESTET"
+    },
+    {
+      "id": "DR-017",
+      "bereich": "NEXUS-Anbindung",
+      "aufruf": "Externe Steuerung der internen Konsole",
+      "status": "UNGETESTET",
+      "regel": "Kein Zugriff auf Studio-exklusive externe API voraussetzen"
+    },
+    {
+      "id": "DR-018",
+      "bereich": "Schnittplan-Austausch",
+      "aufruf": "FCPXML-Import",
+      "status": "UNGETESTET"
+    },
+    {
+      "id": "DR-019",
+      "bereich": "Skriptausfuehrung",
+      "aufruf": "loadfile(path)",
+      "kontext": "interne Lua-Konsole",
+      "status": "NICHT_VERFUEGBAR",
+      "nachweis": "type(loadfile) == nil"
+    },
+    {
+      "id": "DR-020",
+      "bereich": "Dateizugriff",
+      "aufruf": "io",
+      "kontext": "interne Lua-Konsole",
+      "status": "NICHT_VERFUEGBAR",
+      "nachweis": "type(io) == nil"
+    },
+    {
+      "id": "DR-021",
+      "bereich": "Fehlerbehandlung",
+      "aufruf": "pcall(function)",
+      "kontext": "interne Lua-Konsole",
+      "status": "BESTAETIGT",
+      "nachweis": "type(pcall) == function; korrigierte Ordnerstruktur erfolgreich"
+    },
+    {
+      "id": "DR-022",
+      "bereich": "Betriebssystem",
+      "aufruf": "os",
+      "kontext": "interne Lua-Konsole",
+      "status": "EINGESCHRAENKT",
+      "nachweis": "type(os) == table; einzelne Funktionen nicht geprueft"
+    },
+    {
+      "id": "DR-023",
+      "bereich": "Versionsabfrage",
+      "aufruf": "resolve:GetVersionString()",
+      "kontext": "interne Lua-Konsole",
+      "status": "BESTAETIGT",
+      "nachweis": "21.2.0.6"
+    },
+    {
+      "id": "DR-024",
+      "bereich": "Lua-Konsolentransport",
+      "aufruf": "Vollständige Lua-Module über die interne Konsole",
+      "kontext": "Resolve Free 21.2.0.6, Windows, manuelle Zwischenablage",
+      "status": "EINGESCHRAENKT",
+      "nachweis": "V2-Datei 13585 Bytes; zurückgelieferter Präfix 13574 Bytes; 11 Bytes fehlen; unfinished string near <eof>. V3-Vorschau erfolgreich mit Modulen von 2385, 5272 und 6442 Bytes. Ursache des Abschneidens nicht isoliert.",
+      "regel": "Neue Befehle maximal 6000 UTF-8-Bytes inklusive Wrapper; vollständige Module, Endbestätigung, kein Fortschritt ohne Bestätigung."
+    }
+  ],
+  "alternativen": [
+    {
+      "name": "Lokale Konsolensteuerung ueber Windows-UI-Automatisierung",
+      "status": "UNGETESTET",
+      "hinweis": "Fensterfokus, Eingabe, Antwortnachweis und Fehlerbehandlung testen; keine Sicherheitsbeschraenkungen umgehen"
+    },
+    {
+      "name": "FCPXML plus FFmpeg",
+      "status": "UNGETESTET",
+      "hinweis": "Schnittplan und Medien extern vorbereiten; Import und Rendern in Resolve pruefen; Fusion-Effekte werden nicht automatisch durch FCPXML abgedeckt"
+    }
+  ],
+  "naechster_test": {
+    "id": "TEST-DR-002",
+    "zweck": "Originalbild in ausgewählten Medienpool-Ordner importieren und Dateipfad auslesen",
+    "code": "local p=resolve:GetProjectManager():GetCurrentProject():GetMediaPool(); print(\"Ziel: \"..p:GetCurrentFolder():GetName()); local r=p:ImportMedia({[[D:\\Bilder\\Testbild.png]]}); local n=0; for _,c in pairs(r or {}) do local ok,v=pcall(function() return c:GetClipProperty(\"File Path\") end); if ok then n=n+1; print(\"Import: \"..tostring(v)) end end; print(\"Importierte Medien: \"..n)",
+    "veraendert_projekt": true,
+    "hinweis": "Beispielpfad ersetzen; genau einen passenden Medienpool-Ordner auswählen; keine Originaldateien verändern."
+  },
+  "offene_punkte": [
+    "Zuverlaessige lokale Uebergabe von NEXUS-Auftraegen und Ergebnisrueckgabe entwickeln",
+    "Medienimport mit einer Originaldatei testen",
+    "Timeline-Kopie und gezielte Clipplatzierung testen",
+    "Fusion-Parameter und Export testen",
+    "Exakte Eingabegrenze per ASCII- und Unicode-Test sowie NEXUS-Transport ermitteln; Endbestätigungen prüfen.",
+    "V3-Nachsortierung fachlich prüfen, MoveClips und Ergebnis abnehmen."
+  ],
+  "tests": [
+    {
+      "id": "TEST-DR-001",
+      "status": "BESTAETIGT",
+      "nachweis": "Screenshot 2026-12-17: Resolve-Version: 21.2.0.6; dofile: nil | loadfile: nil | io: nil | os: table | pcall: function",
+      "lua_typen": {
+        "dofile": "nil",
+        "loadfile": "nil",
+        "io": "nil",
+        "os": "table",
+        "pcall": "function"
+      }
+    },
+    {
+      "id": "TEST-DR-003",
+      "status": "BESTAETIGT",
+      "zweck": "V3-Vorschau der Mediennachsortierung",
+      "modulgroessen_utf8_bytes": [
+        2385,
+        5272,
+        6442
+      ],
+      "nachweis": "Nutzer-Konsolenprotokoll 17.12.2026",
+      "ergebnis": {
+        "gelesen": 11708,
+        "geplant": 11708,
+        "verschoben": 0,
+        "aussortiert_erkannt": 3514
+      },
+      "hinweis": "Nur Vorschau; fachliche Zuordnung und Schreiboperation noch offen."
+    }
+  ],
+  "konsolentransport": {
+    "einheit": "UTF-8-Bytes des vollständigen Befehls",
+    "betriebsgrenze_bytes": 6000,
+    "betriebsgrenze_status": "VORLAEUFIGE_INTERNE_REGEL",
+    "empfohlen_bytes": [
+      2000,
+      5000
+    ],
+    "herstellergrenze_bytes": null,
+    "gemessene_maximalgrenze_bytes": null,
+    "groesstes_erfolgreiches_beobachtetes_modul_bytes": 6442,
+    "v2_original_bytes": 13585,
+    "v2_original_zeichen": 13571,
+    "v2_abgeschnitten_bytes": 13574,
+    "v2_abgeschnitten_zeichen": 13560,
+    "v2_fehlende_bytes": 11,
+    "ursache": "Nicht isoliert: Konsole, Zwischenablage oder Kopierprozess",
+    "grenztest_status": "OFFEN",
+    "testgroessen_ascii_bytes": [
+      4096,
+      6000,
+      6442,
+      8192,
+      10000,
+      12000,
+      13574,
+      13585,
+      16384
+    ],
+    "unicode_test_status": "OFFEN",
+    "automatischer_nexus_transport_status": "UNGETESTET",
+    "ausgabelimit": null
+  }
+}

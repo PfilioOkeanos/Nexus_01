@@ -73,3 +73,10 @@ Offen: Anbindung an die Fachadapter AP04.01–AP04.05 (Prüfung nach jedem Expor
 - Getestet am Alien-Loop: Stille entfernen 30,0 → 20,58 s ✔; Tiefpass+Blenden auf neuester Datei ✔; Zuschneiden 5–15 s, −6 dB ✔. **Piepton-Suche fand im Alien-Loop keinen schmalen Ton** (auch nach Umstellung Median → 90. Perzentil) → Werkzeug gibt Hinweis auf hohe_toene_ab_hz=5000. Wirksamkeit am Gehör: Nutzer prüft.
 - Entscheidung Nutzer: Dateizugriff der Modelle (auch Cloud) entscheidet der Nutzer selbst im Einzelfall, keine harte Grenze – Umsetzung zurückgestellt („erstmal Sound bearbeiten“).
 - Wunsch offen: „Automatisch · Werkzeuge“ als Standard mit Cloud-Route (Free-Limit) und allen Werkzeugen.
+
+
+## AP04.02 – Stand am 07.12.2026 nach der Übergabe
+
+- Der Quellstand 2.0.0 für Blender 5.3 auf E: bleibt Grundlage. Syntaxprüfung der sechs beteiligten Python-Dateien und Abgleich aller 15 Werkzeugfunktionen mit dem Installer bestanden. Textursuche mit lokalen Testdaten korrigiert und geprüft.
+- OpenWebUI enthält nachweislich noch acht Funktionen. Für Version 2.0.0 muss der Installer in einer normalen lokalen PowerShell ausgeführt werden. Blender vor den Live-Tests benutzerseitig speichern und neu starten. Die Tests aus der Übergabe (34/34 und 44/44) stammen aus Claudes Hintergrundläufen.
+- Live-Messungen der Brücke, Chat-Nachweis für Cloud und `qwen3:14b`, Hintergrundfunktionen über den Chat, Unreal-Import und die Wissenssammlung sind offen. Testausgaben sind im Übergabestand vorhanden und bleiben bis zum Live-Nachweis erhalten. Die offene Szene wurde nicht verändert.

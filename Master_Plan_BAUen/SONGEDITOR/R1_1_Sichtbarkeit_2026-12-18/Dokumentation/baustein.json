@@ -1,0 +1,29 @@
+{
+ "baustein": "R1.1-A",
+ "ordner": "R1_V32b_Sichtbarkeit",
+ "datum": "2026-12-18",
+ "status": "getestet",
+ "abgenommen": false,
+ "teil_b": "offen",
+ "dokumente": [
+  "01_Masterplan.md",
+  "02_Bauplan.md",
+  "03_Bestandsaufnahme.md",
+  "04_Implementierungsdelta.md",
+  "05_Fixdelta.md",
+  "06_Planungsdelta.md",
+  "07_Architekturdelta.md",
+  "08_Datendelta.md",
+  "09_Wissensdelta.md",
+  "10_Faehigkeitsdelta.md",
+  "11_Sicherheitsdelta.md",
+  "12_Testbericht.md",
+  "13_Entscheidungsregister.md",
+  "14_Rueckrollmanifest.md",
+  "15_Fehlerregister.md",
+  "16_Uebergabezustand.md",
+  "17_Abschlussbericht.md",
+  "18_Abnahmeregister.md",
+  "19_Wirksamkeitsbericht.md"
+ ]
+}

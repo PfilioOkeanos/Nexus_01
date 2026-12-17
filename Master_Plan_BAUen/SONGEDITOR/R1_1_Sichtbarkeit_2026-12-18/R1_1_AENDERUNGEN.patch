@@ -1,0 +1,1136 @@
+diff --git a/Agenten/auto_modell_pipe.py.vorR1V32b.bak b/Agenten/auto_modell_pipe.py
+index 1d3d785..72439c8 100644
+--- a/Agenten/auto_modell_pipe.py.vorR1V32b.bak
++++ b/Agenten/auto_modell_pipe.py
+@@ -220,7 +220,11 @@ BLENDER_WEGE = {
+                "Applio verwendet den lokalen Windows-Starter und Port 6969. Statusfehler genau wiedergeben. "
+                "Statusfragen nur lesen. Fuer einen reinen Einstellungsplan nur_planen=true verwenden. "
+                "Zielmodell eindeutig aus dem Nutzerauftrag und dem Applio-Bestand ermitteln. Keine Freigabe vermuten."),
+-    "songserie": ({"songserie"},   # 11.12.2026 Baustein S1: APORIA-Songserie (Hintergrundauftrag)
++    "songserie": ({"songserie", "musik_reparatur"},   # S1 + R1.1 (18.12.2026): Songserie und Reparatur-Warteschlange
++                  "Antworte immer auf Deutsch. Fragen zu Reparatur, Fehlern, Warteschlange oder Dauer der Reparatur: rufe musik_reparatur auf "
++                  "(aktion stand = Stand, Restzeit und Wartegrund; liste = Warteschlange; verlauf = letzte Ergebnisse; alle = alle fehlerhaften "
++                  "Lieder einreihen, ohne auftrag ueber alle Auftraege – nur wenn der Nutzer das ausdruecklich verlangt). Zeitangaben nur aus "
++                  "dem Werkzeugergebnis, keine eigene Schaetzung. "
+                   "APORIA-Songserie steuern: rufe songserie mit der passenden aktion auf (oeffnen = Fenster zeigen, starten, stand, stoppen, fortsetzen, texthalt, "
+                   "entscheiden, bewerten). Bei bewerten: spezies (oder leer, wenn der Nutzer den Songtitel nennt), gut (true/false) und begruendung NUR aus den Worten des Nutzers; Aspekte (Stimmen, Uebergaenge, Text ...) und Note liest das Werkzeug selbst aus der Nachricht; "
+                   "erfinde keine Bewertung. Bei entscheiden: wahl = wiederholen, andere_quellen, eigene_anweisung oder ueberspringen. "
+@@ -582,7 +586,27 @@ def werkzeug_bezug(nutzer, frage):
+ 
+ 
+ SERIE_RE = re.compile(r"\b(?:song)?serie\s+(?:starten|stoppen|anhalten|fortsetzen|weiter\w*|beenden)\b|\bserienstand\b|"
+-                      r"\bstand der (?:song)?serie\b|\bsongserie\b|\b(?:wie weit|wo) (?:ist|steht) die (?:song)?serie\b", re.I)
++                      r"\bstand der (?:song)?serie\b|\bsongserie\w*|\b(?:wie weit|wo) (?:ist|steht) die (?:song)?serie\b", re.I)
++# R1.1 B01 (18.12.2026): Reparaturfragen (auch Tippfehler „reperatur“) gehen nur mit Musikbezug an die Songserie/Reparatur –
++# „Repariere mein Blender-Rig“ oder „Reparaturmechanik in APORIA“ bleiben bei ihrer Fachrolle.
++REPARATUR_RE = re.compile(r"\brep[ae]r(?:atur|ier)\w*|\brepariert\w*", re.I)
++REPARATUR_MUSIK_RE = re.compile(r"\b(?:song\w*|lied\w*|musik\w*|vertonung\w*|audio\w*|thalassoiden\w*|(?:song)?serie\w*|"
++                                r"spezies\w*|warteschlange)\b|\balle\s+(?:fehlerhaften\s+)?(?:fehler|lieder|songs)\b", re.I)
++REPARATUR_FREMD_RE = re.compile(r"\b(?:blender|rig\w*|unreal|davinci|resolve|laptop|rechner|pc|computer|code\w*|skript\w*|script\w*|"
++                                r"plugin\w*|mechanik\w*|sch(?:ä|ae)den\w*|schadens\w*|inventar\w*|website|webseite|datenbank\w*|"
++                                r"open ?webui|pipe\w*)\b", re.I)
++WARTESCHLANGE_RE = re.compile(r"\b(?:reparatur-?)?warteschlange\b", re.I)
++
++
++def reparatur_absicht(frage: str) -> bool:
++    """R1.1 B01: Status-/Steuerfrage zur Musik-Reparatur (lesend oder ausdruecklich 'alle reparieren')."""
++    f = frage or ""
++    if REPARATUR_FREMD_RE.search(f) and not re.search(r"\bsongserie\w*|\blied\w*|\bsong\w*", f, re.I):
++        return False
++    if REPARATUR_RE.search(f) and REPARATUR_MUSIK_RE.search(f):
++        return True
++    return bool(WARTESCHLANGE_RE.search(f)) and not re.search(r"\b(?:ollama|modell\w*|gpu|grafikkarte)\b", f, re.I)
++REPARATUR_STATUS_URL = os.environ.get("NEXUS_REPARATUR_URL", "http://127.0.0.1:8790/api/reparatur")
+ SERIE_WAHL_RE = re.compile(r"\b(?:wiederholen|andere[n]? quellen|eigene anweisung|ueberspringen|überspringen)\b", re.I)
+ SONGSERIE_DATEI = os.path.join(os.path.dirname(os.path.abspath(r"E:\AI Programms\VERwaltungs_Zentrale\KI_Daten\Agenten\modellkatalog.json")),
+                                "songserie.py")
+@@ -600,7 +624,7 @@ def serien_absicht(frage: str, zustand=None):
+     """Steuerbefehl zur Songserie, Bewertung eines fertigen Seriensongs ('<Spezies> gut/schlecht ...') oder Antwort auf
+     eine offene Serienentscheidung. zustand = songserie.laden() (fuer Tests uebergebbar)."""
+     frage = frage or ""
+-    if SERIE_RE.search(frage):
++    if SERIE_RE.search(frage) or reparatur_absicht(frage):
+         return True
+     if len(frage) >= 1500:
+         return False
+@@ -1804,6 +1828,23 @@ class Pipe:
+             print(f"NEXUS Lehrbuch: {type(ex).__name__}: {ex}")
+             return ""
+ 
++    async def _reparatur_status(self, emitter):
++        """R1.1 B07: eine Statuszeile aus /api/reparatur (Timeout 1 s). Nichts offen oder Steuerprogramm aus -> keine Zeile.
++        Das ist kein Live-Abonnement: die Zeile gilt fuer den Zeitpunkt dieser Antwort."""
++        if not emitter:
++            return
++        def _holen():
++            import urllib.request
++            with urllib.request.urlopen(REPARATUR_STATUS_URL, timeout=1) as a:
++                return json.loads(a.read())
++        try:
++            r = await asyncio.to_thread(_holen)
++        except Exception:   # noqa: BLE001 – Statuszeile ist Zusatz, nie Fehlerquelle
++            return
++        if r.get("ok") and r.get("schlange"):
++            await emitter({"type": "status", "data": {"description": "🛠 NEXUS-Reparatur: " + (r.get("status_text") or "")[:220],
++                                                      "done": True}})
++
+     async def _status(self, emitter, text, fertig=False):
+         if emitter:
+             await emitter({"type": "status", "data": {"description": text, "done": fertig}})
+@@ -1928,6 +1969,7 @@ class Pipe:
+         automatisch_song = bool(aktuell and not STEUER_RE.match(aktuell) and not CLOUD_RE.match(aktuell))
+         songfrage = NEUER_AUFTRAG_RE.sub("", aktuell, count=1).strip()
+         songbezug = bool(automatisch_song and not SONG_FACHFREMD_RE.search(songfrage)
++                         and not reparatur_absicht(songfrage)   # R1.1: Reparatur-/Statusfrage = Werkzeugweg, kein Songgespraech
+                          and not re.search(r"\b(?:applio|song[- ]?auftr\w*|musikauftr\w*)\b", songfrage, re.I)
+                          and (SONG_BEZUG_RE.search(songfrage)
+                               or (re.search(r"\b(?:text|prüf\w*|pruef\w*|mängel|maengel)\b", songfrage, re.I)
+@@ -2204,6 +2246,7 @@ class Pipe:
+             liste, weg, r2 = router_v2_anwenden(liste, weg, e, v.get("d", "D?"), katalog, register, self.valves.NEXUS_DB)
+             if r2:
+                 v["grund"] += f" · {r2}"
++        await self._reparatur_status(__event_emitter__)   # R1.1 B07: laufende NEXUS-Reparatur sichtbar (nur wenn etwas offen ist)
+         await self._status(__event_emitter__, f"→ {e.get('name', e['id'])} ({v['grund']})", fertig=not e.get("cloud"))
+         # NEXUS AP03.09a: ein Profil für Modellwahl UND Wissen – der Themen-Router übernimmt das erkannte Projekt
+         thema = [profil["projekt_name"]] if profil.get("projekt_name") in ("APORIA", "HANDEL", "KIZ") else None
+diff --git a/Agenten/musik_reparatur.py.vorR1V32b.bak b/Agenten/musik_reparatur.py
+index d61d2fa..2197d16 100644
+--- a/Agenten/musik_reparatur.py.vorR1V32b.bak
++++ b/Agenten/musik_reparatur.py
+@@ -245,6 +245,42 @@ def alle_einreihen(auftrag, quelle="hud", rolle="", kanal="nutzer"):
+     return dict(zahl, ok=True)
+ 
+ 
++def offene_fehler(ma=None):
++    """R1.1 B06: alle reparierbaren Lieder ueber alle Auftraege der Songserie-Ablage -> {auftrag: anzahl}."""
++    ma = ma or _ma()
++    aus = {}
++    for a in ma.laden().get("auftraege", []):
++        z = ma._serie(a)
++        if z.get("chat"):
++            continue          # Chat-Songs werden in der Werkbank behoben, nicht hier
++        n = sum(1 for s in z.get("spezies", []) if s.get("status") in REPARIERBAR)
++        if n:
++            aus[a["name"]] = n
++    return aus
++
++
++def alle_einreihen_global(quelle="hud", rolle="", kanal="nutzer"):
++    """R1.1 B06: EIN serverseitiger Batch ueber alle Auftraege (gleicher Pfad fuer Fenster und Chat). Idempotent:
++    schon eingereihte Lieder zaehlen als 'schon_vorhanden' (K04/K05), laufende werden nie doppelt beansprucht."""
++    ok, code = berechtigung.darf(rolle, "einreihen", kanal)
++    if not ok:
++        return _fehler(code[:3], code)
++    ma = _ma()
++    ges = {"auftraege": 0, "gefunden": 0, "eingereiht": 0, "schon_vorhanden": 0, "uebersprungen": 0, "abgelehnt": 0, "gruende": []}
++    for name in offene_fehler(ma):
++        r = alle_einreihen(name, quelle=quelle, rolle=rolle, kanal=kanal)
++        if not r.get("ok"):
++            ges["abgelehnt"] += 1
++            ges["gruende"].append(f"{name}: {r.get('grund')}")
++            continue
++        ges["auftraege"] += 1
++        for k in ("gefunden", "eingereiht", "schon_vorhanden", "uebersprungen", "abgelehnt"):
++            ges[k] += r[k]
++        ges["gruende"] += [f"{name} · {g}" for g in r["gruende"]]
++    ges["gruende"] = ges["gruende"][:30]
++    return dict(ges, ok=True)
++
++
+ # ---------------------------------------------------------------- Verwaltung
+ def entfernen(job_id, rolle="", kanal="nutzer"):
+     ok, code = berechtigung.darf(rolle, "entfernen", kanal)
+@@ -389,12 +425,85 @@ def stapel_stand(auftrag, ma=None, aktive=None):
+     return {"ok": True, "auftrag": a["name"], "gesamt": len(z["spezies"]), "zaehler": zaehler, "songs": songs}
+ 
+ 
++def zuletzt_repariert(c=None):
++    """R1.1: juengste erfolgreiche Reparatur (fuer die Kennzeichnung in der Auftragsliste) -> dict oder None."""
++    cc = c or db.verbinden()
++    try:
++        z = cc.execute("SELECT e.zeit, e.job_id, e.daten, a.daten FROM ereignisse e JOIN auftraege a ON a.id=e.job_id "
++                       "WHERE e.art='ergebnis' AND e.abteilung=? AND json_extract(e.daten,'$.ok')=1 ORDER BY e.seq DESC LIMIT 1",
++                       (ABTEILUNG,)).fetchone()
++    finally:
++        if c is None:
++            cc.close()
++    if not z:
++        return None
++    ziel = json.loads(z[3]).get("ziel_ref") or {}
++    return {"zeit": z[0], "job": z[1], "auftrag": ziel.get("auftrag"), "titel": json.loads(z[2]).get("titel") or ziel.get("titel"),
++            "song_id": ziel.get("song_id"), "art": "repariert"}
++
++
++SCHAETZ_MIN_N = 3          # darunter keine Zeitangabe als Messwert
++SCHAETZ_SPANNE_MIN = None  # optional konfigurierbare, UNVALIDIERTE Spanne (z. B. (6, 12)); Standard: keine erfundene Zahl
++
++
++def _median(werte):
++    w = sorted(werte)
++    n = len(w)
++    return None if not n else (w[n // 2] if n % 2 else (w[n // 2 - 1] + w[n // 2]) / 2)
++
++
++def dauer_statistik(c=None, n=30):
++    """R1.1 B07: Median der reinen Arbeitszeit erfolgreicher Reparaturen (laeufe.start..ende, nur ergebnis='ok').
++    Ressourcen-Wartezeit steckt nicht darin (wartende Auftraege werden seit R1.1 nicht mehr beansprucht)."""
++    cc = c or db.verbinden()
++    try:
++        zeilen = cc.execute("SELECT (julianday(l.ende)-julianday(l.start))*86400 FROM laeufe l JOIN auftraege a ON a.id=l.job_id "
++                            "WHERE l.ergebnis='ok' AND l.ende IS NOT NULL AND json_extract(a.daten,'$.auftragstyp')=? "
++                            "ORDER BY l.ende DESC LIMIT ?", (AUFTRAGSTYP, n)).fetchall()
++    finally:
++        if c is None:
++            cc.close()
++    werte = [z[0] for z in zeilen if z[0] and z[0] > 0]
++    m = _median(werte)
++    return {"n": len(werte), "median_s": round(m) if m else None, "belastbar": len(werte) >= SCHAETZ_MIN_N}
++
++
++def restzeit(sch, stat, warten=None):
++    """-> {'arbeit_s': reine Restarbeitszeit oder None, 'text': deutsch, 'endzeit_offen': bool}. Keine erfundene Endzeit."""
++    laufend = [j for j in sch if j["status"] == "laeuft"]
++    wartend = [j for j in sch if j["status"] == "wartend"]
++    if not sch:
++        return {"arbeit_s": 0, "text": "Keine Reparatur offen.", "endzeit_offen": False}
++    if not stat["belastbar"]:
++        basis = (f"noch keine belastbare Schätzung (erst {stat['n']} erfolgreiche Reparatur(en) gemessen)")
++        if SCHAETZ_SPANNE_MIN:
++            basis += f"; unvalidierte Richtspanne {SCHAETZ_SPANNE_MIN[0]}–{SCHAETZ_SPANNE_MIN[1]} Min. je Song"
++        return {"arbeit_s": None, "text": basis, "endzeit_offen": True}
++    med = stat["median_s"]
++    rest_lauf = 0
++    for j in laufend:
++        beginn = (j.get("fortschritt") or {}).get("zeit") or j.get("eingereiht")
++        try:
++            vergangen = time.time() - time.mktime(time.strptime(beginn[:19], "%Y-%m-%d %H:%M:%S"))
++        except (TypeError, ValueError):
++            vergangen = 0
++        rest_lauf += max(med - vergangen, 0)
++    arbeit = round(rest_lauf + len(wartend) * med)
++    text = f"reine Reparaturzeit geschätzt ca. {max(1, round(arbeit / 60))} Min. (Median {round(med / 60, 1)} Min. aus {stat['n']} Reparaturen)"
++    offen = bool(warten)
++    if offen:
++        text += f"; Start wartet auf Ressourcen ({warten.get('grund', '')}) – Gesamt-Endzeit offen"
++    return {"arbeit_s": arbeit, "text": text, "endzeit_offen": offen}
++
++
+ def stand():
+     c = db.verbinden()
+     try:
+         rev = ereignisse.revision(c)
+         gen = db.generation(c)
+         sch = schlange(c=c)
++        stat = dauer_statistik(c)
++        zuletzt = zuletzt_repariert(c)
+         arb = c.execute("SELECT generation, heartbeat, lease_bis, pausiert, aktueller_job, phase, pid FROM arbeiter WHERE name=?",
+                         (ABTEILUNG,)).fetchone()
+     finally:
+@@ -403,7 +512,10 @@ def stand():
+     arbeiter = {"laeuft": bool(arb and (arb[2] or 0) > jetzt), "pausiert": bool(arb and arb[3]),
+                 "heartbeat_vor_s": round(jetzt - (arb[1] or 0), 1) if arb else None, "aktueller_job": arb[4] if arb else None,
+                 "phase": arb[5] if arb else None, "generation": arb[0] if arb else None}
+-    return {"ok": True, "revision": rev, "db_generation": gen, "schlange": sch, "historie": historie(20), "arbeiter": arbeiter}
++    return {"ok": True, "revision": rev, "db_generation": gen, "schlange": sch, "historie": historie(20), "arbeiter": arbeiter,
++            "dauer": stat, "restzeit": restzeit(sch, stat), "zuletzt": zuletzt,
++            "zaehler": {"laeuft": sum(j["status"] == "laeuft" for j in sch), "wartend": sum(j["status"] == "wartend" for j in sch),
++                        "pausiert": sum(j["status"] == "pausiert" for j in sch)}}
+ 
+ 
+ # ---------------------------------------------------------------- Handler
+diff --git a/Agenten/nexus_steuerung_tool.py.vorR1V32b.bak b/Agenten/nexus_steuerung_tool.py
+index b25833b..1a3d8c3 100644
+--- a/Agenten/nexus_steuerung_tool.py.vorR1V32b.bak
++++ b/Agenten/nexus_steuerung_tool.py
+@@ -1,7 +1,7 @@
+ """
+ title: NEXUS-Steuerung (Freigaben, Not-Aus, Dateien)
+ author: KI-Zentrale NEXUS AP02.03
+-version: 1.9.0
++version: 1.9.1
+ description: Zeigt den Betriebszustand, schaltet Not-Aus und Modus, verwaltet Vorabfreigaben und liest/schreibt/bearbeitet Dateien, legt Ordner an und oeffnet Ordner im Explorer (nur in den freigegebenen Ordnern). Jede Aktion mit Wirkung braucht die Bestaetigung des Nutzers im Browser oder eine vom Nutzer erteilte Vorabfreigabe.
+ """
+ # NEXUS AP02.03/03b (06.12.2026). Die Regeln stehen in KI_Daten\NEXUS\richtlinie.py (eine Stelle fuer alle Werkzeuge).
+@@ -575,7 +575,9 @@ class Tools:
+         """
+         Reparatur einzelner fehlerhafter Lieder eines Musikauftrags (R1 V3.2). Reparaturen laufen nacheinander in einer
+         Warteschlange, auch waehrend andere Lieder warten. Nur aufrufen, wenn der Nutzer es verlangt.
+-        :param aktion: "reparieren" (ein Lied: auftrag + lied), "alle" (alle fehlerhaften Lieder eines Auftrags),
++        :param aktion: "stand" (was laeuft, wie viele warten, worauf gewartet wird, geschaetzte Restzeit, zuletzt repariert –
++                       fuer Fragen wie "wie lange dauert die Reparatur"), "reparieren" (ein Lied: auftrag + lied),
++                       "alle" (alle fehlerhaften Lieder eines Auftrags; ohne auftrag: aller Auftraege),
+                        "liste" (Warteschlange und Stand, optional auftrag), "details" (job: Stand + Empfehlung aus
+                        Erfahrungen), "verlauf" (letzte Ergebnisse), "entfernen" (job, nur wartend), "erneut" (job, nur fehlgeschlagen)
+         :param auftrag: Name des Musikauftrags (wie in der Auftragsliste)
+@@ -590,11 +592,33 @@ class Tools:
+         spec.loader.exec_module(mr)
+         from kern import berechtigung
+         rolle = _rolle(__model__)
+-        lesend = aktion in ("liste", "details", "verlauf")
++        lesend = aktion in ("stand", "liste", "details", "verlauf")
+         ok, code = berechtigung.darf(rolle, "lesen" if lesend else {"reparieren": "einreihen", "alle": "einreihen"}.get(aktion, aktion),
+                                      "agent")
+         if not ok:
+             return f"{code[:3]}: {code}"
++        if aktion == "stand":   # R1.1 B07: gleiche Quelle wie Steuerfenster und Banner (inkl. Wartegrund des Workers)
++            def _holen():
++                import json as _j
++                import urllib.request as _u
++                try:
++                    with _u.urlopen("http://127.0.0.1:8790/api/reparatur", timeout=2) as a:
++                        return _j.loads(a.read()), ""
++                except Exception as ex:   # noqa: BLE001 – Steuerprogramm aus: Datenbankstand ohne Worker-Wartegrund
++                    return mr.stand(), f"Steuerprogramm nicht erreichbar ({type(ex).__name__}) – Stand direkt aus der Datenbank, Wartegrund unbekannt."
++            r, hinweis = await asyncio.to_thread(_holen)
++            sch = r.get("schlange") or []
++            zeilen = [f"- {j['titel']} ({j['auftrag']}): " + ("läuft" + (f", {j['fortschritt'].get('phase')} {j['fortschritt'].get('schritt')}/"
++                      f"{j['fortschritt'].get('gesamt_schritte')}" if (j.get('fortschritt') or {}).get('schritt') else "") if j["status"] == "laeuft"
++                      else f"wartet, Platz {j['position']}" if j["status"] == "wartend" else j["status"]) for j in sch[:12]]
++            text = r.get("status_text") or (r.get("restzeit") or {}).get("text") or ""
++            z = r.get("zuletzt")
++            return ("Reparatur-Stand (Quelle: NEXUS-Warteschlange, Stand jetzt): " + (text or "keine Angaben")
++                    + ("\n" + "\n".join(zeilen) if zeilen else "")
++                    + (f"\nSchätzgrundlage: {r['restzeit']['text']}" if r.get("restzeit") and r["restzeit"].get("text") and r["restzeit"]["text"] not in text else "")
++                    + (f"\nZuletzt repariert: {z.get('titel')} ({z.get('auftrag')}) um {str(z.get('zeit'))[11:16]}" if z and "zuletzt repariert" not in text else "")
++                    + ("\nHinweis: " + hinweis if hinweis else "")
++                    + "\nSteuerfenster: Launcher\\SongserieSteuerung.exe")
+         if aktion == "liste":
+             sch = await asyncio.to_thread(mr.schlange, auftrag or None)
+             zeilen = [f"{j['position'] or '▶'} · {j['job']} · {j['auftrag']} · {j['titel']} ({j['art']}) · {j['status']}"
+@@ -632,10 +656,14 @@ class Tools:
+             return (f"Eingereiht: „{r['titel']}“ ({r['job']})" + (f", Platz {r['position']}" if r.get("position") else "")
+                     + (" – war schon in der Warteschlange." if r.get("code") == "K04" else ".")) if r.get("ok") else f"{r['code']}: {r['grund']}"
+         if aktion == "alle":
++            umfang = f"Auftrag „{auftrag}“" if auftrag else "Alle Aufträge der Songserie"
+             if not await rl.frage_nutzer(__event_call__, "Alle fehlerhaften Lieder reparieren?",
+-                                         f"Auftrag „{auftrag}“: alle Lieder mit Fehler werden nacheinander repariert."):
++                                         f"{umfang}: alle Lieder mit Fehler werden nacheinander repariert; gültige Songs bleiben unverändert."):
+                 return "Nicht bestätigt. Nichts eingereiht."
+-            r = await asyncio.to_thread(mr.alle_einreihen, auftrag, "chat", rolle, "agent")
++            if auftrag:
++                r = await asyncio.to_thread(mr.alle_einreihen, auftrag, "chat", rolle, "agent")
++            else:   # R1.1 B06: derselbe serverseitige Batch wie der globale Knopf im Steuerfenster
++                r = await asyncio.to_thread(mr.alle_einreihen_global, "chat", rolle, "agent")
+             if not r.get("ok"):
+                 return f"{r['code']}: {r['grund']}"
+             return (f"{r['gefunden']} fehlerhafte Lieder: {r['eingereiht']} eingereiht, {r['schon_vorhanden']} schon eingereiht, "
+@@ -647,7 +675,7 @@ class Tools:
+                 return "Nicht bestätigt. Nichts geändert."
+             r = await asyncio.to_thread(mr.entfernen if aktion == "entfernen" else mr.erneut, job, rolle, "agent")
+             return ("Erledigt." if r.get("ok") else f"{r['code']}: {r['grund']}")
+-        return "SF01: Aktion unbekannt (reparieren, alle, liste, details, verlauf, entfernen, erneut)"
++        return "SF01: Aktion unbekannt (stand, reparieren, alle, liste, details, verlauf, entfernen, erneut)"
+ 
+     async def chatverlauf_lesen(self, ab_nachricht: int = 1, bis_nachricht: int = 0, suche: str = "",
+                                 __chat_id__: str = None, __model__: dict = None) -> str:
+diff --git a/Agenten/songserie_hud.html.vorR1V32b.bak b/Agenten/songserie_hud.html
+index b0ed146..c81216a 100644
+--- a/Agenten/songserie_hud.html.vorR1V32b.bak
++++ b/Agenten/songserie_hud.html
+@@ -167,6 +167,11 @@ textarea:focus,input[type=text]:focus,input[type=search]:focus{border-color:var(
+ #reparatur{border:1px solid var(--line);border-radius:var(--r-s);padding:8px 10px;margin:8px 0}
+ #reparatur .zeile{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+ .rp-liste{margin:6px 0 0;padding-left:20px}
++/* R1.1: Reparatur im Reaktor + Kennzeichnung des zuletzt reparierten/fertigen Eintrags */
++.repariert .ring-glow{stroke:var(--jade)}
++#auftraege li.zuletzt{outline:1px solid var(--jade);outline-offset:-1px;background:rgba(80,220,170,.08)}
++.zuletzt-marke{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;background:var(--jade);color:#02110c;font-size:.78em;font-weight:600}
++#rp-zeile{font-size:.85em;color:var(--holo);margin-top:4px;min-height:1.2em}
+ .rp-liste li{padding:3px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+ .rp-liste li span{flex:1 1 260px;overflow-wrap:anywhere}
+ .zahl{width:70px;color:var(--frost);background:rgba(3,13,22,.8);border:1px solid var(--line);border-radius:var(--r-s);padding:6px 8px}
+@@ -338,11 +343,13 @@ dialog h2{margin-bottom:2px}
+       <div class="name" id="aktuell">–</div>
+       <div class="uhr" id="uhr"></div>
+       <div class="zahl"><b id="fertig">0</b> von <span id="gesamt">0</span> Songs fertig</div>
++      <div id="rp-zeile" aria-live="polite"></div>
+     </div>
+     <div class="knoepfe">
+       <button class="k warn" id="b-pause" title="Der laufende Song wird fertig, dann hält die Serie an">Pause nach diesem Song</button>
+       <button class="k rot" id="b-abbruch" title="Bricht sofort ab; der Song ist vorgemerkt. Bei angehaltener Serie oben starten., sobald du fortsetzt">Song sofort abbrechen</button>
+       <button class="k gut" id="b-weiter">Fortsetzen</button>
++      <button class="k warn" id="b-rp-alle" hidden title="Alle fehlerhaften Lieder aller Aufträge nacheinander reparieren (ein Auftrag im Steuerprogramm, keine Neugenerierung gültiger Songs)">Alle Fehler reparieren</button>
+     </div>
+     <div class="hinweis" id="hinweis"></div>
+   </section>
+@@ -628,6 +635,7 @@ const FARBE = {vertont:"var(--jade)", vertont_maengel:"var(--ember)", in_arbeit:
+   uebersprungen:"#2B4756", offen:"#16384A", neu_vertonen:"#9B7BFF", ueberarbeiten:"#2E6E86", wartet_auf_entscheidung:"var(--ember)"};
+ const STATUS_TEXT = {vertont:"fertig", vertont_maengel:"fertig, Mängel prüfen", in_arbeit:"in Arbeit", fehler:"Fehler",
+   uebersprungen:"übersprungen", offen:"geplant", ueberarbeiten:"wird überarbeitet", wartet_auf_entscheidung:"wartet auf dich", neu_vertonen:"wird mit deinem Text neu vertont"};
++let RP = null;   // R1.1: Reparaturstand (/api/reparatur) fuer Ring, Uhr und globalen Knopf
+ let S = null, umfang = "naechster", gewaehlt = null, gewaehltesGenre = null, ersterStand = true;
+ let anim = localStorage.getItem("hud-anim") || "voll";
+ const hatGsap = typeof window.gsap !== "undefined";
+@@ -679,6 +687,11 @@ function fertigZahl(){ return (S.zaehler.vertont||0)+(S.zaehler.vertont_maengel|
+ function zustandText(){
+   if(S.laeuft && S.pause_angefordert) return ["pausiert", "Pause nach diesem Song angefordert"];
+   if(S.laeuft) return ["laeuft", "Produziert gerade"];
++  const rz=RP&&RP.zaehler||{}, ra=RP&&RP.arbeiter||{};
++  if(RP && rz.laeuft) return ["laeuft repariert", "Repariert gerade"];
++  if(RP && rz.wartend && ra.wartet) return ["pausiert", "Reparatur wartet auf Ressourcen"];
++  if(RP && rz.wartend && ra.pausiert) return ["pausiert", "Reparaturen pausiert"];
++  if(RP && rz.wartend) return ["pausiert", rz.wartend+" Reparatur(en) eingereiht"];
+   if(S.erneut_geplant) return ["pausiert", "Bereit zur Neugenerierung"];
+   if(S.status==="gestoppt") return ["pausiert", "Pausiert"];
+   if(S.status==="fertig") return ["ruht", S.zaehler.fehler ? "Beendet · "+S.zaehler.fehler+" fehlgeschlagen" : fertigZahl()===S.gesamt ? "Alle Songs fertig" : "Durchlauf beendet"];
+@@ -687,6 +700,9 @@ function zustandText(){
+   return ["ruht", "Ruht"];
+ }
+ function uhr(){
++  if(S && !S.laeuft && RP && RP.schlange && RP.schlange.length){   // R1.1: Restzeit nur aus gemessenen Reparaturen
++    const rzt=RP.restzeit||{}; $("#uhr").textContent = rzt.arbeit_s!=null ? "noch ca. "+Math.max(1,Math.round(rzt.arbeit_s/60))+" Min. reine Reparaturzeit"+(rzt.endzeit_offen?" · Start wartet":"") : "Dauer: noch keine belastbare Schätzung";
++    $("#uhr").title = rzt.text||""; return; }
+   if(!S || !S.aktuell || !S.aktuell.begonnen){ $("#uhr").textContent=""; return; }
+   const t = new Date(S.aktuell.begonnen.replace(" ","T")), s = Math.max(0, Math.floor((Date.now()-t)/1000));
+   $("#uhr").textContent = `seit ${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")} · üblich 6–12 Min.`;
+@@ -696,7 +712,9 @@ function standZeichnen(){
+   $("#reaktor").className = "reaktor "+klasse+" "+anim;
+   $("#zustand").textContent = text;
+   const naechste = S.spezies.find(s=>s.status==="neu_vertonen") || S.spezies.find(s=>S.vorrang.includes(s.name) && ["offen","ueberarbeiten"].includes(s.status)) || S.spezies.find(s=>["offen","ueberarbeiten"].includes(s.status));
+-  $("#aktuell").textContent = S.aktuell ? S.aktuell.name : (naechste ? "Als Nächstes: "+naechste.name : "–");
++  const rpLauf = RP && (RP.schlange||[]).find(j=>j.status==="laeuft");
++  $("#aktuell").textContent = S.aktuell ? S.aktuell.name : rpLauf ? "🛠 "+(rpLauf.titel||"") : (naechste ? "Als Nächstes: "+naechste.name : "–");
++  rpZeileZeichnen();
+   $("#fertig").textContent = fertigZahl(); $("#gesamt").textContent = S.gesamt;
+   const umf = 2*Math.PI*146, anteil = S.gesamt ? fertigZahl()/S.gesamt : 0;
+   $("#fortschritt").setAttribute("stroke-dasharray", `${(umf*anteil).toFixed(1)} ${umf.toFixed(1)}`);
+@@ -1069,12 +1087,14 @@ function stapelLeiste(st){
+ function rpKnopf(eltern,text,fn){ const b=document.createElement("button"); b.className="mini"; b.textContent=text; b.addEventListener("click",fn); eltern.appendChild(b); return b; }
+ function reparaturZeigen(r){
+   const box=$("#reparatur"), arb=r.reparatur_arbeiter||{}, alle=[].concat(...r.auftraege.map(a=>a.reparatur||[]));
+-  const schl=JSON.stringify([alle,arb.laeuft,arb.pausiert,arb.grund,r.reparatur_fehler]); if(box.dataset.stand===schl) return; box.dataset.stand=schl;
++  const schl=JSON.stringify([alle,arb.laeuft,arb.pausiert,arb.grund,arb.wartet,r.reparatur_fehler,(r.reparatur_stand||{}).status_text]); if(box.dataset.stand===schl) return; box.dataset.stand=schl;
+   box.textContent="";
+   const kopf=document.createElement("div"); kopf.className="zeile";
+   const t=document.createElement("strong"); t.textContent="Reparaturen: "+(alle.length ? alle.length+" in Arbeit oder Warteschlange" : "keine offen"); kopf.appendChild(t);
+   const s=document.createElement("small"); s.className="unter";
+-  s.textContent=r.reparatur_fehler || (!arb.laeuft ? "Worker läuft nicht – Steuerprogramm neu starten" : arb.pausiert ? "pausiert (laufende Reparatur wird noch fertig)" : "bereit");
++  const rs=r.reparatur_stand||{};
++  s.textContent=r.reparatur_fehler || (!arb.laeuft ? "Worker läuft nicht – Steuerprogramm neu starten" : arb.pausiert ? "pausiert (laufende Reparatur wird noch fertig)"
++    : arb.wartet ? "wartet auf Ressourcen: "+arb.wartet.grund+" · nächste Prüfung "+String(arb.wartet.naechste_pruefung||"").slice(11,16) : (rs.status_text||"bereit"));
+   kopf.appendChild(s);
+   if(arb.laeuft) rpKnopf(kopf, arb.pausiert?"Weiter":"Pause", ()=>aktion(arb.pausiert?"reparatur_weiter":"reparatur_pause",{},arb.pausiert?"Reparaturen laufen weiter":"Reparaturen pausiert").then(auftraegeLaden));
+   rpKnopf(kopf,"Verlauf",reparaturVerlauf);
+@@ -1096,6 +1116,34 @@ function reparaturZeigen(r){
+   }
+   box.appendChild(ol);
+ }
++function rpZeileZeichnen(){
++  const z=$("#rp-zeile"), b=$("#b-rp-alle"); if(!z) return;
++  z.textContent = RP ? (RP.status_text||"") : ""; z.title = RP && RP.restzeit ? RP.restzeit.text||"" : "";
++  const n = RP && RP.offen ? RP.offen.lieder : 0;
++  b.hidden = !n; b.textContent = "Alle Fehler reparieren ("+(n||0)+")";
++  b.title = n ? n+" fehlerhafte Lieder in "+RP.offen.auftraege+" Auftrag/Aufträgen – werden nacheinander repariert, gültige Songs bleiben unverändert" : "";
++}
++let rpLaeuft=false;
++async function reparaturRing(){
++  if(rpLaeuft || document.hidden) return; rpLaeuft=true;
++  try{
++    const r=await api("reparatur");
++    if(r && r.ok){ RP=r; if(S) standZeichnen(); else rpZeileZeichnen(); }
++    else if(RP){ RP=Object.assign({},RP,{status_text:"Reparaturstand nicht erreichbar – zuletzt bestätigt "+new Date().toLocaleTimeString("de-DE")}); rpZeileZeichnen(); }
++  } catch(e){ /* Steuerprogramm weg: Ring zeigt Serienstand, Zeile bleibt mit letztem Stand */ }
++  finally { rpLaeuft=false; }
++}
++async function reparaturAlleGlobal(){
++  const n = RP && RP.offen ? RP.offen.lieder : 0; if(!n) return;
++  if(!confirm(n+" fehlerhafte Lieder aus "+RP.offen.auftraege+" Auftrag/Aufträgen zur Reparatur einreihen? Sie laufen nacheinander; gültige Songs werden nicht neu erzeugt.")) return;
++  $("#b-rp-alle").disabled=true;
++  try{
++    const r=await api("reparatur_alle",{});
++    if(r.ok) meldung(r.eingereiht+" eingereiht · "+r.schon_vorhanden+" schon eingereiht · "+r.uebersprungen+" übersprungen"+(r.abgelehnt?" · "+r.abgelehnt+" abgelehnt":""));
++    else meldung((r.code?r.code+": ":"")+(r.grund||"Fehler"),true);
++  } finally { $("#b-rp-alle").disabled=false; }
++  await reparaturRing(); if($("#s-auftraege").classList.contains("an")) await auftraegeLaden();
++}
+ async function reparaturVerlauf(){
+   const r=await api("reparatur");
+   if(!r.ok) return meldung((r.code?r.code+": ":"")+(r.grund||"Fehler"),true);
+@@ -1112,7 +1160,7 @@ async function auftraegeLadenEcht(){
+   if(!r.ok){ ul.innerHTML = '<li class="leer"></li>'; ul.firstChild.textContent = (r.code?r.code+": ":"")+(r.grund||"Fehler"); return; }
+   reparaturZeigen(r);
+   const auswahl=$("#st-auswahl"), alt=auswahl.value;
+-  const schluessel = JSON.stringify(r.auftraege); if(ul.dataset.stand === schluessel) return; ul.dataset.stand = schluessel;
++  const schluessel = JSON.stringify([r.auftraege, r.zuletzt]); if(ul.dataset.stand === schluessel) return; ul.dataset.stand = schluessel;
+   auswahl.length=1;
+   for(const a of r.auftraege){
+     for(const x of a.titelwahl||[]){
+@@ -1130,6 +1178,7 @@ async function auftraegeLadenEcht(){
+   startAnzeige();
+   r.auftraege.forEach(a=>{
+     const li=document.createElement("li"); if(a.aktiv) li.className="gewaehlt";
++    if(a.zuletzt && r.zuletzt){ li.classList.add("zuletzt"); li.title="Zuletzt "+(r.zuletzt.art==="repariert"?"repariert":"fertiggestellt")+": "+(r.zuletzt.titel||"")+" ("+String(r.zuletzt.zeit||"").slice(0,16)+")"; }
+     const p=document.createElement("span"); p.className="punkt"; p.style.background = a.laeuft ? "#4FE0FF" : a.aktiv ? "#2A8FB0" : "#16384A";
+     const t=document.createElement("span"); t.className="t"; t.textContent = a.name + (a.platz ? " · Stapel "+a.platz+"/"+a.umfang : "") + (a.aktiv ? "  · aktiv" : "");
+     const sm=document.createElement("small"); sm.textContent = `${a.zustand} · ${a.chat?"aus dem Chat":a.art==="aporia"?"APORIA-Spezies":"eigene Songs"} · ${a.fertig}/${a.songs} fertig${a.schritt?" · "+a.schritt:""}`; t.appendChild(sm);
+@@ -1140,10 +1189,13 @@ async function auftraegeLadenEcht(){
+       li.appendChild(c);
+     }
+     li.append(p,t);
++    if(a.zuletzt && r.zuletzt){ const m=document.createElement("span"); m.className="zuletzt-marke";
++      m.textContent=(r.zuletzt.art==="repariert"?"★ zuletzt repariert":"★ zuletzt fertig")+" · "+(r.zuletzt.titel||"")+" · "+String(r.zuletzt.zeit||"").slice(11,16);
++      t.insertBefore(m, t.querySelector("small")); }
+     if(a.stapel && a.stapel.gesamt) t.appendChild(stapelLeiste(a.stapel));
+     const offen=(a.probleme||[]).filter(f=>!f.job && !f.token && f.art!=="ablage" && f.art!=="stil");
+-    if(offen.length>1 && !a.laeuft){
+-      const b=document.createElement("button"); b.className="mini"; b.textContent="Alle Fehler reparieren ("+offen.length+")";
++    if(offen.length>=1){
++      const b=document.createElement("button"); b.className="mini"; b.textContent=offen.length>1?"Alle Fehler reparieren ("+offen.length+")":"Fehler reparieren (1)";
+       b.onclick=async()=>{ if(!confirm(offen.length+" Lieder in „"+a.name+"“ zur Reparatur einreihen? Sie laufen nacheinander.")) return;
+         const r=await api("reparatur_alle",{name:a.name});
+         if(r.ok) meldung(r.eingereiht+" eingereiht · "+r.schon_vorhanden+" schon eingereiht · "+r.uebersprungen+" übersprungen"+(r.abgelehnt?" · "+r.abgelehnt+" abgelehnt":""));
+@@ -1317,6 +1369,7 @@ $("#b-pause").addEventListener("click", ()=>aktion("pause",{}, "Pause angeforder
+ $("#b-abbruch").addEventListener("click", ()=>{ if(confirm("Laufenden Song sofort abbrechen? Er wird neu gemacht, sobald du fortsetzt. Vorher kannst du unter „Eingreifen“ Vorgaben setzen."))
+   aktion("abbrechen",{}, "Abgebrochen – setze Vorgaben und drück dann Fortsetzen").then(r=>{ if(r.ok) reiter("eingreifen"); }); });
+ $("#b-weiter").addEventListener("click", ()=>aktion("fortsetzen",{}, "Serie läuft weiter"));
++$("#b-rp-alle").addEventListener("click", reparaturAlleGlobal);
+ $("#t-autostart").addEventListener("click", ()=>aktion("autostart",{an: S && !S.autostart}, S && !S.autostart ? "Autostart ist an" : "Autostart ist aus"));
+ $("#t-folge").addEventListener("click", ()=>aktion("auto_folge",{an: !(S && S.auto_folge !== false)}, S && S.auto_folge !== false ? "Aufträge laufen nicht mehr automatisch nacheinander" : "Aufträge laufen automatisch nacheinander"));
+ $("#t-nacht").addEventListener("click", ()=>aktion("aendern",{aenderung:{art:"einstellung", nachtbetrieb: S && !S.nachtbetrieb}}, "Nachtbetrieb geändert"));
+@@ -1843,7 +1896,8 @@ let takt=null;
+ function planen(){ clearInterval(takt); takt = setInterval(()=>laden().then(songtextTakt).then(auftraegeTakt), anim==="voll" ? 3000 : 6000); }
+ /* SK5: laufende Chat-Auftraege live (nur wenn der Reiter Aufträge offen ist) */
+ function auftraegeTakt(){ if(!document.hidden) return auftraegeLaden(); }
+-setInterval(()=>{if(!document.hidden && $("#s-auftraege").classList.contains("an")) auftraegeLaden();},1500);   // R1: mit Sperre gegen Ueberlappung
++setInterval(()=>{if(!document.hidden && $("#s-auftraege").classList.contains("an")) auftraegeLaden();},1500);
++setInterval(reparaturRing, 2000); reparaturRing();   // R1.1: Ring/Uhr/globaler Knopf folgen der Reparatur auch ohne geöffnete Auftragsliste   // R1: mit Sperre gegen Ueberlappung
+ document.addEventListener("visibilitychange",auftraegeTakt);
+ setInterval(()=>{ uhr(); $("#uhrzeit").textContent = new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); }, 1000);
+ 
+diff --git a/Agenten/songserie_steuerung.py.vorR1V32b.bak b/Agenten/songserie_steuerung.py
+index 0b7035f..1873fd4 100644
+--- a/Agenten/songserie_steuerung.py.vorR1V32b.bak
++++ b/Agenten/songserie_steuerung.py
+@@ -171,6 +171,34 @@ def version():
+             "revision": _revision(), "reparatur_worker": bool(_ARBEITER)}
+ 
+ 
++def _beenden_fuer_neustart():
++    """R1.1: vor dem harten Ende die Worker-Lease freigeben – sonst bekommt der neue Prozess K10 und hat keinen Worker."""
++    try:
++        if _ARBEITER:
++            _ARBEITER[0].anhalten(1.0)
++    except Exception as ex:   # noqa: BLE001 – Lease laeuft dann spaetestens nach LEASE_S ab (Wiederholung im neuen Prozess)
++        print(_zeit(), f"Lease-Freigabe beim Neustart fehlgeschlagen: {type(ex).__name__}", flush=True)
++    os._exit(0)
++
++
++def arbeiter_starten_mit_wiederholung(abstand_s=15, hoechstens_s=600):
++    """R1.1: K10 (alte Lease noch gueltig, z. B. nach Absturz) -> bis zum Ablauf der Lease erneut versuchen statt aufzugeben."""
++    ende = time.time() + hoechstens_s
++    while True:
++        try:
++            code = arbeiter_starten()
++        except Exception as ex:   # noqa: BLE001 – Steuerfenster muss auch ohne Worker bedienbar bleiben
++            print(_zeit(), f"Worker-Start fehlgeschlagen: {type(ex).__name__}: {ex}", flush=True)
++            return
++        if not code or not str(code).startswith("K10") or time.time() >= ende:
++            if code and str(code).startswith("K10"):
++                print(_zeit(), "Worker: Lease nach 10 Min. weiterhin belegt – aufgegeben (zweite Instanz?)", flush=True)
++            elif not code:
++                print(_zeit(), "Worker „musik“ gestartet", flush=True)
++            return
++        time.sleep(abstand_s)
++
++
+ def neu_laden():
+     """HW: Steuerprogramm mit neuem Code neu starten (die EXE ruft das, wenn Dateien neuer sind). Nicht waehrend einer
+     Neu-Vertonung aus dem Chat (laeuft in diesem Prozess). Die Serie selbst laeuft in einem eigenen Prozess weiter."""
+@@ -182,7 +210,7 @@ def neu_laden():
+     subprocess.Popen([pyw, "-X", "utf8", os.path.join(HIER, "songserie_steuerung.py"), "serve"], cwd=HIER, close_fds=True,
+                      env=dict(os.environ, SONGSERIE_SERVE_WARTEN="1"),
+                      creationflags=getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
+-    threading.Timer(0.6, lambda: os._exit(0)).start()   # Antwort geht noch raus, dann gibt dieser Prozess den Port frei
++    threading.Timer(0.6, _beenden_fuer_neustart).start()   # Antwort geht noch raus, dann gibt dieser Prozess den Port frei
+     return {"ok": True, "neu_laden": True}
+ 
+ 
+@@ -329,7 +357,8 @@ def reparatur_aktion(art, d):
+     """HUD-Verwaltung der Reparatur-Warteschlange (Kanal nutzer: das eigene Steuerfenster, CSRF-geprueft)."""
+     mr = _mr()
+     if art == "alle":
+-        r = mr.alle_einreihen(d.get("name"), quelle="hud")
++        r = mr.alle_einreihen(d.get("name"), quelle="hud") if d.get("name") else mr.alle_einreihen_global(quelle="hud")
++        _OFFEN_CACHE[1] = None
+         if _ARBEITER:
+             _ARBEITER[0].wecken()
+         return r
+@@ -353,16 +382,88 @@ def reparatur_aktion(art, d):
+     return _fehler("SF01", "unbekannte Reparaturaktion")
+ 
+ 
++_OFFEN_CACHE = [0.0, None]
++
++
++def _offene_fehler_kurz(mr):
++    """Reparierbare, noch NICHT eingereihte Lieder ueber alle Auftraege (10 s zwischengespeichert, 96+ serie.json)."""
++    if _OFFEN_CACHE[1] is not None and time.time() - _OFFEN_CACHE[0] < 10:
++        return _OFFEN_CACHE[1]
++    try:
++        je = mr.offene_fehler()
++        aktiv = {}
++        for j in mr.schlange():
++            aktiv[j["auftrag"]] = aktiv.get(j["auftrag"], 0) + 1
++        frei = {k: max(v - aktiv.get(k, 0), 0) for k, v in je.items()}
++        erg = {"lieder": sum(frei.values()), "auftraege": sum(1 for v in frei.values() if v)}
++    except Exception:   # noqa: BLE001
++        erg = {"lieder": None, "auftraege": None}
++    _OFFEN_CACHE[:] = [time.time(), erg]
++    return erg
++
++
+ def reparatur_stand(auftrag=None):
+     mr = _mr()
+     r = mr.stand()
+     if _ARBEITER:
+-        r["arbeiter"] = dict(r["arbeiter"], **{k: v for k, v in _ARBEITER[0].stand().items() if k in ("grund", "lease_gueltig")})
++        r["arbeiter"] = dict(r["arbeiter"], **{k: v for k, v in _ARBEITER[0].stand().items() if k in ("grund", "lease_gueltig", "wartet")})
++        warten = r["arbeiter"].get("wartet")
++        if warten:   # R1.1 B05/B07: Wartegrund in die Restzeit (keine erfundene Endzeit)
++            r["restzeit"] = mr.restzeit(r["schlange"], r["dauer"], warten)
++    r["status_text"] = reparatur_text(r)
++    r["offen"] = _offene_fehler_kurz(mr)   # R1.1 B06: Zahl fuer den globalen Knopf (noch nicht eingereihte Fehler)
+     if auftrag:
+         r["stapel"] = mr.stapel_stand(auftrag)
+     return r
+ 
+ 
++def reparatur_text(r):
++    """R1.1 B07: ein deutscher Satz fuer Chat, Banner und Ring (gleiche Quelle wie /api/reparatur)."""
++    sch = r.get("schlange") or []
++    arb = r.get("arbeiter") or {}
++    lauf = next((j for j in sch if j["status"] == "laeuft"), None)
++    wartend = sum(1 for j in sch if j["status"] == "wartend")
++    if not sch:
++        teile = ["Keine Reparatur offen"]
++    elif lauf:
++        f = lauf.get("fortschritt") or {}
++        schritt = f" · {f.get('phase')} {f.get('schritt')}/{f.get('gesamt_schritte')}" if f.get("schritt") else ""
++        teile = [f"Repariert gerade: {lauf.get('titel')}{schritt}"] + ([f"{wartend} warten"] if wartend else [])
++    elif arb.get("wartet"):
++        teile = [f"{wartend} Reparatur(en) warten auf Ressourcen: {arb['wartet'].get('grund')}"]
++    elif arb.get("pausiert"):
++        teile = [f"Reparatur pausiert, {wartend} warten"]
++    else:
++        teile = [f"{wartend} Reparatur(en) eingereiht"]
++    if not arb.get("laeuft") and sch:
++        teile.append("Worker läuft nicht")
++    rz = (r.get("restzeit") or {}).get("text")
++    if sch and rz:
++        teile.append(rz)
++    z = r.get("zuletzt")
++    if z:
++        teile.append(f"zuletzt repariert: {z.get('titel')} ({str(z.get('zeit'))[11:16]})")
++    return " · ".join(teile)
++
++
++def _zuletzt_fertig(z):
++    """R1.1: juengster fertiger Song eines Auftrags (Aenderungszeit des Songordners) -> (zeit, titel) oder (None, None)."""
++    best = (None, None)
++    for s in z.get("spezies", []):
++        o = s.get("ordner")
++        if s.get("status") != "vertont" or not o:
++            continue
++        try:
++            t = os.path.getmtime(o)
++        except OSError:
++            continue
++        if best[0] is None or t > best[0]:
++            best = (t, s.get("titel") or s.get("name"))
++    if best[0] is None:
++        return None, None
++    return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(best[0])), best[1]
++
++
+ def auftraege():
+     """MA3 + HW: Chat-Auftraege bringen ihre Songs mit (Werkbank im Songtext-Reiter: anhören, Text, neu vertonen, bewerten)."""
+     ma = _ma()
+@@ -378,6 +479,16 @@ def auftraege():
+             r["reparatur_fehler"] = f"K01 Reparatur-Warteschlange nicht lesbar ({type(ex).__name__})"
+         r["revision"] = _revision()
+         r["reparatur_arbeiter"] = (_ARBEITER[0].stand() if _ARBEITER else {"laeuft": False})
++        try:
++            zr = mr.zuletzt_repariert() if mr else None
++        except Exception:   # noqa: BLE001
++            zr = None
++        neueste = dict(zr) if zr else None
++        try:   # R1.1: gleicher Stand wie /api/reparatur fuer Ring, Uhr und globalen Knopf
++            rs = reparatur_stand()
++            r["reparatur_stand"] = {k: rs.get(k) for k in ("status_text", "restzeit", "zaehler", "dauer", "arbeiter")}
++        except Exception as ex:   # noqa: BLE001
++            r["reparatur_stand"] = {"status_text": f"Reparaturstand nicht lesbar ({type(ex).__name__})"}
+         for a in r["auftraege"]:
+             ea = ma._finden(reg, a["name"])
+             z = ma._serie(ea) if ea else {}
+@@ -400,6 +511,11 @@ def auftraege():
+                                      job=(j or {}).get("job"), job_status=(j or {}).get("status"), position=(j or {}).get("position")))
+             a["probleme"] = probleme
+             a["reparatur"] = eigene
++            zf, zt = _zuletzt_fertig(z)
++            a["zuletzt_fertig"], a["zuletzt_song"] = zf, zt
++            gleich = bool(zr and zr.get("auftrag") == a["name"] and zr.get("titel") == zt)   # derselbe Song: bleibt "repariert"
++            if zf and not gleich and (neueste is None or zf > neueste["zeit"]):
++                neueste = {"zeit": zf, "auftrag": a["name"], "titel": zt, "art": "fertig"}
+             a["stapel"] = mr.stapel_stand(a["name"], ma, schlange) if (mr and ea) else None
+             if probleme and not a["laeuft"]:
+                 a["zustand"] = f"{len(probleme)} mit Fehler" if a["status"] == "fertig" else a["zustand"] + " · Fehler"
+@@ -408,6 +524,9 @@ def auftraege():
+                 a.update(zustand="Reparatur läuft", reparatur_laeuft=True, schritt=aktiv.get("titel") or "")
+             elif eigene:
+                 a["zustand"] += f" · {len(eigene)} Reparatur(en) eingereiht"
++        r["zuletzt"] = neueste   # R1.1: juengste Reparatur ODER Fertigstellung -> Kennzeichnung in der Liste
++        for a in r["auftraege"]:
++            a["zuletzt"] = bool(neueste and a["name"] == neueste.get("auftrag"))
+     return r
+ 
+ 
+@@ -1156,17 +1275,15 @@ def banner_text(r):
+ 
+ 
+ def _reparatur_banner():
+-    """R1 V3.2: Reparaturstand im Open-WebUI-Banner (echte Warteschlange aus nexus.db)."""
++    """R1.1 B07: eigener Banner 'nexus-reparatur' (echte Warteschlange aus nexus.db); leer = kein Banner.
++    Hinweis: Open WebUI zeigt neue Banner erst beim Neuladen der Seite."""
+     try:
+-        sch = _mr().schlange()
++        r = reparatur_stand()
+     except Exception:   # noqa: BLE001
+-        return " · Reparatur-Warteschlange nicht lesbar"
+-    if not sch:
++        return "🛠 NEXUS-Reparatur: Status nicht lesbar"
++    if not r.get("schlange"):
+         return ""
+-    lauf = next((j for j in sch if j["status"] == "laeuft"), None)
+-    wartend = sum(1 for j in sch if j["status"] == "wartend")
+-    return (" · 🛠 Reparatur " + (f"läuft: **{lauf['titel']}**" if lauf else "wartet")
+-            + (f", {wartend} in der Warteschlange" if wartend else ""))
++    return "🛠 NEXUS-Reparatur: " + r["status_text"] + f" · Stand {time.strftime('%H:%M')} · Steuerfenster: Launcher\\SongserieSteuerung.exe"
+ 
+ 
+ def banner():
+@@ -1183,16 +1300,21 @@ def banner():
+         with urllib.request.urlopen(urllib.request.Request(WEBUI + "/api/v1/configs/banners", headers=kopf), timeout=4) as a:
+             vorhanden = json.loads(a.read() or b"[]")
+         text = banner_text(stand())
+-        if text:
+-            text += _reparatur_banner()
+-        andere = [b for b in vorhanden if b.get("id") != "songserie"]
++        rtext = _reparatur_banner()   # R1.1 B07: eigener Banner, unabhaengig vom Serientext
++        andere = [b for b in vorhanden if b.get("id") not in ("songserie", "nexus-reparatur")]
++        alt = {b.get("id"): b.get("content") for b in vorhanden}
++        if alt.get("songserie", "") == (text or "") and alt.get("nexus-reparatur", "") == (rtext or "") and \
++                ("songserie" in alt) == bool(text) and ("nexus-reparatur" in alt) == bool(rtext):
++            return {"ok": True, "text": text, "reparatur": rtext, "unveraendert": True}
+         neu = andere + ([{"id": "songserie", "type": "info", "title": "", "content": text, "dismissible": False,
+-                          "timestamp": int(time.time())}] if text else [])
++                          "timestamp": int(time.time())}] if text else []) \
++            + ([{"id": "nexus-reparatur", "type": "warning" if "warten auf Ressourcen" in rtext else "info", "title": "",
++                 "content": rtext, "dismissible": False, "timestamp": int(time.time())}] if rtext else [])
+         daten = json.dumps({"banners": neu}).encode("utf-8")
+         with urllib.request.urlopen(urllib.request.Request(WEBUI + "/api/v1/configs/banners", data=daten, headers=kopf,
+                                                            method="POST"), timeout=4):
+             pass
+-        return {"ok": True, "text": text}
++        return {"ok": True, "text": text, "reparatur": rtext}
+     except (urllib.error.URLError, OSError, ValueError) as e:
+         return _fehler("SF06", f"Open WebUI nicht erreichbar: {type(e).__name__}")
+ 
+@@ -1723,11 +1845,8 @@ def serve(port=PORT):
+                 letzte, naechst = rev, time.time() + 60
+             time.sleep(5)
+     threading.Thread(target=banner_schleife, daemon=True).start()
+-    if _worker_erlaubt():   # R1 V3.2: Reparatur-Worker (Lease; zweite Instanz -> K10, nur Anzeige)
+-        try:
+-            arbeiter_starten()
+-        except Exception as ex:   # noqa: BLE001 – Steuerfenster muss auch ohne Worker bedienbar bleiben
+-            print(_zeit(), f"Worker-Start fehlgeschlagen: {type(ex).__name__}: {ex}", flush=True)
++    if _worker_erlaubt():   # R1 V3.2/R1.1: Reparatur-Worker (Lease; K10 -> im Hintergrund erneut versuchen)
++        threading.Thread(target=arbeiter_starten_mit_wiederholung, name="worker-start", daemon=True).start()
+     srv.serve_forever()
+ 
+ 
+diff --git a/NEXUS/kern/arbeiter.py.vorR1V32b.bak b/NEXUS/kern/arbeiter.py
+index 6e10414..97971b3 100644
+--- a/NEXUS/kern/arbeiter.py.vorR1V32b.bak
++++ b/NEXUS/kern/arbeiter.py
+@@ -16,6 +16,7 @@ Fehlercodes: K10 andere Instanz haelt die Lease, K11 Lease verloren, K12 Ressour
+ K13 Handler fehlt, K14 Wiederholungsbudget aufgebraucht, K15 Fehlerklasse ohne automatische Wiederholung.
+ """
+ import json
++import re
+ import os
+ import threading
+ import time
+@@ -28,6 +29,7 @@ HEARTBEAT_S = 10
+ LEASE_S = 60
+ LEERLAUF_S = 3.0
+ RESSOURCE_WARTEN_S = 15.0
++WARTEN_STUFEN_S = (20, 40, 80, 120)   # R1.1 B05: Ressourcen-Wartezeit steigt, Wecken setzt zurueck
+ 
+ 
+ class Arbeiter:
+@@ -46,6 +48,7 @@ class Arbeiter:
+         self.aktuell = None              # (job_id, versuch_id)
+         self.letzter_grund = ""
+         self.recovery_bericht = None
++        self.warten = {}                 # R1.1 B05: {job, grund, klasse, seit, stufe, naechste_pruefung}
+         self.protokoll = protokoll or (lambda text: None)
+ 
+     # ------------------------------------------------------------ Lease
+@@ -98,6 +101,8 @@ class Arbeiter:
+         return ""
+ 
+     def wecken(self):
++        if self.warten:
++            self.warten["stufe"] = -1      # naechste Pruefung sofort, Wartezeit beginnt wieder bei 20 s
+         self._weck.set()
+ 
+     def anhalten(self, warten=5.0):
+@@ -129,7 +134,8 @@ class Arbeiter:
+             return {"name": self.name, "laeuft": False}
+         return {"name": self.name, "generation": z[0], "pid": z[1], "gestartet": z[2], "heartbeat_vor_s": round(time.time() - (z[3] or 0), 1),
+                 "lease_gueltig": (z[4] or 0) > time.time(), "pausiert": bool(z[5]), "aktueller_job": z[6], "phase": z[7],
+-                "laeuft": not self._stop.is_set() and (z[4] or 0) > time.time(), "grund": self.letzter_grund}
++                "laeuft": not self._stop.is_set() and (z[4] or 0) > time.time(), "grund": self.letzter_grund,
++                "wartet": dict(self.warten) if self.warten else None}
+ 
+     # ------------------------------------------------------------ Auswahl + Reservierung
+     def _kandidaten(self, c):
+@@ -157,8 +163,30 @@ class Arbeiter:
+             return f"G05 Richtlinie nicht lesbar ({type(ex).__name__}) – nichts startet"
+         return ""
+ 
++    def _warten_merken(self, c, aid, job, konflikt):
++        """R1.1 B05: Ressourcenmangel = Auftrag bleibt still wartend. Ein Ereignis nur, wenn sich Auftrag oder Ursache aendert
++        (Messwerte wie '2,1 GB frei' aendern die Ursache nicht)."""
++        klasse = re.sub(r"\s*\(.*$", "", konflikt).strip()
++        alt = self.warten
++        neu_ursache = not alt or alt.get("job") != aid or alt.get("klasse") != klasse
++        stufe = 0 if neu_ursache else min(alt.get("stufe", 0) + 1, len(WARTEN_STUFEN_S) - 1)
++        warte_s = WARTEN_STUFEN_S[stufe]
++        self.warten = {"job": aid, "titel": (job.get("ziel_ref") or {}).get("titel", ""), "grund": konflikt, "klasse": klasse,
++                       "seit": alt.get("seit") if not neu_ursache else db.zeit(), "stufe": stufe, "warte_s": warte_s,
++                       "naechste_pruefung": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time() + warte_s))}
++        if neu_ursache:
++            ereignisse.schreiben(c, "ressourcen_warten", aid, "", self.generation, job.get("abteilung", ""),
++                                 {"grund": konflikt, "klasse": klasse, "titel": self.warten["titel"]})
++
+     def _beanspruchen(self):
+-        """-> (job, versuch_id, profil) oder None. Eine kurze Transaktion; Token-geprueft."""
++        """-> (job, versuch_id, profil) oder None. Eine kurze Transaktion; Token-geprueft.
++        R1.1 B05: RAM/VRAM werden VOR dem Beanspruchen gegen das Profil geprueft (Messung ausserhalb der Transaktion);
++        reicht es nicht, bleibt der Auftrag wartend – kein Versuch, kein Budget, keine Start-/Ergebnis-Ereignisse.
++        Die endgueltige Pruefung bleibt atomar in ressourcen.reservieren (kein Doppel-Claim)."""
++        try:
++            gemessen = self.messen()
++        except Exception:   # noqa: BLE001 – unbekannte Messung ist nicht 'frei': reservieren prueft spaeter erneut
++            gemessen = None
+         with db.transaktion() as c:
+             a = c.execute("SELECT generation, inhaber, pausiert FROM arbeiter WHERE name=?", (self.name,)).fetchone()
+             if not a or a[0] != self.generation or a[1] != self.inhaber:
+@@ -168,11 +196,13 @@ class Arbeiter:
+             if a[2]:
+                 self.letzter_grund = "pausiert"
+                 return None
++            erster = None
+             for aid, profil, job in self._kandidaten(c):
+-                konflikt = ressourcen._konflikt(c, aid, ressourcen.PROFILE.get(profil, ressourcen.PROFILE["leicht"]))
++                konflikt = ressourcen._konflikt(c, aid, ressourcen.PROFILE.get(profil, ressourcen.PROFILE["leicht"]), gemessen)
+                 if konflikt:            # erst gar nicht beanspruchen: Auftrag bleibt still wartend (kein Versuch, kein Budget)
+-                    self.letzter_grund = konflikt
+-                    return None
++                    erster = erster or (aid, job, konflikt)
++                    continue            # ein leichterer Auftrag dahinter darf trotzdem laufen
++                self.warten = {}
+                 vid = uuid.uuid4().hex[:16]
+                 nr = c.execute("SELECT COUNT(*) FROM laeufe WHERE job_id=?", (aid,)).fetchone()[0] + 1
+                 c.execute("INSERT INTO laeufe (versuch_id, job_id, nr, arbeiter, fencing, start, heartbeat) VALUES (?,?,?,?,?,?,?)",
+@@ -184,6 +214,11 @@ class Arbeiter:
+                     raise RuntimeError(code)          # Rollback der ganzen Transaktion
+                 c.execute("UPDATE arbeiter SET aktueller_job=?, phase='reserviert' WHERE name=?", (aid, self.name))
+                 return job2, vid, profil
++            if erster:
++                self._warten_merken(c, *erster)
++                self.letzter_grund = erster[2]
++                return None
++        self.warten = {}
+         self.letzter_grund = "nichts wartend"
+         return None
+ 
+@@ -306,7 +341,10 @@ class Arbeiter:
+                 self.protokoll(traceback.format_exc()[-1500:])
+                 r = None
+             if r is None:
+-                self._weck.wait(self.leerlauf_s)
++                warte = self.warten.get("warte_s", self.leerlauf_s) if self.warten else self.leerlauf_s
++                if self.warten and self.warten.get("stufe", 0) < 0:
++                    warte = self.leerlauf_s
++                self._weck.wait(warte)
+                 self._weck.clear()
+ 
+ 
+diff --git a/NEXUS/tests/r1_kern_test.py.vorR1V32b.bak b/NEXUS/tests/r1_kern_test.py
+index 86d3aab..58a7da2 100644
+--- a/NEXUS/tests/r1_kern_test.py.vorR1V32b.bak
++++ b/NEXUS/tests/r1_kern_test.py
+@@ -10,7 +10,22 @@ from pathlib import Path
+ HIER = Path(__file__).resolve()
+ NEXUS = HIER.parents[1]
+ PROD_DB = NEXUS / "nexus.db"
+-prod_vorher = (PROD_DB.stat().st_mtime, PROD_DB.stat().st_size) if PROD_DB.exists() else None
++# R1.1: der Live-Worker schreibt alle 10 s seinen Heartbeat in nexus.db -> Zeit/Groesse taugen nicht als Nachweis.
++# Geprueft wird inhaltlich: kein Probe-Auftrag dieses Tests landet in der Produktions-DB.
++def _prod_probe_zahl():
++    import sqlite3
++    if not PROD_DB.exists():
++        return None
++    c = sqlite3.connect(f"file:{PROD_DB}?mode=ro", uri=True, timeout=5)
++    try:
++        return c.execute("SELECT COUNT(*) FROM auftraege WHERE json_extract(daten,'$.auftragstyp')='probe.datei'").fetchone()[0]
++    except sqlite3.Error:
++        return None
++    finally:
++        c.close()
++
++
++prod_vorher = _prod_probe_zahl()
+ TMP = tempfile.mkdtemp(prefix="r1kern_")
+ os.environ.update(NEXUS_DB=os.path.join(TMP, "n.db"), NEXUS_RECOVERY=os.path.join(TMP, "rec"),
+                   NEXUS_TOKEN_DATEI=os.path.join(TMP, "token"))
+@@ -361,6 +376,6 @@ pruefe(w["urteil"] == "zu wenige Fälle", "D07 Wirksamkeit unter MIN_N ehrlich '
+ 
+ # ------------------------------------------------------------------ Abschluss
+ W.anhalten()
+-pruefe(prod_vorher is None or (PROD_DB.stat().st_mtime, PROD_DB.stat().st_size) == prod_vorher, "Z01 Produktions-nexus.db unberührt")
++pruefe(_prod_probe_zahl() == prod_vorher, "Z01 Produktions-nexus.db: keine Probe-Aufträge dieses Tests (inhaltlich geprüft)")
+ print(f"r1_kern_test: {ok_zahl}/{ok_zahl + len(fehler)} OK" + (f" – FEHLER: {fehler}" if fehler else ""))
+ sys.exit(1 if fehler else 0)
+diff --git a/NEXUS/tests/r1_1_sichtbar_test.py b/NEXUS/tests/r1_1_sichtbar_test.py
+new file mode 100644
+index 0000000..01c0c24
+--- /dev/null
++++ b/NEXUS/tests/r1_1_sichtbar_test.py
+@@ -0,0 +1,223 @@
++"""R1.1-A (18.12.2026): Reparatur sichtbar und erreichbar – Router, Ressourcenwarten, Restzeit, Banner, Kennzeichnung.
++
++Bloecke: R Router (T01–T03, T09) · W Worker wartet ohne Versuch (T26, T28) · E Dauer/Restzeit (T30, T31) ·
++B Banner eigener Eintrag + keine Wiederholung (T32) · Z Kennzeichnung zuletzt fertig/repariert · H HUD-Quelltext.
++Eigene Test-DB/Ablage (NEXUS_DB, SONGSERIE_AUSGABE in Temp); Produktionsdaten werden nicht beschrieben.
++"""
++import http.server, importlib.util, json, os, sys, tempfile, threading, time
++from pathlib import Path
++
++HIER = Path(__file__).resolve()
++NEXUS = HIER.parents[1]
++AG = NEXUS.parent / "Agenten"
++TMP = tempfile.mkdtemp(prefix="r11_")
++os.environ.update(NEXUS_DB=os.path.join(TMP, "n.db"), NEXUS_RECOVERY=os.path.join(TMP, "rec"),
++                  NEXUS_TOKEN_DATEI=os.path.join(TMP, "token"), SONGSERIE_AUSGABE=os.path.join(TMP, "ablage"),
++                  MUSIKAUFTRAEGE_WURZEL=os.path.join(TMP, "ablage"), NEXUS_WORKER_AUS="1")
++os.makedirs(os.environ["SONGSERIE_AUSGABE"], exist_ok=True)
++sys.path.insert(0, str(NEXUS))
++sys.path.insert(0, str(NEXUS / "abteilungen"))
++sys.path.insert(0, str(AG))
++
++from kern import arbeiter as ka, db, handler as kh, zustand  # noqa: E402
++import probe_handler as ph  # noqa: E402
++
++ok_zahl, fehler = 0, []
++
++
++def pruefe(bed, name, info=""):
++    global ok_zahl
++    if bed:
++        ok_zahl += 1
++        print("OK  ", name)
++    else:
++        fehler.append(name)
++        print("FAIL", name, info)
++
++
++def lade(name, datei):
++    spec = importlib.util.spec_from_file_location(name, str(datei))
++    m = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(m)
++    return m
++
++
++# ------------------------------------------------------------------ R Router
++amp = lade("amp_r11", AG / "auto_modell_pipe.py")
++U = lambda f: [{"role": "user", "content": f}]
++pruefe(amp.werkzeug_absicht(U("wie lange dauert die reperatur des songserien editors?")) == "songserie",
++       "R01 Originalfrage (Tippfehler, 'songserien') -> Route songserie statt Planer")
++POS = ["repariere alle fehler", "Reparier alle fehlerhaften Lieder", "wie weit ist die warteschlange",
++       "Wie lange dauert die Reparatur der Songs noch?", "stand der reparatur der thalassoiden", "öffne den songserieneditor",
++       "reparatur der songserie pausieren", "welche lieder werden gerade repariert", "zeig mir die reparatur-warteschlange",
++       "wie lange noch bis die musik reparatur fertig ist", "Was macht die Songserie gerade?"]
++falsch = [f for f in POS if amp.werkzeug_absicht(U(f)) != "songserie"]
++pruefe(not falsch, f"R02 {len(POS)} deutsche Positivvarianten -> songserie", falsch)
++NEG = ["Repariere mein Blender-Rig", "Plane die Reparatur von Schäden in APORIA", "Bereite die Reparaturmechanik für APORIA vor",
++       "Mein Laptop muss repariert werden", "Das DaVinci-Projekt reparieren", "Unreal Schadenssystem reparieren",
++       "Was wurde zuletzt abgenommen?", "reparier den code in der pipe", "Welche Modelle liegen in der Ollama-Warteschlange auf der GPU?"]
++falsch = [f for f in NEG if amp.werkzeug_absicht(U(f)) == "songserie"]
++pruefe(not falsch, f"R03 {len(NEG)} Negativvarianten bleiben ausserhalb der Musik-Reparatur", falsch)
++pruefe(amp.BLENDER_WEGE["songserie"][0] == {"songserie", "musik_reparatur"}, "R04 Route songserie gibt musik_reparatur frei")
++werkzeuge = [{"function": {"name": n}} for n in ("songserie", "musik_reparatur", "blender_bild", "wissen_suchen")]
++pruefe([t["function"]["name"] for t in amp.werkzeuge_fuer_auftrag(werkzeuge, "songserie")] == ["songserie", "musik_reparatur"],
++       "R05 Werkzeugfilter: nur songserie + musik_reparatur, keine fremden Werkzeuge")
++pruefe("Deutsch" in amp.BLENDER_WEGE["songserie"][1] and "aktion stand" in amp.BLENDER_WEGE["songserie"][1],
++       "R06 Anweisung der Route: deutsch, Zeitfragen ueber aktion stand")
++tool_src = (AG / "nexus_steuerung_tool.py").read_text(encoding="utf-8")
++pruefe('aktion == "stand"' in tool_src and "alle_einreihen_global" in tool_src and "version: 1.9.1" in tool_src,
++       "R07 Werkzeug 1.9.1: aktion stand + globales 'alle' (gleicher Batch wie das Fenster)")
++
++# ------------------------------------------------------------------ W Worker wartet ohne Versuch
++BASIS = os.path.join(TMP, "ziel")
++os.makedirs(BASIS)
++kh.registrieren("probe.datei", ph.ProbeHandler())
++
++
++def daten(name):
++    Path(BASIS, f"{name}.rev").write_text("r1", encoding="utf-8")
++    ref = {"basis": BASIS, "name": name, "inhalt": f"inhalt {name}", "revision": ph.revision_lesen(BASIS, name)}
++    return {"ziel": f"Probe {name}", "rolle": "probe", "sicherheitsklasse": "R1", "projekt_id": "keins", "quelle": "test",
++            "auftragstyp": "probe.datei", "abteilung": "probe", "pruefstrategie": "probe.pruefsumme/1", "wiederholungsbudget": 1,
++            "schluessel": f"probe:{name}:{ref['revision']}", "ziel_ref": ref}
++
++
++def zaehle(sql, *p):
++    c = db.verbinden()
++    try:
++        return c.execute(sql, p).fetchone()[0]
++    finally:
++        c.close()
++
++
++RAM = {"frei": 2.0}
++W = ka.Arbeiter("probe", ["probe.datei"], os.environ["NEXUS_RECOVERY"], ressourcen_messen=lambda: {"ram_frei_gb": RAM["frei"]})
++pruefe(not W.starten(im_hintergrund=False), "W00 Worker startet auf Test-DB")
++schwer, code, _ = zustand.einreihen(daten("schwer"), "musik_render")
++sid = schwer["auftrag_id"]
++ergebnisse = [W.einmal() for _ in range(10)]
++pruefe(all(r is None for r in ergebnisse), "W01 2 GB frei: 10 Zyklen, nichts beansprucht")
++pruefe(zaehle("SELECT COUNT(*) FROM laeufe WHERE job_id=?", sid) == 0, "W02 kein Versuch angelegt (laeufe = 0)")
++pruefe(zaehle("SELECT COUNT(*) FROM ereignisse WHERE art='ressourcen_warten' AND job_id=?", sid) == 1,
++       "W03 genau EIN Ereignis 'ressourcen_warten' fuer die stabile Ursache")
++pruefe(zaehle("SELECT COUNT(*) FROM ereignisse WHERE art IN ('ergebnis','fehler') AND job_id=?", sid) == 0,
++       "W04 keine Ergebnis-/Fehlerereignisse (keine Eventflut)")
++st = zustand.lesen(sid) if hasattr(zustand, "lesen") else None
++pruefe(zaehle("SELECT COUNT(*) FROM auftraege WHERE id=? AND status='wartend'", sid) == 1
++       and zaehle("SELECT versuche FROM warteschlange WHERE id=?", sid) == 0, "W05 Auftrag bleibt wartend, Versuche 0")
++w = W.stand().get("wartet") or {}
++pruefe(w.get("job") == sid and "RAM fehlt" in w.get("grund", "") and w.get("warte_s") == 120,
++       "W06 Wartegrund sichtbar, Wartezeit nach Stufen 20/40/80 bei 120 s gedeckelt", w)
++RAM["frei"] = 2.4
++W.einmal()
++pruefe(zaehle("SELECT COUNT(*) FROM ereignisse WHERE art='ressourcen_warten' AND job_id=?", sid) == 1,
++       "W07 anderer Messwert (2,4 GB) = gleiche Ursache -> kein neues Ereignis")
++W.wecken()
++W.einmal()
++pruefe((W.stand().get("wartet") or {}).get("warte_s") == 20, "W08 Wecken setzt die Wartezeit auf 20 s zurueck")
++RAM["frei"] = 7.0      # reicht fuer 'leicht' (0,5 + 6), nicht fuer 'musik_render' (2 + 6)
++leicht, _, _ = zustand.einreihen(daten("leicht"), "leicht")
++r = W.einmal()
++pruefe(r and r.get("job") == leicht["auftrag_id"] and r.get("ok"), "W09 leichter Auftrag dahinter laeuft trotz wartendem schweren (kein Kopfblock)", r)
++RAM["frei"] = 12.0
++r = W.einmal()
++pruefe(r and r.get("job") == sid and r.get("ok"), "W10 12 GB frei: schwerer Auftrag startet genau einmal", r)
++pruefe(zaehle("SELECT COUNT(*) FROM laeufe WHERE job_id=?", sid) == 1 and zaehle("SELECT COUNT(*) FROM reservierungen") == 0,
++       "W11 genau ein Versuch, Reservierung danach freigegeben")
++pruefe(W.stand().get("wartet") is None, "W12 nach Start kein Wartegrund mehr")
++
++# ------------------------------------------------------------------ E Dauer / Restzeit
++mr = lade("mr_r11", AG / "musik_reparatur.py")
++pruefe(mr._median([300, 900, 600]) == 600 and mr._median([1, 3]) == 2 and mr._median([]) is None, "E01 Median nachgerechnet")
++stat0 = mr.dauer_statistik()
++pruefe(stat0["n"] == 0 and not stat0["belastbar"], "E02 ohne Messwerte: nicht belastbar")
++r0 = mr.restzeit([{"status": "wartend"}], stat0)
++pruefe(r0["arbeit_s"] is None and "keine belastbare" in r0["text"] and r0["endzeit_offen"], "E03 keine erfundene Zahl ohne Messwerte")
++for i, dauer in enumerate((300, 600, 900)):
++    md = daten(f"m{i}")
++    md.update(auftragstyp=mr.AUFTRAGSTYP, abteilung="musik", schluessel=f"m{i}")
++    j, code, _ = zustand.einreihen(md, "leicht")
++    with db.transaktion() as c:
++        c.execute("INSERT INTO laeufe (versuch_id, job_id, nr, arbeiter, fencing, start, ende, ergebnis) VALUES (?,?,?,?,?,?,?,?)",
++                  (f"v{i}", j["auftrag_id"], 1, "musik", 1, "2026-12-18 01:00:00",
++                   time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.mktime(time.strptime("2026-12-18 01:00:00", "%Y-%m-%d %H:%M:%S")) + dauer)), "ok"))
++stat = mr.dauer_statistik()
++pruefe(stat == {"n": 3, "median_s": 600, "belastbar": True}, "E04 Statistik aus Test-DB: n=3, Median 600 s", stat)
++beginn = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time() - 100))
++sch = [{"status": "laeuft", "fortschritt": {"zeit": beginn}}, {"status": "wartend"}, {"status": "wartend"}]
++rz = mr.restzeit(sch, stat)
++pruefe(abs(rz["arbeit_s"] - 1700) <= 2 and not rz["endzeit_offen"], "E05 Restzeit = (600-100) + 2×600 = 1700 s", rz)
++rz2 = mr.restzeit(sch, stat, {"grund": "K06 RAM fehlt (2.0 GB frei, braucht 2 + 6 Reserve)"})
++pruefe(rz2["endzeit_offen"] and "Gesamt-Endzeit offen" in rz2["text"], "E06 Ressourcenwarten: Endzeit offen, keine Uhrzeit")
++
++# ------------------------------------------------------------------ B Banner / Statustext / Z Kennzeichnung
++st_mod = lade("ss_r11", AG / "songserie_steuerung.py")
++t = st_mod.reparatur_text({"schlange": [{"status": "wartend"}, {"status": "wartend"}],
++                           "arbeiter": {"laeuft": True, "wartet": {"grund": "K06 RAM fehlt (2.0 GB frei, braucht 2 + 6 Reserve)"}},
++                           "restzeit": {"text": "noch keine belastbare Schätzung"}})
++pruefe("warten auf Ressourcen" in t and "RAM fehlt" in t and "Repariert gerade" not in t, "B01 Wartezustand nicht als 'läuft' gemeldet", t)
++t = st_mod.reparatur_text({"schlange": [{"status": "laeuft", "titel": "Thalassoiden 19", "fortschritt": {"phase": "vertonung", "schritt": 1, "gesamt_schritte": 3}}],
++                           "arbeiter": {"laeuft": True}, "zuletzt": {"titel": "Thalassoiden 24", "zeit": "2026-12-18 00:31:00"}})
++pruefe("Repariert gerade: Thalassoiden 19 · vertonung 1/3" in t and "zuletzt repariert: Thalassoiden 24 (00:31)" in t, "B02 Laufzustand + zuletzt repariert", t)
++
++POSTS = []
++
++
++class Fake(http.server.BaseHTTPRequestHandler):
++    banner = []
++
++    def do_GET(self):
++        roh = json.dumps(Fake.banner).encode()
++        self.send_response(200); self.send_header("Content-Length", str(len(roh))); self.end_headers(); self.wfile.write(roh)
++
++    def do_POST(self):
++        n = int(self.headers.get("Content-Length") or 0)
++        Fake.banner = json.loads(self.rfile.read(n))["banners"]
++        POSTS.append(Fake.banner)
++        self.send_response(200); self.send_header("Content-Length", "2"); self.end_headers(); self.wfile.write(b"[]")
++
++    def log_message(self, *a):
++        pass
++
++
++srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Fake)
++threading.Thread(target=srv.serve_forever, daemon=True).start()
++Fake.banner = [{"id": "fremd", "content": "anderer Banner"}]
++schl = Path(TMP, "key.txt"); schl.write_text("testschluessel", encoding="utf-8")
++st_mod.WEBUI, st_mod.SCHLUESSEL = f"http://127.0.0.1:{srv.server_address[1]}", str(schl)
++os.environ["SONGSERIE_BANNER"] = "1"
++st_mod.stand = lambda: {"ok": False}                       # Serie ohne Text
++st_mod._reparatur_banner = lambda: "🛠 NEXUS-Reparatur: 2 Reparatur(en) warten auf Ressourcen"
++r1 = st_mod.banner()
++ids = [b["id"] for b in Fake.banner]
++pruefe(r1.get("ok") and ids == ["fremd", "nexus-reparatur"] and Fake.banner[1]["type"] == "warning",
++       "B03 eigener Banner 'nexus-reparatur' auch ohne Serientext, fremde Banner bleiben", Fake.banner)
++r2 = st_mod.banner()
++pruefe(r2.get("unveraendert") and len(POSTS) == 1, "B04 gleicher Inhalt -> kein zweiter POST (keine 20-s-Flut)")
++st_mod._reparatur_banner = lambda: ""
++st_mod.banner()
++pruefe([b["id"] for b in Fake.banner] == ["fremd"] and len(POSTS) == 2, "B05 nichts offen -> Reparaturbanner entfernt")
++srv.shutdown()
++
++ordner = Path(TMP, "songs")
++for n, alter in (("alt", 3600), ("neu", 60)):
++    p = ordner / n; p.mkdir(parents=True)
++    os.utime(p, (time.time() - alter, time.time() - alter))
++zf, zt = st_mod._zuletzt_fertig({"spezies": [{"status": "vertont", "ordner": str(ordner / "alt"), "titel": "Alt"},
++                                             {"status": "vertont", "ordner": str(ordner / "neu"), "titel": "Neu"},
++                                             {"status": "fehler", "ordner": str(ordner / "neu"), "titel": "Fehler"},
++                                             {"status": "vertont", "ordner": str(ordner / "fehlt"), "titel": "Fehlt"}]})
++pruefe(zt == "Neu" and zf and zf[:10] == time.strftime("%Y-%m-%d"), "Z01 juengster fertiger Song erkannt (fehlerhafte/fehlende ignoriert)", (zf, zt))
++pruefe(st_mod._zuletzt_fertig({"spezies": []}) == (None, None), "Z02 leerer Auftrag -> keine Kennzeichnung")
++
++# ------------------------------------------------------------------ H HUD-Quelltext (Struktur; Bedienung bleibt Nutzerabnahme)
++hud = (AG / "songserie_hud.html").read_text(encoding="utf-8")
++pruefe('id="b-rp-alle"' in hud and "reparaturAlleGlobal" in hud and 'api("reparatur_alle",{})' in hud, "H01 globaler Knopf ruft den Server-Batch")
++pruefe("offen.length>=1" in hud and "offen.length>1 && !a.laeuft" not in hud, "H02 Auftragsknopf schon ab einem Fehler")
++pruefe('"laeuft repariert"' in hud and "Reparatur wartet auf Ressourcen" in hud, "H03 Ring: Reparatur laeuft animiert, Warten ohne Laufanimation")
++pruefe("zuletzt-marke" in hud and "★ zuletzt repariert" in hud and "★ zuletzt fertig" in hud, "H04 Kennzeichnung zuletzt repariert/fertig in der Liste")
++pruefe("setInterval(reparaturRing, 2000)" in hud, "H05 Ring folgt der Reparatur auch ohne offene Auftragsliste")
++
++W.anhalten(1)
++print(f"r1_1_sichtbar_test: {ok_zahl}/{ok_zahl + len(fehler)} OK" + (f" – FEHLER: {fehler}" if fehler else ""))
++sys.exit(1 if fehler else 0)

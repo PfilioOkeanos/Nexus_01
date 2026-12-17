@@ -3368,13 +3368,37 @@ Zuordnung:
 | Agentennetz: Rechercheur → Fachagent (Zusammenfassung, Ideen, Bildprompt) → Prüfer | AP16/AP17/AP20 | Team-Ablauf (aporia_team_pipe 1.6, Netz-Modus), Rollenregister (team.gestalter = aporia-gestalter), Auftragskern/Auftragsbuch, Prüfer-Rolle | Vorgezogen auf Nutzerentscheidung 11.12.2026 18:31: implementiert, getestet (T127, 22/22 offline, 6 Live-Fälle); Browserabnahme offen |
 | Musik-Pipeline: Songauftrag richtig deuten; Songwriter (nur Dossierdaten) + Komponist im Agentennetz | AP16/AP17/AP27 | Team-Ablauf (Netz-Modus), Werkzeug „Musik & Sound“ (musik_erzeugen), Rollenregister | Nutzerauftrag 11.12.2026; implementiert, getestet (47/47, 3 Live-Läufe) – Abnahme offen; Folge: Songserie + LMMS-Hybrid |
 | Chatkontext ins Arbeitsgedächtnis (neue Chats, nachlesbar statt dauerhaft im Modellkontext) | AP20/AP21 | NEXUS-Arbeitsgedächtnis (KI_Projekte\ArbeitsGedächnis) | Nutzerauftrag 11.12.2026; implementiert, getestet (24/24) – Abnahme offen |
-| Songserie (je Spezies ein Song, Hintergrundlauf, Nutzerbewertung mit 10 Aspekten + Note = Lernen) | AP16/AP17/AP27 | songserie.py, Team-Ablauf, Automatisch-Weg, NEXUS-Steuerung | Nutzerauftrag 11.12.2026; implementiert, getestet (48/48, Live 2 Spezies) – Abnahme offen |
+| Songserie (je Spezies ein Song, Hintergrundlauf, Nutzerbewertung mit 10 Aspekten + Note = Lernen) | AP16/AP17/AP27 | songserie.py, Team-Ablauf, Automatisch-Weg, NEXUS-Steuerung | Nutzerauftrag 11.12.2026; implementiert, getestet (48/48, Live 2 Spezies) – Abnahme offen · Ausbau B1–B9 am 17.12.2026: siehe „Musik-Pipeline – Stand 17.12.2026“ unten |
 | LMMS-Klang + Genre-Bibliothek (15 Richtungen, 8 Kombinationen) + Komponisten-Wissensbank (Klangrezepte des Nutzers, Lernen in _gelernt) | AP16/AP17 · LMMS-Steuerung 2.0 AP02/04/11/12/18/19 | Musik-Pipeline (lmms_klang, genre_bibliothek, komponist_wissen), Studio-Endpunkte | Nutzerauftrag 11.12.2026; implementiert, getestet (15/15, 19/19, 16/16) – Abnahme offen |
 | Applio-Selbsteinstellung + eigenes Stimmmodell des Nutzers | AP27-Vorstufe (S3) | applio_auto, stimme_pruefen, stimme_trainieren | Nutzerauftrag 11.12.2026; Selbsteinstellung live getestet, Leonard-Stimme vom Nutzer abgelehnt (kratzig); eigenes Modell: Training läuft |
 | Bildsuche mit Anzeige im Chat | AP16/AP27 | Diagnosekern (lesend), Bild-&-Video-Werkzeug | Geplant |
 | Bild/Sound/Video/3D aus den Daten | AP27 (zweiter Fachpilot) | ComfyUI-, Musik-, Blender-Wege | Geplant |
 
 Reihenfolge und Grenze: Laut 2863 folgt KOL-F04 auf KOL-F02 (AP10 noch nicht abgenommen) und KOL-F03. Die bereits umgesetzten Teile sind Erweiterungen vorhandener Komponenten im laufenden Betrieb (Wartungsöffnung nach 00.07 wegen bestätigter Fehler: falsche Universumsantworten). Die geplanten Teile (Agentenkette, Bildsuche, Fachausgaben) werden erst nach Entscheidung des Nutzers vorgezogen, und zwar als Teilnachweis von AP16/AP17 auf dem vorhandenen Team-Ablauf, nicht als eigener Orchestrator.
+
+### Musik-Pipeline – Stand 17.12.2026 (Songserie-Ausbau B1–B9)
+
+Anlass: 19 Thalassoiden-Songs brachen nach fertiger Musik mit SE09 „Abschnitt fehlt: bridge/build-up“ ab. Dazu kamen Nutzerwünsche vom 17.12.2026. Gearbeitet wurde nach dem Baustein-Zyklus. Bericht und Patch: `SONGEDITOR/B1-B9_2026-12-17/`. Die Einzelberichte liegen lokal in `KI_Daten\Agenten\Baustein_B*_Abschlussbericht.md`. Keine neue Architektur: alle Teile erweitern songserie.py, songserie_steuerung.py, das HUD, stimmenbibliothek.py, chat_werkbank.py, musikauftraege.py, die Team-Pipe und den Dossier-/Diagnosekern.
+
+| Baustein | Inhalt | Stand 17.12.2026 |
+|---|---|---|
+| B1 | Abschnittserkennung (Klartext-Überschriften, Aliasse, Codes nicht singen), Ersatzabschnitt statt Abbruch | Getestet (33/33) – Abnahme offen; Live-Nachweis mit den 19 Songs offen |
+| B2 | Stems (Gesang, Instrumental, Drums, Bass, Rest) immer im Songordner; 68 Altsongs nachgezogen | Getestet (29/29, 5/5) – Abnahme offen |
+| B3 | Profile für Eingreifen (Genre, Rezept, Bausteine und Stimmen je Abschnitt) und Regeln; 13 Abschnitte | Getestet (16/16) – Klicktest offen |
+| B5 | Regler eigene Stimme (Standard 60 %), wechselnde Begleitstimmen | Getestet (25/25) – Abnahme offen |
+| B6 | Geänderte Spezies-Daten: Index-Frische über Elternordner, frische Dossier-Abschnitte zuerst | Getestet (21/21) – Abnahme offen |
+| B7 | Aufträge nacheinander: nächster wartender Auftrag nach fertigem Stapel | Getestet (16/16) – Abnahme offen |
+| B8 | Reiter „Auftragverzeichnis“: alle Fassungen, Abspielen, Bewertung je Song, Stems nachholen | Getestet (33/33) – Klicktest offen |
+| B9 | Ändern-Dialog (Profil, Genre, Markenprüfung, Vorher-Vergleich, nur Text/nur Vertonung); Songwriter-Kontext mit Serienbewertungen und vergebenen Titeln | Getestet (22/22) – Klicktest offen |
+| B4 | Klangbausteine hörbar umsetzen (Rezept-Index, LMMS-Rendering je Abschnitt ins Instrumental-Stem, Bericht je Song) | Geplant – nächster Baustein |
+
+Befund außerhalb des Ausbaus: `ap0301b_test` scheitert an `musik-studio`, das im zentralen Rollenregister fehlt. Der Stand ist älter als dieser Ausbau, die Korrektur bleibt offen.
+
+Nächste Schritte:
+1. Steuerung in der EXE neu laden.
+2. Klicktest durch den Nutzer.
+3. Die 19 Thalassoiden-Songs mit „Nur Vertonung wiederholen“ nachziehen.
+4. B4 bauen.
 
 ENDE DES MASTERPLANS V3.2
 

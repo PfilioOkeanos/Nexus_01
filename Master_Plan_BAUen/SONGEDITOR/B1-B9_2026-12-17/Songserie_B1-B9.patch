@@ -1,0 +1,3011 @@
+diff --git a/Musik_Pipeline/04_Skripte/stimmenbibliothek.py b/Musik_Pipeline/04_Skripte/stimmenbibliothek.py
+index 890df17..ec24721 100644
+--- a/Musik_Pipeline/04_Skripte/stimmenbibliothek.py
++++ b/Musik_Pipeline/04_Skripte/stimmenbibliothek.py
+@@ -12,7 +12,9 @@ MODELS={'ACE-Step':R/'03_Umgebungen/ACE-Step-1.5/checkpoints/acestep-v15-turbo/m
+ TAGS={k:(p['gender'],p['tag']) for k,p in P.items()}
+ ROLES='lead1 lead2 lead3 background harmony choir narrator spoken effects'.split()
+ SECTIONS='all intro verse pre-chorus chorus post-chorus bridge breakdown build-up drop solo finale outro'.split()
+-KNOBS=dict(randomness=20,rating=80,diversity=55,explore=15,repeat=20,genre=70,choir=40,duet=30,change=25)
++KNOBS=dict(randomness=20,rating=80,diversity=55,explore=15,repeat=20,genre=70,choir=40,duet=30,change=25,own=60,swap=40)
++# B5 (17.12.2026): own = Wahrscheinlichkeit in %, dass die eigene Stimme Hauptstimme wird, wenn keine Hauptstimme fest ist;
++# swap = Wahrscheinlichkeit je Song, dass eine nicht feste Zusatzstimme neu ausgelost wird (Nutzer: „immer dieselbe Stimme“)
+ MODES='pure smart adaptive discovery ensemble series locked'.split()
+ @contextmanager
+ def db():
+@@ -133,7 +135,7 @@ def validate(x):
+   if i not in P or r not in ROLES or s not in SECTIONS:raise ValueError('Stimmenzuweisung ungültig')
+   if (P[i]['provider']=='Qwen3-TTS')!=(r in ('narrator','spoken')):raise ValueError('Erzähler für gesprochene Rollen auswählen')
+   if i==OWN and r not in P[i]['roles']:raise ValueError('Meine Stimme ist für Einzelgesang vorgesehen')
+-  y['parts'].append(dict(id=i,role=r,section=s,gain=max(-24,min(6,int(b.get('gain',0))))))
++  y['parts'].append(dict(id=i,role=r,section=s,gain=max(-24,min(6,int(b.get('gain',0)))),fix=bool(b.get('fix',False))))
+  return y
+ def choose(pool,x,role='lead1',genre='',exclude=(),section='all',context=''):
+  a=[p for p in pool.values() if p['active'] and not p.get('manual') and role in p['roles'] and (p['provider']=='Qwen3-TTS')==(role in ('narrator','spoken'))]
+@@ -180,11 +182,22 @@ def plan(vg,text=''):
+  fixed=next((b for b in a if b['role']=='lead1' and b['section']=='all'),None)
+  if fixed:i=fixed['id'];a.remove(fixed)
+  if not i and x['mode']=='locked' and not a:raise ValueError('Zuerst Hauptstimme festlegen')
++ x['auswahl']=[]
+  if not i and x['mode']=='series' and x['scope']:
+   with db() as c:
+    row=c.execute("select id from av_event where kind='ok' and role='lead1' and json_extract(meta,'$.scope')=? order by t desc limit 1",(x['scope'],)).fetchone()
+-   if row and row[0]!=OWN and pool.get(row[0],{}).get('active'):i=row[0]
++   if row and pool.get(row[0],{}).get('active'):i=row[0]   # B5: auch die eigene Stimme bleibt in der Serie
++ if not i and x['mode']!='locked' and pool.get(OWN,{}).get('active') and random.randrange(100)<x['own']:
++  i=OWN;x['auswahl'].append('AV20 eigene Stimme ausgelost (Anteil %d %%)'%x['own'])   # B5
+  if not i:i=choose(pool,x,genre=genre,context=text)
++ if x['mode']!='locked':
++  # B5: nicht feste Zusatzstimmen je Song mit Wahrscheinlichkeit swap neu auslosen (gleiche Rolle, gleicher Abschnitt)
++  for b in a:
++   if b.get('fix') or b['id']==OWN or random.randrange(100)>=x['swap']:continue
++   try:j=choose(pool,x,b['role'],genre,[i]+[c['id'] for c in a],b['section'],text)
++   except ValueError:continue
++   if j!=b['id']:
++    x['auswahl'].append('AV21 %s/%s: %s -> %s'%(b['role'],b['section'],b['id'],j));b['id']=j
+  if x['mode']=='series' and x['scope']:
+   # Once a lead has been set by the user, preserve it for subsequent songs.
+   x['change']=0
+@@ -203,19 +216,50 @@ def rate(k,n,specific=None):
+   direct=specific and b['role']=='lead1'
+   if direct or n:event(b['id'],'rating' if direct else 'song',specific if direct else n,x.get('song',''),b['role'],x.get('genre',''))
+ 
++ALIAS={'strophe':'verse','refrain':'chorus','vor-refrain':'pre-chorus','prechorus':'pre-chorus','vor-dem-refrain':'pre-chorus',
++ 'pre-refrain':'pre-chorus','postchorus':'post-chorus','nach-dem-refrain':'post-chorus','build':'build-up','buildup':'build-up',
++ 'aufbau':'build-up','steigerung':'build-up','zwischenteil':'bridge','schluss':'outro','ende':'outro','einleitung':'intro','finale':'finale'}
++CODE_RE=re.compile(r'^[a-z]{2,5}(?:-[a-z]{2,5})?-\d{1,4}$',re.I)   # Quellcodes wie THA-GES-011, keine Abschnitte
++KOPF_RE=re.compile(r'^\s*\**\s*(intro|einleitung|strophe|verse|vor dem refrain|vor-refrain|pre-refrain|pre-chorus|prechorus|refrain|chorus|'
++ r'post-chorus|nach dem refrain|bridge|zwischenteil|breakdown|build-?up|aufbau|steigerung|drop|solo|finale|outro|schluss)\s*\d*\s*\**\s*(?:[–—:-]\s.*|[–—:]?)\s*$',re.I)
++# Regiezeilen aus Klangbausteinen/Herkunft: "Verse / Punch: … · 0,4 Sekunden · …", "Whoosh: … · 1,5 Sekunden · Hit",
++# "Kick: … · Nächster Schlag", "Zeile → [THA-GES-003]". Werden nicht gesungen und zählen nicht als Text.
++REGIE_RE=re.compile(r'^\s*(?:[\w\-]+(?:\s[\w\-]+)?\s*/\s*[^:]{1,40}:.*|[^:·]{1,40}:[^·]*·.*|.*→\s*\[[^\]]+\]\s*)$')
++def is_regie(line):
++ return bool(REGIE_RE.match(line))
++def section_name(raw):
++ """Abschnittsname normalisieren -> Eintrag aus SECTIONS oder '' (kein Abschnitt)."""
++ s=re.sub(r'\s*\d+$','',str(raw).lower().strip()).replace(' ','-')
++ s=ALIAS.get(s,s)
++ return s if s in SECTIONS and s!='all' else ''
+ def sections(lyrics):
+- alias={'strophe':'verse','refrain':'chorus','vor-refrain':'pre-chorus','prechorus':'pre-chorus','postchorus':'post-chorus','build':'build-up','schluss':'outro'}
+  a=[]
+  for line in lyrics.splitlines():
+   m=re.match(r'\s*\[([^\]]+)\]',line)
+-  if m:
+-   s=re.sub(r'\s*\d+$','',m[1].lower().strip()).replace(' ','-')
+-   a.append([alias.get(s,s),''])
+-  elif line.strip():
++  k=None if m else KOPF_RE.match(line)
++  if m and CODE_RE.match(m[1].strip()):m=None   # [THA-GES-011] am Zeilenanfang ist Text, kein Abschnitt
++  if m or k:
++   s=section_name(m[1] if m else k[1])
++   if s:a.append([s,''])
++   rest=line[m.end():].strip() if m else ''
++   if rest and not is_regie(rest):
++    if not a:a.append(['verse',''])
++    a[-1][1]+=rest+' '
++  elif line.strip() and not is_regie(line):
+    if not a:a.append(['verse',''])
+    a[-1][1]+=line+' '
+  weights=[max(5,len(t.split())) for s,t in a]
+  return [(s,t,sum(weights[:j])/sum(weights),sum(weights[:j+1])/sum(weights)) for j,(s,t) in enumerate(a)]
++FALLBACK={'build-up':('pre-chorus','breakdown','bridge'),'bridge':('breakdown','chorus'),'breakdown':('bridge','chorus'),
++ 'drop':('chorus','post-chorus'),'post-chorus':('chorus',),'pre-chorus':('build-up','verse'),'solo':('bridge','breakdown','chorus'),
++ 'finale':('outro','chorus'),'intro':('verse',),'outro':('finale','chorus'),'verse':('chorus',),'chorus':('post-chorus','verse')}
++def section_spans(timeline,section):
++ """-> (spans, tatsächlich genutzter Abschnitt). Fehlt der Abschnitt, gilt der erste vorhandene Ersatz; keiner -> ([], '')."""
++ if section=='all':return (timeline,'all') if timeline else ([],'')
++ for s in (section,)+FALLBACK.get(section,('chorus',)):
++  spans=[u for u in timeline if u[0]==s]
++  if spans:return spans,s
++ return [],''
+ def sha(f):
+  h=hashlib.sha256()
+  with open(f,'rb') as src:
+@@ -269,7 +313,7 @@ def render(wav,k,api=None,samples=False):
+  uid=hashlib.sha256(json.dumps(job,sort_keys=True).encode()).hexdigest()[:24]
+  folder=BASE/'Auftraege'/uid
+  folder.mkdir(exist_ok=True,parents=True)
+- x.update(song=uid,tracks=[])
++ x.update(song=uid,tracks=[],warnungen=[],skipped=[])
+  x['model_versions']={i:P[i]['version'] for i in x['models']}
+  (folder/'auftrag.json').write_text(json.dumps(dict(job,wav=str(wav),plan=x)),encoding='utf8')
+  dest=Path(wav)
+@@ -306,8 +350,16 @@ def render(wav,k,api=None,samples=False):
+    for j,b in enumerate(x['parts']):
+     i=b['id'];p=P[i]
+     step('Spur %d/%d · %s'%(j+1,len(x['parts']),p['name']))
+-    spans=timeline if b['section']=='all' else [u for u in timeline if u[0]==b['section']]
+-    if not spans:raise ValueError('Abschnitt fehlt: '+b['section'])
++    spans,used=section_spans(timeline,b['section'])
++    if not spans:
++     # B1: fehlender Abschnitt bricht den Song nicht mehr ab, nur diese Zusatzspur entfällt
++     # kein event(): die Stimme kann nichts dafür, ihre Bewertung bleibt unberührt
++     x['warnungen'].append('AV11 Spur %s übersprungen: Abschnitt %s fehlt im Liedtext'%(i,b['section']))
++     x['skipped'].append(j)
++     continue
++    if used!=b['section']:
++     x['warnungen'].append('AV10 Spur %s: Abschnitt %s fehlt, Ersatz %s'%(i,b['section'],used))
++     b=dict(b,section=used,wunsch_abschnitt=b['section'])
+     spoken=p['provider']=='Qwen3-TTS'
+     if i==OWN:
+      own_vocal()
+@@ -343,8 +395,15 @@ def render(wav,k,api=None,samples=False):
+      extra[a:e]+=z
+      levels.append([a/sr,e/sr,rms(z)])
+     x['tracks'].append(dict(**b,file=str(f),sha256=sha(f),windows=levels))
+-   mix=bed+process_voice(lead*mask[:,None]+extra,sr,job['fx'])
+-   mix*=min(1,.94/max(.001,float(abs(mix).max())))
++   vox=process_voice(lead*mask[:,None]+extra,sr,job['fx'])
++   mix=bed+vox
++   scale=min(1,.94/max(.001,float(abs(mix).max())))
++   mix*=scale
++   # B2: exakte Stems (Gesangssumme und Begleitung vor dem Mischen) - genauer als eine erneute Trennung
++   for name,y in (('stem_gesang.wav',vox*scale),('stem_instrumental.wav',bed*scale)):
++    sf.write(folder/(name+'.tmp'),y,sr,format='WAV',subtype='PCM_24')
++    (folder/(name+'.tmp')).replace(folder/name)
++   x['stems']=dict(gesang=str(folder/'stem_gesang.wav'),instrumental=str(folder/'stem_instrumental.wav'))
+    dest=folder/'Ensemble.wav'
+    sf.write(folder/'mix.tmp',mix,sr,format='WAV',subtype='PCM_24')
+    (folder/'mix.tmp').replace(dest)
+@@ -353,7 +412,7 @@ def render(wav,k,api=None,samples=False):
+   x['sha256']=sha(dest)
+   if x['qc']['mono_ratio']<.1:raise ValueError('Phasenauslöschung im Mono-Mix')
+   (folder/'ergebnis.json').write_text(json.dumps(x,ensure_ascii=False,indent=2),encoding='utf8')
+-  for b in [dict(id=x['lead'],role='lead1')]+x['parts']:
++  for b in [dict(id=x['lead'],role='lead1')]+[b for j,b in enumerate(x['parts']) if j not in x['skipped']]:
+    event(b['id'],'ok',int(not x['qc']['clip'] and x['qc']['mono_ratio']>.3),uid,b['role'],x['genre'],dict(scope=x['scope'],result=str(dest),model=P[b['id']]['provider']))
+   step('Fertig')
+   return str(dest)
+diff --git a/VERwaltungs_Zentrale/KI_Daten/Agenten/aporia_team_pipe.py b/VERwaltungs_Zentrale/KI_Daten/Agenten/aporia_team_pipe.py
+index d677975..3e654b1 100644
+--- a/VERwaltungs_Zentrale/KI_Daten/Agenten/aporia_team_pipe.py
++++ b/VERwaltungs_Zentrale/KI_Daten/Agenten/aporia_team_pipe.py
+@@ -325,6 +325,7 @@ def _komposition_rueckfall(auftrag_text, vg=None, klang=None, r_genutzt=None):
+ # ---------------------------------------------------------------- S4a (12.12.2026): Gesangstext und Stimmart
+ _WDH_RE = re.compile(r"\*?\(\s*[x×]\s*([2-4])\s*\)\*?\s*$|\s[x×]([2-4])\s*$", re.I)
+ _KOPF_RE = re.compile(r"^(#{1,6}\s|\*{0,2}(spezies|titel|genre|stil|tempo|stimme)\s*:)", re.I)
++_CODE_RE = re.compile(r"\[\s*[A-Za-z]{2,5}(?:-[A-Za-z]{2,5})?-\d{1,4}\s*\]")   # Quellcodes [THA-GES-011]
+ 
+ 
+ def gesangstext(text):
+@@ -338,6 +339,21 @@ def gesangstext(text):
+             if aus and aus[-1] != "":
+                 aus.append("")
+             continue
++        # B1 (17.12.2026): Quellcodes [THA-GES-011] nie singen; Klartext-Überschrift „Bridge – …“ -> [bridge];
++        # Baustein-Regie („Verse / Punch: … · 0,4 Sekunden“) und Herkunftsliste („… → [THA-…]“) -> Regie
++        if av.is_regie(s):
++            regie.append(s)
++            continue
++        s = _CODE_RE.sub(" ", s).strip()
++        if not s:
++            continue
++        kopf = av.KOPF_RE.match(s.lstrip("# "))
++        if kopf and av.section_name(kopf[1]):
++            aus.append("[" + av.section_name(kopf[1]) + "]")
++            rest = s.lstrip("# ")[kopf.end(1):].strip(" *–—:-")
++            if rest:
++                regie.append(rest)
++            continue
+         if _KOPF_RE.match(s):
+             regie.append(s.strip("*# "))
+             continue
+@@ -1510,6 +1526,12 @@ class Pipe:
+                 bestaetigt += c
+                 gelesen.append(e["id"])
+                 aus_cache += 1
++        frisch = [e for e in offen if e.get("frisch")]
++        if frisch:   # B6: geaenderte/neue Spezies-Daten werden in diesem Song zuerst gelesen
++            dateien = sorted({e["datei"] for e in frisch})
++            verlauf.append(f"B6 {len(frisch)} neue oder geänderte Abschnitte ({', '.join(dateien[:6])}"
++                           f"{' …' if len(dateien) > 6 else ''}) – werden zuerst gelesen")
++            buch.append([1, rech, "Neue Spezies-Daten erkannt", f"{len(frisch)} Abschnitte zuerst", 0])
+         wunsch = auftrag_text[:3000] + " " + " ".join(klang.get("woerter") or [])
+         gaenge = db.durchgaenge(offen, wunsch)
+         n = min(len(gaenge), max(0, int(self.valves.DOSSIER_DURCHGAENGE)))
+diff --git a/VERwaltungs_Zentrale/KI_Daten/Agenten/chat_werkbank.py b/VERwaltungs_Zentrale/KI_Daten/Agenten/chat_werkbank.py
+index 09be6ff..bb74d63 100644
+--- a/VERwaltungs_Zentrale/KI_Daten/Agenten/chat_werkbank.py
++++ b/VERwaltungs_Zentrale/KI_Daten/Agenten/chat_werkbank.py
+@@ -158,7 +158,8 @@ def song(auftrag, token):
+             "voice_plan":k.get("voice_plan",{}), "text_eigen": eigen, "stil": k.get("stil", ""), "bpm": k.get("bpm", ""), "sekunden": k.get("sekunden", ""),
+             "hat_audio": bool(ton), "audio_stand": int(os.path.getmtime(ton)) if ton else 0,
+             "diagnose": diagnose(s, text, k.get("stil"), ton), "stil_fehlt": not ton and not k.get("stil"),
+-            "stems": len(os.listdir(os.path.join(o, "04_Stems"))) if os.path.isdir(os.path.join(o, "04_Stems")) else 0,
++            "stems": len([d for d in os.listdir(os.path.join(o, "04_Stems")) if _stem_art(d)]) if os.path.isdir(os.path.join(o, "04_Stems")) else 0,
++            "stems_paar": stems_vollstaendig(o),
+             "vertonung": s.get("cw_status", ""), "bewertung": _bewertungen(o), "instrumental": not text}
+ 
+ 
+@@ -260,20 +261,157 @@ def text_speichern(d):
+     return {"ok": True, "zeit": s["text_nutzer"]}
+ 
+ 
+-def stems_trennen(wav, ordner, ruf=None):
+-    """Demucs (Musik-API /trennen, htdemucs_ft) -> <ordner>\\04_Stems. Einzige Stelle (Team-Pipe nutzt sie auch).
+-    -> (anzahl, fehler)."""
+-    ruf = ruf or _modul("cw_musik_tool", os.path.join(HIER, "musik_tool.py"))._ruf
+-    r = ruf("POST", "/trennen", {"datei": wav}, 1800)
+-    ziel = os.path.join(ordner, "04_Stems")
+-    os.makedirs(ziel, exist_ok=True)
+-    n = 0
+-    for sp in (r or {}).get("spuren", []):
+-        q = sp.get("datei") if isinstance(sp, dict) else ""
+-        if q and os.path.isfile(q):
+-            shutil.copy2(q, os.path.join(ziel, os.path.basename(q)))
+-            n += 1
+-    return n, ("" if n else "CW07 keine Spuren geliefert")
++MUSIK_WURZEL = os.environ.get("MUSIK_WURZEL", r"E:\AI Programms\Musik_Pipeline")
++STEMS_ORDNER = "04_Stems"
++STEMS_INFO = "stems.json"
++STEMS_FEHLT = "stems_fehlt.txt"
++
++
++def _stem_art(name):
++    """Demucs-Dateiname -> vocals|drums|bass|other|'' (z. B. 'song_(Vocals)_htdemucs_ft.wav')."""
++    n = os.path.basename(name).lower()
++    for art in ("vocals", "drums", "bass", "other"):
++        if f"({art})" in n:
++            return art
++    return ""
++
++
++def stems_vollstaendig(ordner):
++    """B2: Gesang + Instrumental liegen geprüft in <ordner>\\04_Stems (stems.json ok)."""
++    try:
++        with open(os.path.join(ordner, STEMS_ORDNER, STEMS_INFO), encoding="utf-8") as f:
++            d = json.load(f)
++        return bool(d.get("ok")) and all(os.path.isfile(os.path.join(ordner, STEMS_ORDNER, d[k])) and
++                                         os.path.getsize(os.path.join(ordner, STEMS_ORDNER, d[k])) > 44 for k in ("gesang", "instrumental"))
++    except (OSError, ValueError, KeyError, TypeError):
++        return False
++
++
++def stems_paar(ordner, wav, exakt=None):
++    """B2: aus den Demucs-Spuren in 04_Stems <Titel>_Gesang.wav und <Titel>_Instrumental.wav (Summe Drums+Bass+Rest).
++    exakt = {'gesang': pfad, 'instrumental': pfad} aus der Voice Library (genauer als eine Trennung) hat Vorrang.
++    Nichts wird ueberschrieben. -> stems.json-Inhalt. Fehlercodes ST03 kein Gesang, ST04 kein Instrumental, ST05 Pegel."""
++    import numpy as np
++    import soundfile as sf
++    ziel = os.path.join(ordner, STEMS_ORDNER)
++    titel = os.path.splitext(os.path.basename(wav))[0]
++    namen = {"gesang": f"{titel}_Gesang.wav", "instrumental": f"{titel}_Instrumental.wav"}
++    spuren = {}
++    for d in sorted(os.listdir(ziel)):
++        art = _stem_art(d)
++        if art and d not in namen.values() and d.lower().endswith((".wav", ".flac")):
++            spuren.setdefault(art, os.path.join(ziel, d))
++
++    def lesen(p):
++        y, sr = sf.read(p, always_2d=True, dtype="float32")
++        return (y[:, :2] if y.shape[1] >= 2 else np.repeat(y, 2, axis=1)), sr
++
++    def schreiben(name, y, sr):
++        p = os.path.join(ziel, name)
++        if os.path.exists(p):                       # nie ueberschreiben
++            return
++        tmp = p + ".tmp.wav"
++        sf.write(tmp, y, sr, subtype="PCM_24")
++        os.replace(tmp, p)
++
++    quelle = "demucs"
++    if exakt and all(os.path.isfile(str(exakt.get(k) or "")) for k in ("gesang", "instrumental")):
++        g, sr = lesen(exakt["gesang"])
++        i, sr2 = lesen(exakt["instrumental"])
++        if sr2 != sr:
++            raise ValueError("ST04 Abtastraten von Gesang und Instrumental verschieden")
++        quelle = "voice_library"
++    else:
++        if "vocals" not in spuren:
++            raise ValueError("ST03 Kein Gesangs-Stem geliefert")
++        rest = [spuren[a] for a in ("drums", "bass", "other") if a in spuren]
++        if not rest:
++            raise ValueError("ST04 Keine Instrumental-Spuren geliefert")
++        g, sr = lesen(spuren["vocals"])
++        i = None
++        for p in rest:
++            y, sr_ = lesen(p)
++            if sr_ != sr:
++                raise ValueError("ST04 Abtastraten der Spuren verschieden")
++            i = y if i is None else (np.pad(i, ((0, max(0, len(y) - len(i))), (0, 0))) +
++                                     np.pad(y, ((0, max(0, len(i) - len(y))), (0, 0))))
++    n = max(len(g), len(i))
++    g = np.pad(g, ((0, n - len(g)), (0, 0)))
++    i = np.pad(i, ((0, n - len(i)), (0, 0)))
++    rms = lambda a: float(np.sqrt(np.mean(np.square(a, dtype="float64")))) if a.size else 0.0
++    if rms(g) < 1e-5:
++        raise ValueError("ST03 Gesangs-Stem ist still")
++    if rms(i) < 1e-5:
++        raise ValueError("ST04 Instrumental ist still")
++    abweichung = None
++    try:                                             # Pegelpruefung: Gesang + Instrumental ~ Mix
++        m, srm = lesen(wav)
++        if srm != sr and len(m):   # B2-Nachtrag: ACE-Step 48 kHz, Demucs 44,1 kHz -> Mix linear umrechnen
++            t_neu = np.arange(int(len(m) * sr / srm)) * (srm / sr)
++            m = np.stack([np.interp(t_neu, np.arange(len(m)), m[:, c]) for c in range(m.shape[1])], axis=1)
++        if m.shape[1] == g.shape[1]:
++            k = min(len(m), n)
++            abweichung = round(rms(g[:k] + i[:k] - m[:k]) / max(rms(m[:k]), 1e-9), 4)
++    except Exception:
++        pass
++    schreiben(namen["gesang"], g, sr)
++    schreiben(namen["instrumental"], i, sr)
++    info = {"ok": True, "quelle": quelle, "modell": "htdemucs_ft", "song": os.path.basename(wav), **namen,
++            "spuren": {a: os.path.basename(p) for a, p in spuren.items()}, "sekunden": round(n / sr, 2),
++            "abweichung_zum_mix": abweichung, "warnung": ("ST05 Gesang+Instrumental weichen deutlich vom Mix ab"
++                                                          if abweichung is not None and abweichung > 0.35 else ""),
++            "zeit": _zeit()}
++    tmp = os.path.join(ziel, STEMS_INFO + ".tmp")
++    with open(tmp, "w", encoding="utf-8") as f:
++        json.dump(info, f, ensure_ascii=False, indent=1)
++    os.replace(tmp, os.path.join(ziel, STEMS_INFO))
++    return info
++
++
++def stems_trennen(wav, ordner, ruf=None, exakt=None):
++    """Demucs (Musik-API /trennen, htdemucs_ft) -> <ordner>\\04_Stems. Einzige Stelle (Serie, Team-Pipe, Werkbank).
++    B2 (17.12.2026): zusaetzlich <Titel>_Gesang.wav + <Titel>_Instrumental.wav + stems.json. Sind beide schon geprueft
++    vorhanden, wird nicht erneut getrennt. Fehler -> stems_fehlt.txt im Songordner, der Song bleibt gueltig.
++    -> (anzahl Spuren, fehler)."""
++    ziel = os.path.join(ordner, STEMS_ORDNER)
++    if stems_vollstaendig(ordner):
++        return len([d for d in os.listdir(ziel) if _stem_art(d)]), ""
++    try:
++        if not wav or not os.path.isfile(wav) or os.path.getsize(wav) <= 44:
++            raise ValueError("ST01 Keine Audiodatei zum Trennen")
++        n = len([d for d in os.listdir(ziel) if _stem_art(d)]) if os.path.isdir(ziel) else 0
++        if not n:                                    # vorhandene Spuren (frueherer Lauf) wiederverwenden
++            if ruf is None:
++                wurzel = os.path.realpath(MUSIK_WURZEL) + os.sep
++                if not os.path.realpath(wav).startswith(wurzel):   # die Musik-API trennt nur dort (und wird sonst nicht gestartet)
++                    raise ValueError("ST06 Audiodatei liegt außerhalb der Musik-Ablage")
++                ruf = _modul("cw_musik_tool", os.path.join(HIER, "musik_tool.py"))._ruf
++            try:
++                r = ruf("POST", "/trennen", {"datei": wav}, 1800)
++            except Exception as e:
++                raise ValueError(f"ST02 Trennung fehlgeschlagen: {type(e).__name__}: {str(e)[:120]}")
++            os.makedirs(ziel, exist_ok=True)
++            for sp in (r or {}).get("spuren", []):
++                q = sp.get("datei") if isinstance(sp, dict) else ""
++                if q and os.path.isfile(q) and not os.path.exists(os.path.join(ziel, os.path.basename(q))):
++                    shutil.copy2(q, os.path.join(ziel, os.path.basename(q)))
++                    n += 1
++            if not n:
++                raise ValueError("CW07 keine Spuren geliefert")
++        stems_paar(ordner, wav, exakt)
++        try:
++            os.remove(os.path.join(ordner, STEMS_FEHLT))
++        except OSError:
++            pass
++        return n, ""
++    except Exception as e:
++        f = str(e) if str(e)[:2] in ("ST", "CW") else f"ST02 {type(e).__name__}: {str(e)[:150]}"
++        try:
++            with open(os.path.join(ordner, STEMS_FEHLT), "w", encoding="utf-8") as fh:
++                fh.write(f"{_zeit()} {f}\nIm Auftragverzeichnis „Stems nachholen“ wählen.\n")
++        except OSError:
++            pass
++        return 0, f
+ 
+ 
+ def vertonen(d, ss=None, erzeugen=None, ruf=None, warten=False):
+diff --git a/VERwaltungs_Zentrale/KI_Daten/Agenten/musikauftraege.py b/VERwaltungs_Zentrale/KI_Daten/Agenten/musikauftraege.py
+index 347528f..72334b3 100644
+--- a/VERwaltungs_Zentrale/KI_Daten/Agenten/musikauftraege.py
++++ b/VERwaltungs_Zentrale/KI_Daten/Agenten/musikauftraege.py
+@@ -416,6 +416,60 @@ def naechster_im_stapel(ordner):
+     return _abs(ziel["ordner"])
+ 
+ 
++def auto_folge_stand(r=None):
++    """B7 (17.12.2026): Einstellung „Aufträge automatisch nacheinander“ (Register, Standard an)."""
++    return bool((r if r is not None else laden()).get("auto_folge", True))
++
++
++def auto_folge(an):
++    r = laden()
++    r["auto_folge"] = bool(an)
++    speichern(r)
++    return {"ok": True, "an": r["auto_folge"]}
++
++
++def _wartet(a):
++    """Ungestarteter, startbarer Serienauftrag -> '' sonst Grund (fuer Anzeige und Test)."""
++    if a.get("chat"):
++        return "Chat-Auftrag"
++    if not _in_ablage(_abs(a["ordner"])):
++        return "außerhalb der Ablage"
++    if _laeuft(a):
++        return "läuft"
++    if os.path.exists(os.path.join(_abs(a["ordner"]), "STOP")):
++        return "angehalten (STOP)"
++    z = _serie(a)
++    if z.get("status") != "vorgeschlagen":
++        return f"Status {z.get('status') or 'leer'}"
++    if z.get("entscheidung"):
++        return "wartet auf Entscheidung"
++    if not any(s.get("status") in ("offen", "neu_vertonen") for s in z.get("spezies", [])):
++        return "keine offenen Songs"
++    return ""
++
++
++def naechster_wartender(ordner):
++    """B7: Nutzerbefund 17.12.2026 „bei mehreren Serienaufträgen arbeitet er nicht den nächsten ab“. Nach Stapel und
++    Warteschlange den nächsten wartenden Auftrag in Listenreihenfolge (↑/↓ im Reiter Aufträge) – nur bei auto_folge.
++    Innerhalb eines Stapels beginnt er beim kleinsten offenen Platz. -> absoluter Ordner oder None."""
++    r = laden()
++    if not auto_folge_stand(r):
++        return None
++    a = next((x for x in r["auftraege"] if x["ordner"] == r.get("aktiv")), None)
++    if not a or _abs(a["ordner"]) != os.path.realpath(ordner):
++        return None
++    kandidaten = [x for x in r["auftraege"] if x["ordner"] != a["ordner"] and not _wartet(x)]
++    if not kandidaten:
++        return None
++    ziel = kandidaten[0]
++    if ziel.get("stapel"):
++        ziel = min((x for x in kandidaten if x.get("stapel") == ziel["stapel"]), key=lambda x: x.get("platz", 0))
++    r["aktiv"] = ziel["ordner"]
++    r.pop("warteschlange", None)
++    speichern(r)
++    return _abs(ziel["ordner"])
++
++
+ def anlegen(name, text="", art="frei", titel=None, aktivieren=True, nur=None, *, _register=None, _songs=None, _stapel=None, liedtext_vorab=None, profilwerte=None):
+     """Neuer Auftrag mit eigenem Ordner. art 'frei' = eigene Songtitel (ohne APORIA), 'aporia' = ein Song je Spezies.
+     nur (SA, 12.12.2026): bei 'aporia' nur diese Spezies (Namen wie in Alle_spezies_daten); keine davon bekannt -> AU05."""
+diff --git a/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie.py b/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie.py
+index 1376405..99ce92e 100644
+--- a/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie.py
++++ b/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie.py
+@@ -280,10 +280,41 @@ def _vorgabe_werte(w):
+ # Rezept (KV01), Klangbausteine je Abschnitt (KV02), Genre (KV04). Gepruefte Werte werden als feste Vorgabe gespeichert;
+ # der Komponist muss sie uebernehmen, die Team-Pipe kontrolliert das (KV03).
+ ABSCHNITTE = {"alle": "ganzer Song", "intro": "Intro", "verse": "Strophe", "pre-chorus": "vor dem Refrain", "chorus": "Refrain",
+-              "bridge": "Bridge", "breakdown": "Breakdown", "drop": "Drop", "outro": "Outro"}
++              "post-chorus": "nach dem Refrain", "bridge": "Bridge", "breakdown": "Breakdown", "build-up": "Aufbau",
++              "drop": "Drop", "solo": "Solo", "finale": "Finale", "outro": "Outro"}
++# B3 (17.12.2026): ein Katalog fuer Klangbausteine und Stimmen – gleiche Abschnitte wie av.SECTIONS ("all" = "alle")
+ BAUSTEINE_MAX = 16
+ 
+ 
++def pflicht_abschnitte(v):
++    """B3: Abschnitte, auf denen Klangbausteine oder Stimmen liegen – der Liedtext muss sie als Marke enthalten."""
++    v = v or {}
++    aus = [b.get("abschnitt") for b in v.get("bausteine") or [] if isinstance(b, dict)]
++    aus += [p.get("section") for p in (v.get("stimmplan") or {}).get("parts") or [] if isinstance(p, dict)]
++    return [a for a in ABSCHNITTE if a != "alle" and a in aus]
++
++
++def textplan_ergaenzen(v):
++    """B3: fehlende Pflichtabschnitte als Zeile im Textplan ergaenzen (nur wenn es einen Textplan gibt, max. 1000 Zeichen).
++    Gibt die ergaenzten Abschnitte zurueck."""
++    plan = str(v.get("textplan") or "")
++    if not plan.strip():
++        return []
++    da = {n for n, t in ABSCHNITTE.items()
++          if re.search(r"(?im)^\s*\[?(?:" + re.escape(t) + "|" + re.escape(n) + r")(?![\w-])", plan)}
++    neu = []
++    for a in pflicht_abschnitte(v):
++        if a in da:
++            continue
++        zeile = f"{ABSCHNITTE[a]} – Abschnitt einplanen (Klang/Stimme liegt hier)"
++        if len(plan) + 1 + len(zeile) > 1000:
++            break
++        plan = plan.rstrip() + "\n" + zeile
++        neu.append(a)
++    v["textplan"] = plan
++    return neu
++
++
+ TEXTIDEEN = {
+     "intro": ("Ein einzelnes Bild öffnet die Szene", "Mit einer kurzen Frage beginnen", "Ein fernes Geräusch beschreiben"),
+     "verse": ("In der Ich-Form erzählen", "Vom Detail zur großen Szene wechseln", "Eine Handlung in kurzen Zeilen zeigen"),
+@@ -544,7 +575,8 @@ def aenderung_anwenden(z, a, nur_pruefen=False):
+         text = str(a.get("liedtext") or "").strip()
+         if not text or len(text) > LIEDTEXT_MAX:
+             raise ValueError(f"SF02 Liedtext leer oder laenger als {LIEDTEXT_MAX} Zeichen")
+-        werte = _vorgabe_werte({k: a.get(k) for k in ("stil", "sekunden", "bpm", "stimme", "stimmplan") if k in a})
++        werte = _vorgabe_werte({k: a.get(k) for k in ("stil", "sekunden", "bpm", "stimme", "stimmplan",
++                                                       "genre", "rezept", "bausteine") if k in a})   # B9: + Genre/Rezept/Bausteine
+         if not nur_pruefen:
+             s["aenderung"] = dict(werte, liedtext=text, zeit=_zeit())
+             s["status"] = "neu_vertonen"
+@@ -579,7 +611,21 @@ def aenderung_anwenden(z, a, nur_pruefen=False):
+             werte.pop("vorlieben", None)
+         ziel = z.setdefault("vorgaben_" + bereich, {})
+         ziel.update(werte)
+-        return f"Vorgaben {bereich}: {werte}"
++        ergaenzt = textplan_ergaenzen(ziel)   # B3: kein „Abschnitt fehlt“ durch Profil-Abschnitte ohne Textplanzeile
++        return f"Vorgaben {bereich}: {werte}" + (f" · Textplan ergänzt: {', '.join(ergaenzt)}" if ergaenzt else "")
++    if art == "regeln_setzen":   # B3: Regel-Profil anwenden – ersetzt die Liste
++        neu = a.get("regeln")
++        if not isinstance(neu, list) or len(neu) > REGELN_MAX:
++            raise ValueError(f"SF02 regeln muss eine Liste mit höchstens {REGELN_MAX} Einträgen sein")
++        sauber = []
++        for t in neu:
++            t = str(t or "").strip() if isinstance(t, str) else ""
++            if not t or len(t) > TEXT_MAX:
++                raise ValueError(f"SF02 Regel leer oder laenger als {TEXT_MAX} Zeichen")
++            if t not in sauber:
++                sauber.append(t)
++        z.setdefault("vorgaben_alle", {})["regeln"] = sauber
++        return f"Regeln gesetzt: {len(sauber)}"
+     if art == "spezies":
+         aktion, name = a.get("aktion"), str(a.get("name") or "")
+         if aktion not in SPEZIES_AKTIONEN:
+@@ -1203,6 +1249,10 @@ def _kontexte(z, s):
+     wechsel = eigen.get("wechsel") or alle.get("wechsel")
+     if wechsel:
+         pflicht.append("ÜBERGANG für das Arrangement – " + wechsel)
++    marken = pflicht_abschnitte({k: eigen.get(k) or alle.get(k) for k in ("bausteine", "stimmplan")})
++    if marken and not s.get("liedtext_nutzer"):   # B3: Abschnitte mit Klang/Stimme muessen im Text stehen
++        pflicht.append("PFLICHT-ABSCHNITTE (dort liegen Klangbausteine oder Stimmen; jede Marke muss im Liedtext stehen): "
++                       + " ".join(f"[{a}]" for a in marken))
+     if vorlieben:
+         pflicht.append("VORLIEBEN DES NUTZERS FÜR DIESEN SONG:\n- " + vorlieben)
+     pflicht.extend(anweisungen)
+@@ -1223,6 +1273,7 @@ def _kontexte(z, s):
+ 
+     register = [r for r in z.get("register", []) if r["spezies"] != s["name"]][-REGISTER_MAX:]
+     hinweise = [h for h in lokal if h not in anweisungen] + list(reversed((z.get("hinweise") or [])[-HINWEISE_MAX:]))
++    rueckmeldungen, fremde_titel = serien_umfeld(z, s)   # B9
+ 
+     def zusammenstellen(rolle):
+         text = basis
+@@ -1244,6 +1295,8 @@ def _kontexte(z, s):
+             if rolle == "gemeinsam" or not m or ASPEKTE.get(m[1], (fach,))[0] == fach:
+                 passend.append("- " + h)
+         block("SERIENHINWEISE (aktuelle Vorgaben haben Vorrang):", passend)
++        block("RÜCKMELDUNGEN DES NUTZERS ZU SONGS DIESER SERIE (neueste zuerst; Gelobtes beibehalten, Kritik vermeiden):",
++              rueckmeldungen)   # B9
+         for r, k in korrekturen.items():
+             if k and (rolle == "gemeinsam" or fach == r):
+                 titel, *zeilen = re.split(r"\n(?=- \[\d+\])", k)
+@@ -1261,6 +1314,8 @@ def _kontexte(z, s):
+                 zeile += f" | Refrain: {r.get('refrain', '')}"
+             zeilen.append(zeile)
+         block(f"BEREITS PRODUZIERTE {projekt}-SONGS (nur zur Abgrenzung):", zeilen)
++        if fremde_titel and rolle != "komponist":   # B9: Titel aus Geschwister-Auftraegen desselben Stapels
++            block("SCHON VERGEBENE TITEL IN DIESER SERIE (nicht wiederholen):", ["- " + t for t in fremde_titel])
+         return text
+ 
+     texte = zusammenstellen("songwriter")
+@@ -1268,6 +1323,19 @@ def _kontexte(z, s):
+             "songwriter": texte, "textlektor": texte, "pruefer": texte}
+ 
+ 
++def stems_ablegen(ordner, wav, k=None):
++    """B2 (17.12.2026, Nutzer: „jedes Lied … Stems trennen … extra im selben Ordner“): Gesang + Instrumental (+ Drums,
++    Bass, Rest) nach <Songordner>\\04_Stems ueber chat_werkbank.stems_trennen (einzige Stelle). Exakte Voice-Library-Stems
++    haben Vorrang. Fehler lassen den Song gueltig (stems_fehlt.txt). Test-Schalter SONGSERIE_STEMS_AUS. -> (anzahl, fehler)."""
++    if os.environ.get("SONGSERIE_STEMS_AUS"):
++        return 0, "ST00 Stem-Trennung abgeschaltet (Test)"
++    spec = importlib.util.spec_from_file_location("serie_chat_werkbank", os.path.join(HIER, "chat_werkbank.py"))
++    cw = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(cw)
++    exakt = ((k or {}).get("voice_plan") or {}).get("stems")
++    return cw.stems_trennen(wav, ordner, exakt=exakt)
++
++
+ def _pipe_modul():
+     """Modul der Team-Pipe (fuer reine Hilfsfunktionen wie gesangstext), ohne Pipe-Objekt."""
+     spec = importlib.util.spec_from_file_location("serie_team_pipe_modul", os.path.join(HIER, "aporia_team_pipe.py"))
+@@ -1331,6 +1399,10 @@ def ablegen(z, s, erg, antwort):
+         shutil.copy2(erg["wav"], ziel)
+         if not _audio_vorhanden(ziel):
+             raise OSError("Audiodatei fehlt oder ist leer")
++        try:                                   # B2: jedes Lied bekommt seine Stems im selben Ordner
++            stems_ablegen(ordner, ziel, k)
++        except Exception as e:
++            _schreiben(os.path.join(ordner, "stems_fehlt.txt"), f"ST02 {type(e).__name__}: {str(e)[:150]}\n")
+     return ordner
+ 
+ 
+@@ -1546,6 +1618,70 @@ def _audio_vorhanden(pfad):
+         return False
+ 
+ 
++B9_BEWERTUNGEN_MAX = 6
++B9_TITEL_MAX = 30
++
++
++def _bewertungen_im_ordner(wurzel, grenze=200):
++    """B9: Song-/Textnoten aus bewertungen.jsonl unter wurzel (auch _ersetzt) -> [(zeit, titel, was, note, grund)]."""
++    aus = []
++    for d, unter, dateien in os.walk(wurzel):
++        unter[:] = [u for u in unter if u != "04_Stems" and not u.startswith(".")]
++        if "bewertungen.jsonl" not in dateien:
++            continue
++        try:
++            with open(os.path.join(d, "bewertungen.jsonl"), encoding="utf-8") as f:
++                for zeile in f:
++                    try:
++                        b = json.loads(zeile)
++                    except ValueError:
++                        continue
++                    if isinstance(b, dict) and b.get("was") in ("song", "text") and isinstance(b.get("note"), int):
++                        aus.append((str(b.get("zeit", "")), str(b.get("titel") or os.path.basename(d))[:60], b["was"],
++                                    b["note"], str(b.get("grund") or "")[:140]))
++        except OSError:
++            continue
++        if len(aus) >= grenze:
++            break
++    return aus
++
++
++def serien_umfeld(z, s):
++    """B9 (17.12.2026, Nutzer: „der songwriter muss mehr kontext erkennen können“): Rueckmeldungen des Nutzers zu Songs
++    dieser Serie (eigener Auftrag + Geschwister im selben Stapel, aus B8 bewertungen.jsonl) und dort schon vergebene Titel.
++    Fehler beim Lesen -> leere Listen (Kontext ist ein Zusatz, nie ein Abbruchgrund). -> (rueckmeldungen, titel)."""
++    ordner, titel = [AUSGABE], []
++    try:
++        spec = importlib.util.spec_from_file_location("ma_umfeld", os.path.join(HIER, "musikauftraege.py"))
++        ma = importlib.util.module_from_spec(spec)
++        spec.loader.exec_module(ma)
++        reg = ma.laden()
++        hier = os.path.realpath(AUSGABE)
++        ich = next((a for a in reg["auftraege"] if ma._abs(a["ordner"]) == hier), None)
++        if ich and ich.get("stapel"):
++            for a in reg["auftraege"]:
++                if a is not ich and a.get("stapel") == ich["stapel"]:
++                    ordner.append(ma._abs(a["ordner"]))
++                    zg = ma._serie(a)
++                    titel += [r.get("titel") for r in zg.get("register", [])]
++                    titel += [x.get("titel") for x in zg.get("spezies", []) if str(x.get("status", "")).startswith("vertont")]
++    except Exception:
++        pass
++    eigene = {r.get("titel") for r in z.get("register", []) if r.get("spezies") != s.get("name")}
++    titel = [t for t in dict.fromkeys(str(t).strip() for t in titel if t) if t and t not in eigene][:B9_TITEL_MAX]
++    bew = []
++    for o in ordner:
++        try:
++            bew += _bewertungen_im_ordner(o)
++        except OSError:
++            continue
++    bew.sort(key=lambda b: b[0], reverse=True)
++    zeilen = []
++    for zeit, t, was, note, grund in bew[:B9_BEWERTUNGEN_MAX]:
++        zeilen.append(f"- „{t}“ {'Song' if was == 'song' else 'Text'} Note {note}/5" + (f": {grund}" if grund else ""))
++    return zeilen, titel
++
++
+ def _registrieren(z, s):
+     """Die spätere Abgrenzung bezieht sich auf die letzte erfolgreiche Fassung."""
+     eintrag = {k: s.get(k, "") for k in ("titel", "stil", "refrain", "bpm", "genre", "rezept")}
+@@ -1554,6 +1690,24 @@ def _registrieren(z, s):
+         s.pop(feld, None)
+ 
+ 
++def klang_tags(v):
++    """B9: englische Stil-Tags aus Genre (Bibliothek), Rezept (ACE-Tags) und Klangbausteinen; Fehler -> nur die Namen."""
++    teile = []
++    if v.get("genre"):
++        try:
++            g = _musik_modul("genre_bibliothek").aufloesen(v["genre"])
++            teile.append(", ".join(g.get("ace_tags") or []) or str(g.get("name") or v["genre"]))
++        except Exception:
++            teile.append(str(v["genre"]).replace("_", " ").replace("+", ", "))
++    if v.get("rezept"):
++        try:
++            teile.append(", ".join(_musik_modul("komponist_wissen").rezept(v["rezept"]).get("ace_tags") or []))
++        except Exception:
++            pass
++    teile += [str(b.get("baustein", "")).lower() for b in v.get("bausteine") or [] if isinstance(b, dict)]
++    return ", ".join(dict.fromkeys(t.strip() for t in ", ".join(teile).split(",") if t.strip()))[:300]
++
++
+ def neu_vertonen(z, s, erzeugen=None):
+     """S1b: geaenderten Song (Text/Stil/Laenge aus dem Steuerfenster) nur neu vertonen - kein neuer Text, keine Pruefung.
+     Alte Fassung -> _ersetzt, neue Fassung im gleichen Ordnerschema. -> 'vertont' | 'fehler'."""
+@@ -1567,7 +1721,11 @@ def neu_vertonen(z, s, erzeugen=None):
+         k = {"stil": s.get("stil", ""), "bpm": s.get("bpm", ""), "sekunden": 180}
+     alt_stil = k.get("stil") or s.get("stil") or ""
+     wunsch = stil_englisch(ae["stil"]) if ae.get("stil") else ""   # S4b/E7: Klangwuensche auf Deutsch, vor den alten Klang
++    wunsch = ", ".join(t for t in (klang_tags(ae), wunsch) if t)   # B9: Genre/Rezept/Bausteine aus dem Ändern-Dialog zuerst
+     stil = ", ".join(dict.fromkeys([x.strip() for x in (wunsch + "," + alt_stil).split(",") if x.strip()]))[:400]
++    for feld, ziel in (("genre", "genre"), ("rezept", "rezept"), ("bausteine", "klangbausteine")):
++        if ae.get(feld):
++            k[ziel] = ae[feld]
+     sekunden = ae.get("sekunden") or k.get("sekunden") or 180
+     bpm = ae.get("bpm") or k.get("bpm") or 0
+     try:
+@@ -1643,6 +1801,10 @@ def neu_vertonen(z, s, erzeugen=None):
+     except OSError as e:
+         s.update(status="fehler", fehler=f"SE08 Ablage der Neu-Vertonung fehlgeschlagen: {e}")
+         return "fehler"
++    try:                                       # B2: auch die Neu-Vertonung bekommt ihre Stems
++        stems_ablegen(ordner, os.path.join(ordner, os.path.basename(ton)), k)
++    except Exception as e:
++        _schreiben(os.path.join(ordner, "stems_fehlt.txt"), f"ST02 {type(e).__name__}: {str(e)[:150]}\n")
+     s.update(ordner=ordner, titel=titel, stil=stil, stimmprofil=k.get("stimmprofil", ""), bpm=bpm, refrain=_refrain(gesang), status="vertont", ersetzt=ziel_alt)
+     s.pop("aenderung", None)
+     _registrieren(z, s)
+@@ -1817,16 +1979,24 @@ def lauf(pipe_fabrik=_pipe, neu_erzeugen=None):
+                 ma = importlib.util.module_from_spec(spec)
+                 spec.loader.exec_module(ma)
+                 ziel = ma.naechster_im_stapel(AUSGABE)
++                automatisch = False
++                if not ziel:
++                    # B7: danach der nächste wartende Auftrag, wenn „Aufträge automatisch nacheinander“ an ist
++                    ziel = ma.naechster_wartender(AUSGABE)
++                    automatisch = bool(ziel)
+             if not ziel:
+                 return code
+             AUSGABE = ziel
+-            # Keine neue Freigabe erfinden. Nur den beim ersten Start bestätigten Stapel fortführen.
++            # Keine neue Freigabe erfinden: Stapel = beim ersten Start bestätigt; anderer Auftrag nur über die
++            # Nutzereinstellung auto_folge (B7), dann ohne Vorgabenübertragung (eigene Vorgaben des Auftrags gelten).
+             folge = laden()
+             if not folge or folge.get("status") != "vorgeschlagen":
+                 return 1
+-            uebernommen = _vorgaben_uebertragen(z, folge)
+-            folge.update(bestaetigt_um=z["bestaetigt_um"], status="laeuft")
+-            folge["protokoll"].append(f"{_zeit()} nächster Auftrag im Stapel" + (" (SV30 Vorgaben übernommen)" if uebernommen else ""))
++            uebernommen = False if automatisch else _vorgaben_uebertragen(z, folge)
++            folge.update(bestaetigt_um=_zeit() if automatisch else z["bestaetigt_um"], status="laeuft")
++            folge["protokoll"].append(f"{_zeit()} " + ("B7 automatisch gestartet (Einstellung „Aufträge nacheinander“)"
++                                                      if automatisch else "nächster Auftrag im Stapel")
++                                      + (" (SV30 Vorgaben übernommen)" if uebernommen else ""))
+             speichern(folge)
+     finally:
+         _ABLAGE_FEST = fest
+diff --git a/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie_hud.html b/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie_hud.html
+index 30edb94..85f144e 100644
+--- a/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie_hud.html
++++ b/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie_hud.html
+@@ -101,6 +101,20 @@ textarea:focus,input[type=text]:focus,input[type=search]:focus{border-color:var(
+ .rz:hover{border-color:var(--line)}
+ .rz[aria-pressed=true]{border-color:var(--holo);background:rgba(79,224,255,.08)}
+ .rz-wahl{font-size:12.5px;color:var(--dim);margin:6px 0 0}
++#da-marken.problem{color:var(--ember)}
++/* B8 Auftragverzeichnis */
++.rezepte.vz{max-height:none}
++.vz-sp{padding:4px 4px 8px 10px;border-left:2px solid var(--line);margin:4px 0 8px 4px}
++.vz-sp>b{color:var(--frost);font-weight:500;font-size:13.5px}
++.vz-sp>small{color:var(--dim);font-size:12px;margin-left:6px}
++.vz-song{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-top:1px dashed rgba(15,59,82,.6)}
++.vz-song .t{flex:1 1 220px;min-width:0;font-size:13px;color:var(--frost)}
++.vz-song .t small{display:block;color:var(--dim);font-size:12px}
++.vz-song .t small.warn{color:var(--ember)}
++.vz-bew{display:flex;flex-wrap:wrap;align-items:center;gap:4px;width:100%}
++.vz-bew select{width:auto;font-size:12px;padding:3px 6px}
++.vz-bew input{flex:1 1 160px;min-width:0;font-size:12px;padding:4px 8px}
++.vz-bew .n[aria-pressed=true]{border-color:var(--holo);color:var(--frost);background:rgba(79,224,255,.12)}
+ .chip{border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13px;background:none;cursor:pointer;color:var(--dim)}
+ .chip[aria-pressed=true]{border-color:var(--holo);color:var(--frost);background:rgba(79,224,255,.1)}
+ .zeile{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+@@ -327,7 +341,7 @@ dialog h2{margin-bottom:2px}
+       <button role="tab" aria-selected="false" data-seite="songtext" id="tab-songtext">Songtext</button>
+       <button role="tab" aria-selected="false" data-seite="regeln">Regeln</button>
+       <button role="tab" aria-selected="false" data-seite="training">Training</button>
+-      <button role="tab" aria-selected="false" data-seite="spezies">Spezies</button>
++      <button role="tab" aria-selected="false" data-seite="spezies">Auftragverzeichnis</button>
+       <button role="tab" aria-selected="false" data-seite="einstellungen">Einstellungen</button>
+     </div>
+ 
+@@ -338,6 +352,7 @@ dialog h2{margin-bottom:2px}
+         <button aria-pressed="true" data-umfang="naechster">Nur nächster Song</button>
+         <button aria-pressed="false" data-umfang="alle">Alle folgenden Songs</button>
+       </div>
++      <section id="eingreifprofile" class="profilbox" aria-label="Profile für Eingreifen"></section>
+       <label class="f" for="stimme">Gesangsstimme</label>
+       <select class="stimmwahl" id="stimme"></select>
+       <p class="unter">Die Auswahl steuert den Gesang über Klangvorgaben. Instrumentalstücke bleiben ohne Gesang.</p>
+@@ -373,8 +388,9 @@ dialog h2{margin-bottom:2px}
+       <div class="kb-kopf">
+         <select id="kb-abschnitt" aria-label="Abschnitt für den nächsten Klangbaustein">
+           <option value="alle">ganzer Song</option><option value="intro">Intro</option><option value="verse">Strophe</option>
+-          <option value="pre-chorus">vor dem Refrain</option><option value="chorus">Refrain</option><option value="bridge">Bridge</option>
+-          <option value="breakdown">Breakdown</option><option value="drop">Drop</option><option value="outro">Outro</option>
++          <option value="pre-chorus">vor dem Refrain</option><option value="chorus">Refrain</option><option value="post-chorus">nach dem Refrain</option>
++          <option value="bridge">Bridge</option><option value="breakdown">Breakdown</option><option value="build-up">Aufbau</option>
++          <option value="drop">Drop</option><option value="solo">Solo</option><option value="finale">Finale</option><option value="outro">Outro</option>
+         </select>
+         <input type="search" id="kb-suche" placeholder="Baustein suchen, z. B. Klavier, Streicher, Riser" aria-label="Klangbaustein suchen">
+       </div>
+@@ -406,12 +422,14 @@ dialog h2{margin-bottom:2px}
+       <select id="st-auswahl" class="stimmwahl"><option value="">Lied auswählen …</option></select>
+       <label id="st-behalten-box" hidden><input type="checkbox" id="st-behalten"> Eigenen Text bei „Neu machen“ behalten</label>
+       <p class="st-status wartet" id="st-laenge" role="status" hidden></p>
+-      <p class="st-status" id="st-status" aria-live="polite">Wähle unter „Spezies“ einen Song oder warte, bis der nächste Text entsteht.</p>
++      <p class="st-status" id="st-status" aria-live="polite">Wähle im „Auftragverzeichnis“ einen Song oder warte, bis der nächste Text entsteht.</p>
+       <div class="st-marken" id="st-marken" aria-label="Abschnitt an der Cursorstelle einfügen"><span class="lbl">Einfügen</span>
+         <button class="mini" data-marke="[intro]">Intro</button><button class="mini" data-marke="[verse]">Strophe</button>
+         <button class="mini" data-marke="[pre-chorus]">Pre-Chorus</button><button class="mini" data-marke="[chorus]">Refrain</button>
+         <button class="mini" data-marke="[bridge]">Bridge</button><button class="mini" data-marke="[breakdown]">Breakdown</button>
+-        <button class="mini" data-marke="[outro]">Outro</button></div>
++        <button class="mini" data-marke="[post-chorus]">Nach-Refrain</button><button class="mini" data-marke="[build-up]">Aufbau</button>
++        <button class="mini" data-marke="[drop]">Drop</button><button class="mini" data-marke="[solo]">Solo</button>
++        <button class="mini" data-marke="[finale]">Finale</button><button class="mini" data-marke="[outro]">Outro</button></div>
+       <div class="st-feld"><div class="nr" id="st-nr" aria-hidden="true">1</div>
+         <textarea id="st-text" spellcheck="true" aria-label="Liedtext" placeholder="Hier erscheint der Liedtext. Wörter einfach löschen oder überschreiben."></textarea></div>
+       <p class="unter" style="margin-top:6px">[verse], [chorus] usw. markieren Abschnitte und werden nicht gesungen. Alles in runden Klammern wird vor der Vertonung entfernt.</p>
+@@ -439,6 +457,7 @@ dialog h2{margin-bottom:2px}
+     <div class="seite" id="s-regeln" role="tabpanel">
+       <h2>Regeln für jeden Song</h2>
+       <p class="unter">Regeln gelten dauerhaft für Songwriter und Komponist, bis du sie entfernst.</p>
++      <section id="regelprofile" class="profilbox" aria-label="Regel-Profile"></section>
+       <div style="display:flex;gap:8px"><input type="text" id="regel" maxlength="500" placeholder="z. B. Keine englischen Zeilen im Refrain"><button class="k" id="b-regel" style="min-width:110px">Hinzufügen</button></div>
+       <ul class="liste" id="regeln" style="margin-top:12px"></ul>
+     </div>
+@@ -462,7 +481,7 @@ dialog h2{margin-bottom:2px}
+ 
+     <div class="seite" id="s-auftraege" role="tabpanel">
+       <h2>Musikaufträge</h2>
+-      <p class="unter">Jeder Auftrag hat einen eigenen Ordner. Aufträge eines Stapels laufen ab der ausgewählten Position nacheinander. Andere Aufträge bleiben getrennt. Löschen verschiebt den Ordner mit allen Songs in den Papierkorb.</p>
++      <p class="unter">Jeder Auftrag hat einen eigenen Ordner. Aufträge eines Stapels laufen ab der ausgewählten Position nacheinander. Danach startet der nächste wartende Auftrag dieser Liste, solange „Aufträge automatisch nacheinander“ (Einstellungen) an ist. Löschen verschiebt den Ordner mit allen Songs in den Papierkorb.</p>
+       <div class="zeile"><button class="k gut" disabled id="au-start">Auswahl starten</button>
+         <span class="unter">Markieren und mit ↑ ↓ sortieren. Die Auswahl läuft von oben nach unten.</span></div>
+       <ul class="liste" id="auftraege"></ul>
+@@ -489,7 +508,12 @@ dialog h2{margin-bottom:2px}
+     </div>
+ 
+     <div class="seite" id="s-spezies" role="tabpanel">
+-      <h2>Spezies und Reihenfolge</h2>
++      <h2>Auftragverzeichnis</h2>
++      <p class="unter">Alle Aufträge mit ihren Spezies und den erzeugten Songs, auch frühere Fassungen. Anhören, je Song bewerten (Note 1–5 mit Kommentar), Ordner und Stems öffnen oder Stems nachholen.</p>
++      <div class="zeile"><input type="search" id="vz-filter" placeholder="Auftrag, Spezies oder Titel suchen" aria-label="Verzeichnis durchsuchen" style="flex:1">
++        <button class="mini" id="vz-neu">Aktualisieren</button></div>
++      <div class="rezepte vz" id="verzeichnis" aria-label="Aufträge, Spezies und Songs"><p class="unter" style="padding:6px">Wird geladen …</p></div>
++      <h2 style="margin-top:18px">Aktiver Auftrag: Spezies und Reihenfolge</h2>
+       <p class="unter">„Als Nächstes“ zieht eine Spezies vor. „Neu machen“ merkt das Lied vor. Wähle anschließend oben „Neugenerierung starten“. Die bisherigen Aufnahmen bleiben erhalten.</p>
+       <input type="text" id="filter" placeholder="Spezies suchen">
+       <ul class="liste" id="spezies" style="margin-top:8px"></ul>
+@@ -499,6 +523,8 @@ dialog h2{margin-bottom:2px}
+       <h2>Einstellungen</h2>
+       <div class="schalter"><div>Autostart nach dem Anmelden<p>Startet KI-Zentrale (ohne Browser) und Musik-API, setzt die Serie fort, außer du hast pausiert, und öffnet dieses Fenster.</p></div>
+         <button class="toggle" role="switch" aria-checked="false" id="t-autostart" aria-label="Autostart"></button></div>
++      <div class="schalter"><div>Aufträge automatisch nacheinander<p>An: Ist ein Auftrag oder Stapel fertig, startet der nächste wartende Auftrag aus dem Reiter „Aufträge“ (Reihenfolge von oben nach unten). Angehaltene, fertige und Chat-Aufträge werden übersprungen. „Pause nach diesem Song“ stoppt auch die Folge.</p></div>
++        <button class="toggle" role="switch" aria-checked="true" id="t-folge" aria-label="Aufträge automatisch nacheinander"></button></div>
+       <div class="schalter"><div>Nachtbetrieb<p>An: bei Mängeln keine Rückfrage, der letzte Versuch wird trotzdem vertont. Aus: die Serie wartet auf deine Entscheidung.</p></div>
+         <button class="toggle" role="switch" aria-checked="false" id="t-nacht" aria-label="Nachtbetrieb"></button></div>
+       <div class="schalter"><div>Vor der Vertonung auf meine Freigabe warten<p>An: Nach dem Text hält die Serie an, bis du im Reiter „Songtext“ freigibst, höchstens
+@@ -516,7 +542,7 @@ dialog h2{margin-bottom:2px}
+   <section class="player" id="player" aria-label="Player">
+     <button class="spielen" id="p-knopf" aria-label="Abspielen" disabled><svg viewBox="0 0 16 16" id="p-symbol"><path d="M3 1l11 7-11 7z"/></svg></button>
+     <div class="balken" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+-    <div class="was"><b id="p-titel">Kein Song gewählt</b><small id="p-spezies">Unter „Spezies“ auf Anhören drücken</small></div>
++    <div class="was"><b id="p-titel">Kein Song gewählt</b><small id="p-spezies">Im „Auftragverzeichnis“ auf Anhören drücken</small></div>
+     <input type="range" id="p-pos" min="0" max="1000" value="0" aria-label="Position" disabled>
+     <span class="zeit" id="p-zeit">0:00 / 0:00</span>
+     <button class="mini" id="p-bewerten" disabled>Bewerten</button>
+@@ -552,15 +578,24 @@ dialog h2{margin-bottom:2px}
+ <dialog id="d-aendern" aria-labelledby="da-titel">
+   <h2 id="da-titel">Song ändern</h2>
+   <p class="unter">Text und Klang anpassen. Der Song wird mit deinem Text neu vertont, die alte Fassung kommt nach „_ersetzt“.</p>
++  <label class="f" for="da-profil">Profil anwenden (optional)</label>
++  <select id="da-profil"><option value="">Kein Profil – nur die Felder unten</option></select>
++  <p class="unter" id="da-klang" role="status"></p>
+   <label class="f" for="da-text">Liedtext</label>
+   <textarea id="da-text" rows="12" maxlength="6000"></textarea>
++  <p class="unter" id="da-marken" role="status"></p>
++  <button type="button" class="mini" id="da-vorher" onclick="const p=$('#da-alt');p.hidden=!p.hidden">Vorher</button><pre id="da-alt" hidden style="white-space:pre-wrap;max-height:200px;overflow:auto;font-size:12px"></pre>
++  <label class="f" for="da-genre">Genre</label>
++  <select id="da-genre"><option value="">bleibt wie bisher</option></select>
+   <label class="f" for="da-stimme">Gesangsstimme</label>
+   <select class="stimmwahl" id="da-stimme"></select>
+   <label class="f" for="da-stil">Klangwünsche (auf Deutsch)</label>
+   <input type="text" id="da-stil" maxlength="400" placeholder="leer = Klang bleibt; z. B. ruhiger, mehr Streicher, weibliche Stimme">
+   <label class="f">Länge</label><div class="schieber"><input type="range" id="da-sek" min="60" max="240" step="10"><output id="da-sek-w"></output></div>
+   <label class="f">Tempo</label><div class="schieber"><input type="range" id="da-bpm" min="40" max="220" step="2"><output id="da-bpm-w"></output></div>
+-  <div class="dlg-knoepfe"><button class="k" id="da-abbruch">Abbrechen</button><button class="k gut" id="da-senden">Neu vertonen</button></div>
++  <div class="dlg-knoepfe"><button class="k" id="da-abbruch">Abbrechen</button>
++    <button class="k" id="da-textneu" title="Songwriter schreibt einen neuen Text, danach neue Vertonung">Text neu schreiben lassen</button>
++    <button class="k gut" id="da-senden">Nur neu vertonen</button></div>
+ </dialog>
+ <div class="meldung" id="meldung" role="status"></div>
+ 
+@@ -660,6 +695,7 @@ function standZeichnen(){
+   $("#log").textContent = letzte; $("#log").title = S.protokoll.slice(-12).join("\n");
+   $("#wartend").textContent = S.wartende_aenderungen ? `${S.wartende_aenderungen} Änderung(en) warten auf den nächsten Speicherpunkt` : "";
+   $("#t-autostart").setAttribute("aria-checked", S.autostart); $("#t-nacht").setAttribute("aria-checked", S.nachtbetrieb);
++  $("#t-folge").setAttribute("aria-checked", S.auto_folge !== false);
+   $("#t-halt").setAttribute("aria-checked", !!S.text_halt);
+   if(document.activeElement!==$("#t-halt-min")) $("#t-halt-min").value = S.text_halt_minuten||10;
+   bewertenZiel();
+@@ -740,7 +776,7 @@ function genreWahlZeigen(){
+ }
+ let BAUSTEINE = [], gewaehlteBausteine = [];
+ const ABSCHNITT_NAME = {"alle":"ganzer Song","intro":"Intro","verse":"Strophe","pre-chorus":"vor dem Refrain","chorus":"Refrain",
+-  "bridge":"Bridge","breakdown":"Breakdown","drop":"Drop","outro":"Outro"};
++  "post-chorus":"nach dem Refrain","bridge":"Bridge","breakdown":"Breakdown","build-up":"Aufbau","drop":"Drop","solo":"Solo","finale":"Finale","outro":"Outro"};
+ async function bausteineLaden(){ const r = await api("bausteine"); BAUSTEINE = Array.isArray(r) ? r : []; bausteineZeichnen(); }
+ function bausteineZeichnen(){
+   const q = ($("#kb-suche").value||"").trim().toLowerCase(), box = $("#bausteine"); box.innerHTML = "";
+@@ -897,6 +933,101 @@ function speziesZeichnen(scrollen){
+ }
+ $("#filter").addEventListener("input", ()=>speziesZeichnen(false));
+ 
++/* ---------- B8 Auftragverzeichnis: Auftrag → Spezies → Songs (alle Fassungen) ---------- */
++let VZ = [], vzStand = "";
++const vzOffen = new Set();
++async function verzeichnisLaden(){
++  const r = await api("verzeichnis"), box = $("#verzeichnis");
++  if(!r.ok){ box.innerHTML='<p class="unter" style="padding:6px"></p>'; box.firstChild.textContent=(r.code?r.code+": ":"")+(r.grund||"Verzeichnis nicht lesbar"); return; }
++  VZ = r.auftraege; verzeichnisZeichnen();
++  if(VZ.some(a=>a.spezies.some(s=>s.fassungen.some(f=>f.stems_job==="laeuft")))) setTimeout(()=>{ if($("#s-spezies").classList.contains("an")) verzeichnisLaden(); }, 8000);
++}
++function vzNoteText(b){ return ["song","text"].filter(k=>b&&b[k]).map(k=>(k==="song"?"Song ":"Text ")+b[k].note+(b[k].grund?" („"+b[k].grund.slice(0,40)+"“)":"")).join(" · "); }
++function vzAbspielen(a,s,f){
++  spielt = null; bewZiel = "";
++  audio.src = "/api/verzeichnis_audio?auftrag="+encodeURIComponent(a.name)+"&pfad="+encodeURIComponent(f.pfad)+"&t="+Date.now(); audio.play();
++  $("#p-titel").textContent = f.titel; $("#p-spezies").textContent = a.name+" · "+s.name+(f.aktuell?"":" · frühere Fassung");
++  ["#p-knopf","#p-pos"].forEach(q=>$(q).disabled=false); $("#p-bewerten").disabled=true;
++}
++function vzSongZeile(a,s,f){
++  const z=document.createElement("div"); z.className="vz-song";
++  const t=document.createElement("span"); t.className="t"; t.textContent=f.titel+(f.aktuell?"":" · frühere Fassung");
++  const info=document.createElement("small");
++  info.textContent=[f.zeit, f.audio?"":"ohne Audio", f.stems?"Stems vorhanden":"", vzNoteText(f.bewertung)||"noch nicht bewertet"].filter(Boolean).join(" · ");
++  t.appendChild(info);
++  const warn=f.stems_job && f.stems_job!=="fertig" ? (f.stems_job==="laeuft"?"Stems werden getrennt …":"⚠ "+f.stems_job) : (f.audio&&!f.stems&&f.stems_fehlt?"⚠ Stems fehlen: "+f.stems_fehlt:"");
++  if(warn){ const w=document.createElement("small"); w.className=f.stems_job==="laeuft"?"":"warn"; w.textContent=warn; t.appendChild(w); }
++  z.appendChild(t);
++  const knopf=(text,fn,titel)=>{ const b=document.createElement("button"); b.className="mini"; b.textContent=text; if(titel) b.title=titel; b.onclick=fn; z.appendChild(b); return b; };
++  const ziel={auftrag:a.name,pfad:f.pfad};
++  if(f.audio) knopf("▶ Anhören",()=>vzAbspielen(a,s,f));
++  knopf("Ordner",()=>aktion("vz_oeffnen",{...ziel,was:"ordner"},"Ordner geöffnet"));
++  if(f.stems) knopf("Stems",()=>aktion("vz_oeffnen",{...ziel,was:"stems"},"Stems-Ordner geöffnet"),"Gesang, Instrumental und Einzelspuren");
++  else if(f.audio && f.stems_job!=="laeuft") knopf("Stems nachholen",async ()=>{ const r=await aktion("vz_stems",ziel,"Trennung gestartet – dauert etwa 1–3 Minuten"); if(r.ok) verzeichnisLaden(); });
++  if(f.aktuell && !a.laeuft){
++    if(s.token) knopf("Bearbeiten",()=>chatSongOeffnen(a.name,{token:s.token}),"Text ändern, neu vertonen");
++    else knopf("Text",()=>{ ST.folgen=false; reiter("songtext"); songtextLaden(s.name,true,a.name); },"Liedtext ansehen");
++  }
++  if(f.audio){
++    const bew=document.createElement("div"); bew.className="vz-bew";
++    const was=document.createElement("select"); was.add(new Option("Song","song")); was.add(new Option("Text","text")); was.setAttribute("aria-label","Was bewerten");
++    bew.appendChild(was); let note=0;
++    const noten=[1,2,3,4,5].map(n=>{ const b=document.createElement("button"); b.className="mini n"; b.textContent=n; b.setAttribute("aria-pressed","false");
++      b.setAttribute("aria-label","Note "+n); b.onclick=()=>{ note=n; noten.forEach(x=>x.setAttribute("aria-pressed",String(x===b))); }; bew.appendChild(b); return b; });
++    const grund=document.createElement("input"); grund.type="text"; grund.maxLength=600; grund.placeholder="Kommentar (bei 1–2 nötig)"; grund.setAttribute("aria-label","Kommentar zur Bewertung");
++    const senden=document.createElement("button"); senden.className="mini"; senden.textContent="Bewerten";
++    senden.onclick=async ()=>{
++      if(!note) return meldung("Erst eine Note 1–5 wählen.", true);
++      senden.disabled=true;
++      try{ const r=await api("vz_bewerten",{...ziel,name:s.name,was:was.value,note,grund:grund.value.trim()});
++        if(!r.ok) return meldung((r.code?r.code+": ":"")+(r.grund||"Bewertung fehlgeschlagen"), true);
++        meldung((was.value==="song"?"Song":"Text")+" bewertet: Note "+note+(r.gelernt?" · "+r.gelernt.slice(0,80):""));
++        await verzeichnisLaden();
++      } finally { senden.disabled=false; }
++    };
++    bew.append(grund,senden); z.appendChild(bew);
++  }
++  return z;
++}
++function verzeichnisZeichnen(){
++  const q=($("#vz-filter").value||"").trim().toLowerCase(), box=$("#verzeichnis");
++  const schluessel=JSON.stringify([q,VZ]); if(vzStand===schluessel) return; vzStand=schluessel;
++  const scroll=box.scrollTop; box.innerHTML="";
++  VZ.forEach(a=>{
++    const passt=s=>!q || (a.name+" "+s.name+" "+s.titel+" "+s.fassungen.map(f=>f.titel).join(" ")).toLowerCase().includes(q);
++    const sp=a.spezies.filter(passt);
++    if(q && !sp.length) return;
++    const d=document.createElement("details"); d.open = !!q || vzOffen.has(a.name);
++    d.ontoggle=()=>{ d.open ? vzOffen.add(a.name) : vzOffen.delete(a.name); };
++    const songs=a.spezies.reduce((n,s)=>n+s.fassungen.filter(f=>f.audio).length,0);
++    const bewertet=a.spezies.reduce((n,s)=>n+s.fassungen.filter(f=>f.bewertung&&f.bewertung.song).length,0);
++    const sm=document.createElement("summary"); sm.innerHTML="<span></span><span class=\"anz\"></span>";
++    sm.firstChild.textContent=a.name+(a.aktiv?" · aktiv":"")+(a.laeuft?" · läuft":"");
++    sm.children[1].textContent=a.zustand+" · "+songs+" Song(s) · "+bewertet+" bewertet";
++    d.appendChild(sm);
++    sp.forEach(s=>{
++      const block=document.createElement("div"); block.className="vz-sp";
++      const n=document.createElement("b"); n.textContent=s.name+(s.titel&&s.titel!==s.name?" – „"+s.titel+"“":"");
++      const st=document.createElement("small"); st.textContent=(STATUS_TEXT[s.status]||s.status||"")+(s.fehler?" · "+s.fehler:"");
++      block.append(n,st);
++      if(["fehler","nicht_vertont"].includes(s.status) && !a.laeuft && s.index>=0){
++        const b=document.createElement("button"); b.className="mini"; b.style.marginLeft="8px"; b.textContent="Nur Vertonung wiederholen";
++        b.onclick=async ()=>{ if(!confirm("Nur „"+(s.titel||s.name)+"“ neu vertonen? Der Text bleibt.")) return;
++          await aktion("lied_reparieren",{name:a.name,index:s.index,titel:s.titel||s.name,stil:""},"Reparatur gestartet"); verzeichnisLaden(); };
++        block.appendChild(b);
++      }
++      if(!s.fassungen.length){ const l=document.createElement("small"); l.style.display="block"; l.textContent="Noch kein Song erzeugt."; block.appendChild(l); }
++      s.fassungen.forEach(f=>block.appendChild(vzSongZeile(a,s,f)));
++      d.appendChild(block);
++    });
++    box.appendChild(d);
++  });
++  if(!box.children.length) box.innerHTML='<p class="unter" style="padding:6px">'+(q?"Nichts passt zur Suche.":"Noch keine Aufträge.")+'</p>';
++  box.scrollTop=scroll;
++}
++$("#vz-filter").addEventListener("input", verzeichnisZeichnen);
++$("#vz-neu").addEventListener("click", ()=>{ vzStand=""; verzeichnisLaden(); });
++
+ /* ---------- MA3 Musikauftraege ---------- */
+ const markiert = new Set();
+ function startAnzeige(){
+@@ -985,16 +1116,26 @@ async function auftraegeLaden(){
+ function profilListe(box,typ,titel,lesen,anwenden){
+   const q=s=>box.querySelector(s);
+   box.innerHTML='<strong></strong><div class="pfrow"><select aria-label="Gespeicherte Einträge"></select>'+
+-    '<button class="k holen">Laden & bearbeiten</button><button class="mini aktuell">Aktualisieren</button></div>'+
++    '<button class="k holen">Laden & bearbeiten</button><button class="mini aktuell">Aktualisieren</button>'+
++    '<button class="mini rot weg" disabled>Löschen</button></div>'+
+     '<div class="pfrow"><input type="text" maxlength="80" aria-label="Name der Vorlage">'+
+     '<button class="k gut neu">Neu speichern</button><button class="k aendern" disabled>Änderungen speichern</button></div>'+
+     '<span class="pfinfo" role="status"></span>';
+   q("strong").textContent=titel;
+   const feld=q("input"),liste=q("select"),info=q(".pfinfo"),edit=q(".aendern");
+-  feld.placeholder=typ==="auftrag"?"Profilname, z. B. Nachtfahrt":"Listenname, z. B. Duett mit Chor";
++  feld.placeholder={auftrag:"Profilname, z. B. Nachtfahrt",stimmen:"Listenname, z. B. Duett mit Chor",
++    eingreifen:"Profilname, z. B. Dark Ambient mit Chor im Drop",regeln:"Profilname, z. B. Deutsch und knapp"}[typ]||"Name";
++  const weg=q(".weg");
+   let geladen=null,eintraege=[];
+   function hinweis(t,problem=false){info.textContent=t;info.classList.toggle("problem",problem)}
+-  function reset(){geladen=null;edit.disabled=true;feld.value="";liste.value="";hinweis("Als Vorlage speichern. Die Produktion startet erst auf deinen Befehl.")}
++  function reset(){geladen=null;edit.disabled=true;weg.disabled=true;feld.value="";liste.value="";hinweis(typ==="regeln"?"Laden setzt die Regeln dieses Profils.":typ==="eingreifen"?"Laden füllt die Felder unten. Wirksam erst mit „Vorgaben übernehmen“.":"Als Vorlage speichern. Die Produktion startet erst auf deinen Befehl.")}
++  weg.onclick=async ()=>{
++    if(!geladen||geladen.id!==liste.value)return hinweis("Zuerst einen Eintrag laden.",true);
++    if(!confirm("„"+geladen.name+"“ löschen?"))return;
++    const r=await api("profile",{typ,aktion:"loeschen",id:geladen.id,revision:geladen.revision});
++    if(!r.ok)return hinweis(r.grund||"Löschen fehlgeschlagen",true);
++    const n=geladen.name;reset();await aktualisieren();hinweis("„"+n+"“ gelöscht.")
++  };
+   async function aktualisieren(id){
+     const r=await api("profile",{typ,aktion:"liste"});
+     if(!r.ok)return hinweis(r.grund||"Liste nicht verfügbar",true);
+@@ -1003,13 +1144,14 @@ function profilListe(box,typ,titel,lesen,anwenden){
+     for(const p of eintraege)liste.add(new Option(p.name,p.id));
+     liste.value=id||"";q(".holen").disabled=!liste.value
+   }
+-  liste.onchange=()=>{q(".holen").disabled=!liste.value;edit.disabled=!geladen||liste.value!==geladen.id};
++  liste.onchange=()=>{q(".holen").disabled=!liste.value;edit.disabled=weg.disabled=!geladen||liste.value!==geladen.id};
+   q(".aktuell").onclick=()=>aktualisieren(geladen?.id);
+   q(".holen").onclick=()=>{
+     const p=eintraege.find(x=>x.id===liste.value);if(!p)return;
+-    try{anwenden(JSON.parse(JSON.stringify(p.inhalt)));geladen=p;feld.value=p.name;edit.disabled=false;
+-      hinweis("„"+p.name+"“ geladen. Die Felder und den Namen kannst du jetzt bearbeiten.")}
+-    catch(e){hinweis(e.message,true)}
++    Promise.resolve().then(()=>anwenden(JSON.parse(JSON.stringify(p.inhalt)))).then(t=>{
++      geladen=p;feld.value=p.name;edit.disabled=weg.disabled=false;
++      hinweis(typeof t==="string"?t:"„"+p.name+"“ geladen. Die Felder und den Namen kannst du jetzt bearbeiten.")})
++    .catch(e=>hinweis(e.message,true))
+   };
+   async function speichern(neu){
+     if(!feld.value.trim())return hinweis("Bitte einen Namen eingeben.",true);
+@@ -1020,7 +1162,7 @@ function profilListe(box,typ,titel,lesen,anwenden){
+         ...(!neu?{id:geladen.id,revision:geladen.revision}:{})});
+       if(!r.ok)return hinweis(r.grund||"Speichern fehlgeschlagen",true);
+       geladen=r.profil;feld.value=geladen.name;hinweis("„"+geladen.name+"“ gespeichert · "+geladen.geaendert);
+-      await aktualisieren(geladen.id);edit.disabled=false
++      await aktualisieren(geladen.id);edit.disabled=weg.disabled=false
+     }catch(e){hinweis(e.message,true)}finally{b.disabled=false}
+   }
+   q(".neu").onclick=()=>speichern(true);edit.onclick=()=>speichern(false);
+@@ -1048,6 +1190,28 @@ const profilZurueck=profilListe($("#auftragsprofile"),"auftrag","Auftragsprofile
+   klangMerken(o.vorgaben);
+   if(o.vorgaben)vorgabenInsFormular(o.vorgaben)
+ });
++/* B3: Profile für Eingreifen (Genre, Rezept, Bausteine und Stimmen je Abschnitt, Regler) und für Regeln */
++profilListe($("#eingreifprofile"),"eingreifen","Profile für Eingreifen",()=>{
++  const v=klangFormular(); delete v.vorlieben; return v
++},o=>{
++  vorgabenInsFormular({...o,vorlieben:""});
++  const ab=[...new Set([...(o.bausteine||[]).map(b=>b.abschnitt),...((o.stimmplan||{}).parts||[]).map(p=>p.section)])]
++    .filter(a=>a&&a!=="alle"&&a!=="all").map(a=>ABSCHNITT_NAME[a]||a);
++  return "Profil geladen"+(o.genre?" · Genre "+((GENRES.find(g=>g.id===o.genre)||{}).name||o.genre):"")+
++    (ab.length?" · Abschnitte: "+ab.join(", "):"")+". Mit „Vorgaben übernehmen“ wird es wirksam ("+(umfang==="alle"?"alle folgenden Songs":"nur nächster Song")+").";
++});
++profilListe($("#regelprofile"),"regeln","Regel-Profile",()=>{
++  const r=(S&&S.vorgaben_alle||{}).regeln||[];
++  if(!r.length)throw Error("Erst Regeln hinzufügen, dann als Profil speichern.");
++  return {regeln:r}
++},async o=>{
++  const jetzt=(S.vorgaben_alle||{}).regeln||[];
++  if(jetzt.length && !confirm("Die "+jetzt.length+" aktuellen Regeln durch die "+o.regeln.length+" Regeln des Profils ersetzen?"))
++    throw Error("Nicht angewendet – die aktuellen Regeln bleiben.");
++  const r=await aktion("aendern",{aenderung:{art:"regeln_setzen",regeln:o.regeln}},"Regel-Profil angewendet");
++  if(!r.ok)throw Error(r.grund||"Anwenden fehlgeschlagen");
++  return o.regeln.length+" Regeln aus dem Profil gelten jetzt für jeden Song.";
++});
+ $("#b-auftrag-neu").addEventListener("click", async ()=>{
+   const name = $("#au-name").value.trim(), text = $("#au-text").value.trim();
+   if(Array.from($("#au-lied").value.trim()).length>6000) return meldung("Bitte den Liedtext auf 6.000 Zeichen kürzen.", true);
+@@ -1070,6 +1234,7 @@ $("#b-abbruch").addEventListener("click", ()=>{ if(confirm("Laufenden Song sofor
+   aktion("abbrechen",{}, "Abgebrochen – setze Vorgaben und drück dann Fortsetzen").then(r=>{ if(r.ok) reiter("eingreifen"); }); });
+ $("#b-weiter").addEventListener("click", ()=>aktion("fortsetzen",{}, "Serie läuft weiter"));
+ $("#t-autostart").addEventListener("click", ()=>aktion("autostart",{an: S && !S.autostart}, S && !S.autostart ? "Autostart ist an" : "Autostart ist aus"));
++$("#t-folge").addEventListener("click", ()=>aktion("auto_folge",{an: !(S && S.auto_folge !== false)}, S && S.auto_folge !== false ? "Aufträge laufen nicht mehr automatisch nacheinander" : "Aufträge laufen automatisch nacheinander"));
+ $("#t-nacht").addEventListener("click", ()=>aktion("aendern",{aenderung:{art:"einstellung", nachtbetrieb: S && !S.nachtbetrieb}}, "Nachtbetrieb geändert"));
+ $("#b-banner").addEventListener("click", ()=>aktion("banner",{}, "Status an Open WebUI gesendet"));
+ function reiter(name){
+@@ -1077,6 +1242,7 @@ function reiter(name){
+   document.querySelectorAll("[role=tab]").forEach(b=>b.setAttribute("aria-selected", b.dataset.seite===name));
+   document.querySelectorAll(".seite").forEach(s=>s.classList.toggle("an", s.id==="s-"+name));
+   if(name==="auftraege"){ auftraegeLaden(); }
++  if(name==="spezies"){ verzeichnisLaden(); }
+   if(name==="training"){ trainingLaden().then(ok=>{ if(ok){trainingAktion("training_vorschlaege");} }); }
+ }
+ document.querySelectorAll("[role=tab]").forEach(b=>b.addEventListener("click", ()=>reiter(b.dataset.seite)));
+@@ -1361,6 +1527,9 @@ async function aendernOeffnen(name){
+   if(!r.ok){ meldung((r.code?r.code+": ":"")+r.grund, true); return; }
+   aeName = name; $("#da-titel").textContent = `Song ändern: ${r.titel || name}`;
+   $("#da-text").value = r.liedtext || ""; $("#da-stil").value = ""; $("#da-stimme").value="";
++  aeAlt = r.liedtext || ""; aeKlang = {}; $("#da-alt").textContent = aeAlt; $("#da-alt").hidden = true;
++  const ge = $("#da-genre"); ge.length = 1; GENRES.forEach(g=>ge.add(new Option(g.name, g.id))); ge.value = "";
++  aeProfileLaden(); aeKlangZeigen(); aeMarken();
+   $("#da-sek").value = Math.round(+r.sekunden || 180); $("#da-bpm").value = Math.round(+r.bpm || 120);
+   $("#da-sek-w").textContent = $("#da-sek").value+" s"; $("#da-bpm-w").textContent = $("#da-bpm").value+" BPM";
+   $("#d-aendern").showModal();
+@@ -1368,10 +1537,61 @@ async function aendernOeffnen(name){
+ $("#da-sek").addEventListener("input", e=>$("#da-sek-w").textContent = e.target.value+" s");
+ $("#da-bpm").addEventListener("input", e=>$("#da-bpm-w").textContent = e.target.value+" BPM");
+ $("#da-abbruch").addEventListener("click", ()=>$("#d-aendern").close());
++/* B9: Ändern-Dialog – Profil anwenden, Genre, Abschnittsmarken prüfen, Vorher/Nachher, Text neu schreiben lassen */
++let aeAlt = "", aeKlang = {}, aeProfile = [];
++async function aeProfileLaden(){
++  const r = await api("profile",{typ:"eingreifen",aktion:"liste"}), sel=$("#da-profil");
++  sel.length = 1; aeProfile = r.ok ? r.liste : [];
++  aeProfile.forEach(p=>sel.add(new Option(p.name,p.id))); sel.value = "";
++}
++$("#da-profil").addEventListener("change", ()=>{
++  const p = aeProfile.find(x=>x.id===$("#da-profil").value);
++  if(!p){ aeKlang = {}; aeKlangZeigen(); aeMarken(); return; }
++  const o = p.inhalt;
++  aeKlang = {rezept:o.rezept||"", bausteine:o.bausteine||[], stimmplan:o.stimmplan&&o.stimmplan.parts?o.stimmplan:null};
++  if(o.genre){ if(![...$("#da-genre").options].some(x=>x.value===o.genre)) $("#da-genre").add(new Option(o.genre,o.genre)); $("#da-genre").value=o.genre; }
++  if(o.stil) $("#da-stil").value = o.stil;
++  if(o.sekunden){ $("#da-sek").value = o.sekunden; $("#da-sek-w").textContent = o.sekunden+" s"; }
++  if(o.bpm){ $("#da-bpm").value = o.bpm; $("#da-bpm-w").textContent = o.bpm+" BPM"; }
++  if(o.stimme && [...$("#da-stimme").options].some(x=>x.value===o.stimme)) $("#da-stimme").value = o.stimme;
++  aeKlangZeigen(); aeMarken();
++});
++function aePflicht(){
++  const ab = [...(aeKlang.bausteine||[]).map(b=>b.abschnitt), ...((aeKlang.stimmplan||{}).parts||[]).map(p=>p.section)];
++  return Object.keys(ABSCHNITT_NAME).filter(a=>a!=="alle" && ab.includes(a));
++}
++function aeKlangZeigen(){
++  const b = aeKlang.bausteine||[], st = (aeKlang.stimmplan||{}).parts||[];
++  $("#da-klang").textContent = (b.length||st.length||aeKlang.rezept) ? "Aus dem Profil: " + [aeKlang.rezept, b.length?b.length+" Klangbausteine":"",
++    st.length?st.length+" Zusatzstimmen":"", aePflicht().length?"Abschnitte: "+aePflicht().map(a=>ABSCHNITT_NAME[a]).join(", "):""].filter(Boolean).join(" · ") : "";
++}
++function aeMarken(){
++  const t = $("#da-text").value;
++  const marken = [...t.matchAll(/^\s*\[([^\]\n]+)\]/gm)].map(m=>m[1].trim().toLowerCase().replace(/\s*\d+$/,"").replace(/\s+/g,"-"));
++  const fehlt = aePflicht().filter(a=>!marken.includes(a));
++  const alt = aeAlt.split("\n"), neu = t.split("\n");
++  let geaendert = 0; for(let i=0;i<Math.max(alt.length,neu.length);i++) if((alt[i]||"").trim()!==(neu[i]||"").trim()) geaendert++;
++  $("#da-vorher").textContent ="Vorher" + (geaendert ? " · "+geaendert+" Zeile(n) geändert" : " · unverändert");
++  const p = $("#da-marken");
++  p.textContent = !marken.length ? "⚠ Keine Abschnittsmarken wie [verse] – Stimmen und Klänge je Abschnitt greifen dann nicht."
++    : "Abschnitte: " + [...new Set(marken)].map(m=>"["+m+"]").join(" ") + (fehlt.length ? " · ⚠ es fehlen: " + fehlt.map(a=>"["+a+"]").join(" ") + " (sonst Ersatzabschnitt)" : "");
++  p.classList.toggle("problem", !marken.length || fehlt.length>0);
++}
++$("#da-text").addEventListener("input", aeMarken);
++$("#da-textneu").addEventListener("click", async ()=>{
++  if(!confirm("Für „"+aeName+"“ einen ganz neuen Text schreiben und neu vertonen lassen?\nDie bisherige Fassung bleibt unter „_ersetzt“.")) return;
++  const r = await aktion("aendern",{aenderung:{art:"spezies", aktion:"neu", name:aeName}}, aeName+" wird mit neuem Text neu gemacht");
++  if(r.ok) $("#d-aendern").close();
++});
+ $("#da-senden").addEventListener("click", async ()=>{
+   if(spielt===aeName){ audio.pause(); audio.removeAttribute("src"); audio.load(); }
+-  const r = await aktion("song_aendern", {name:aeName, stimme:$("#da-stimme").value, liedtext:$("#da-text").value, stil:$("#da-stil").value.trim(),
+-    sekunden:+$("#da-sek").value, bpm:+$("#da-bpm").value}, "Änderung gespeichert – der Song wird als Nächstes neu vertont");
++  const daten = {name:aeName, stimme:$("#da-stimme").value, liedtext:$("#da-text").value, stil:$("#da-stil").value.trim(),
++    sekunden:+$("#da-sek").value, bpm:+$("#da-bpm").value};
++  if($("#da-genre").value) daten.genre = $("#da-genre").value;            // B9
++  if(aeKlang.rezept) daten.rezept = aeKlang.rezept;
++  if((aeKlang.bausteine||[]).length) daten.bausteine = aeKlang.bausteine;
++  if(aeKlang.stimmplan) daten.stimmplan = aeKlang.stimmplan;
++  const r = await aktion("song_aendern", daten, "Änderung gespeichert – der Song wird als Nächstes neu vertont");
+   if(r.ok){ $("#d-aendern").close(); if(S && !S.laeuft) meldung("Gespeichert. Drück „Fortsetzen“, dann wird der Song neu vertont."); }
+ });
+ 
+diff --git a/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie_steuerung.py b/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie_steuerung.py
+index 2b9ae99..caab516 100644
+--- a/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie_steuerung.py
++++ b/VERwaltungs_Zentrale/KI_Daten/Agenten/songserie_steuerung.py
+@@ -308,6 +308,199 @@ def auftraege():
+     return r
+ 
+ 
++# ---------------------------------------------------------------- B8 (17.12.2026): Auftragverzeichnis
++# Nutzer: „die bewertungen lassen sich bei serien aufträge nicht anwenden weil … immer nur der eine auftrag steht und nicht
++# die generierten lieder darunter“. Verzeichnis ueber ALLE Auftraege -> Spezies -> Fassungen (aktuell + _ersetzt).
++# Pfade kommen nur relativ zum Auftragsordner vom Fenster und werden geprueft (VZ02); Bewertung im Songordner + Lernen.
++_VZ_STEMS = {}                       # Songordner -> "laeuft" | "fertig" | Fehlertext
++_VZ_STEMS_LOCK = threading.Lock()   # eine Trennung zur Zeit (Grafikkarte)
++_VZ_SYNC = False                     # nur Tests
++
++
++def _vz_titel(ordner):
++    try:
++        with open(os.path.join(ordner, "liedtext.md"), encoding="utf-8") as f:
++            kopf = f.readline().strip()
++        if kopf.startswith("# ") and kopf[2:].strip():
++            return kopf[2:].strip()[:120]
++    except OSError:
++        pass
++    return os.path.basename(ordner)[:120]
++
++
++def _vz_song(basis, ordner, aktuell, cw):
++    ton = cw._audio_datei(ordner)
++    fehlt = ""
++    try:
++        with open(os.path.join(ordner, cw.STEMS_FEHLT), encoding="utf-8") as f:
++            fehlt = f.readline().strip()[:160]
++    except OSError:
++        pass
++    return {"pfad": os.path.relpath(ordner, basis), "titel": _vz_titel(ordner), "aktuell": aktuell, "audio": bool(ton),
++            "zeit": time.strftime("%d.%m.%Y %H:%M", time.localtime(os.path.getmtime(ton))) if ton else "",
++            "stems": cw.stems_vollstaendig(ordner), "stems_fehlt": fehlt,
++            "stems_job": _VZ_STEMS.get(os.path.realpath(ordner), ""), "bewertung": cw._bewertungen(ordner)}
++
++
++def verzeichnis():
++    """B8: alle Auftraege mit Spezies und erzeugten Songs (aktuelle Fassung + fruehere aus _ersetzt)."""
++    ma, cw = _ma(), _cw()
++    r = ma.liste()
++    if not r.get("ok"):
++        return r
++    reg = ma.laden()
++    aus = []
++    for a in r["auftraege"]:
++        ea = ma._finden(reg, a["name"])
++        if not ea:
++            continue
++        basis = ma._abs(ea["ordner"])
++        z = ma._serie(ea)
++        ersetzt_ordner = os.path.join(basis, "_ersetzt")
++        try:
++            ersetzt = sorted((os.path.join(ersetzt_ordner, d) for d in os.listdir(ersetzt_ordner)
++                              if os.path.isdir(os.path.join(ersetzt_ordner, d))), reverse=True)
++        except OSError:
++            ersetzt = []
++        benutzt, spezies = set(), []
++        for i, s in enumerate(z.get("spezies", [])):
++            fassungen = []
++            o = s.get("ordner") or ""
++            if o and os.path.isdir(o) and os.path.realpath(o).startswith(basis + os.sep):
++                fassungen.append(_vz_song(basis, os.path.realpath(o), True, cw))
++            namen = {os.path.basename(x) for x in (o, s.get("ersetzt") or "") if x}
++            for e in ersetzt:
++                if e not in benutzt and (e == s.get("ersetzt") or os.path.basename(e)[16:] in namen):
++                    benutzt.add(e)
++                    fassungen.append(_vz_song(basis, e, False, cw))
++            spezies.append({"name": s.get("name", ""), "titel": s.get("titel") or "", "status": s.get("status", ""),
++                            "index": i, "token": s.get("token", ""), "fehler": str(s.get("fehler") or "")[:160],
++                            "fassungen": fassungen})
++        rest = [_vz_song(basis, e, False, cw) for e in ersetzt if e not in benutzt]
++        if rest:
++            spezies.append({"name": "Frühere Fassungen ohne Zuordnung", "titel": "", "status": "", "index": -1, "token": "",
++                            "fehler": "", "fassungen": rest})
++        aus.append({k: a[k] for k in ("name", "art", "chat", "status", "zustand", "laeuft", "songs", "fertig", "aktiv")}
++                   | {"spezies": spezies})
++    return {"ok": True, "auftraege": aus}
++
++
++def _vz_ordner(d):
++    """-> (ma, auftrag, basis, songordner) oder ValueError VZxx. Nur Songordner unterhalb des Auftragsordners."""
++    ma = _ma()
++    a = ma._finden(ma.laden(), d.get("auftrag"))
++    if not a:
++        raise ValueError("VZ01 Auftrag unbekannt")
++    basis = ma._abs(a["ordner"])
++    rel = str(d.get("pfad") or "")
++    if not rel or os.path.isabs(rel) or ":" in rel or "\x00" in rel:
++        raise ValueError("VZ02 Pfad ungültig")
++    p = os.path.realpath(os.path.join(basis, rel))
++    if not p.startswith(basis + os.sep) or not os.path.isdir(p) or os.path.basename(p) in ("04_Stems", "_ersetzt"):
++        raise ValueError("VZ02 Pfad ungültig")
++    if not os.path.isfile(os.path.join(p, "komposition.json")) and not _cw()._audio_datei(p):
++        raise ValueError("VZ03 Kein Songordner")
++    return ma, a, basis, p
++
++
++def _vz(fn):
++    def huelle(d):
++        try:
++            return fn(d, *_vz_ordner(d))
++        except ValueError as ex:
++            code, _, grund = str(ex).partition(" ")
++            return _fehler(code if code.startswith("VZ") else "VZ02", grund or str(ex))
++    return huelle
++
++
++def vz_audio(d):
++    try:
++        _, _, _, p = _vz_ordner(d)
++    except ValueError:
++        return ""
++    return _cw()._audio_datei(p)
++
++
++@_vz
++def vz_bewerten(d, ma, a, basis, p):
++    """Note 1-5 fuer Text oder Song einer beliebigen Fassung. Song: Stimmen-Bewertung (av.rate) und bei 1-2/4-5 Lernen
++    wie im Chat (komponist_wissen.lernen). Die Serie selbst (serie.json) wird nicht veraendert."""
++    cw = _cw()
++    was = d.get("was")
++    titel = _vz_titel(p)
++    r = cw.bewertung_ablegen(p, was, d.get("note"), d.get("grund"), titel)
++    if not r.get("ok") or was != "song":
++        return r
++    note, eintrag = r["gespeichert"]["note"], r["gespeichert"]
++    try:
++        with open(os.path.join(p, "komposition.json"), encoding="utf-8") as f:
++            k = json.load(f)
++    except (OSError, ValueError):
++        return dict(r, gelernt="keine komposition.json – nur abgelegt")
++    gelernt = ""
++    try:
++        ss.av.rate(k, note)
++    except Exception as ex:
++        gelernt = f"Stimmenwertung nicht gespeichert ({type(ex).__name__}); "
++    if note != 3:
++        try:
++            spec = importlib.util.spec_from_file_location("vz_komponist_wissen", WISSEN_MODUL)
++            kw = importlib.util.module_from_spec(spec)
++            spec.loader.exec_module(kw)
++            namen = [s.get("name") for s in ma._serie(a).get("spezies", [])]
++            spezies = str(d.get("name") or "") if str(d.get("name") or "") in namen else a["name"]
++            gelernt += str(kw.lernen(note >= 4, spezies, titel, k, eintrag["grund"], eintrag["zeit"]))
++        except Exception as ex:
++            gelernt += f"nicht gelernt ({type(ex).__name__})"
++    return dict(r, gelernt=gelernt)
++
++
++@_vz
++def vz_oeffnen(d, ma, a, basis, p):
++    ziel = os.path.join(p, _cw().STEMS_ORDNER) if d.get("was") == "stems" else p
++    if not os.path.isdir(ziel):
++        return _fehler("VZ04", "Noch keine Stems – „Stems nachholen“ drücken")
++    os.startfile(ziel)
++    return {"ok": True}
++
++
++@_vz
++def vz_stems(d, ma, a, basis, p):
++    """Stems eines Songs nachholen (Hintergrund). Gleiche Sperre wie Serie/Reparatur (ST07)."""
++    cw = _cw()
++    wav = cw._audio_datei(p)
++    if not wav:
++        return _fehler("VZ03", "Kein Song in diesem Ordner")
++    if cw.stems_vollstaendig(p):
++        return {"ok": True, "schon_da": True}
++    if not _VZ_STEMS_LOCK.acquire(blocking=False):
++        return _fehler("ST07", "Eine Trennung läuft bereits – danach erneut versuchen")
++    _VZ_STEMS[p] = "laeuft"
++
++    def arbeit():
++        try:
++            try:
++                with open(os.path.join(p, "komposition.json"), encoding="utf-8") as f:
++                    k = json.load(f)
++            except (OSError, ValueError):
++                k = {}
++            with ss._nexus("musiklauf_sperre").reservieren(basis) as frei:
++                if not frei:
++                    _VZ_STEMS[p] = "ST07 Auftrag läuft gerade – später erneut"
++                    return
++                n, fehler = ss.stems_ablegen(p, wav, k)
++            _VZ_STEMS[p] = fehler or "fertig"
++        except Exception as ex:
++            _VZ_STEMS[p] = f"ST01 {type(ex).__name__}: {str(ex)[:120]}"
++        finally:
++            _VZ_STEMS_LOCK.release()
++    if _VZ_SYNC:   # Tests: im selben Thread
++        arbeit()
++        return {"ok": _VZ_STEMS[p] == "fertig", "stand": _VZ_STEMS[p]}
++    threading.Thread(target=arbeit, daemon=True).start()
++    return {"ok": True, "gestartet": True}
++
++
+ def text_bewerten(d):
+     """HW: Liedtext eines Serien-Songs bewerten (getrennt von der Songnote, Ablage im Songordner)."""
+     name = str(d.get("name") or "")
+@@ -451,13 +644,14 @@ def stand():
+             "entwurf": ({k: e.get(k) for k in ("spezies", "status", "bis")} if (e := entwurf_lesen()) else None),
+             "entscheidung": z.get("entscheidung"), "protokoll": z.get("protokoll", [])[-40:],
+             "wartende_aenderungen": wartend, "autostart": autostart_stand()["an"], "dienste": dienste(),
++            "auto_folge": _ma().auto_folge_stand(),   # B7
+             "zeit": _zeit()}
+ 
+ 
+ def _sync_folgeauftraege(a):
+     """SV3: Aenderungen fuer 'Alle folgenden Songs', Regeln oder Einstellungen auch in wartende Folgeauftraege uebernehmen."""
+     art = a.get("art")
+-    if not (art in ("regel_neu", "regel_weg", "einstellung") or (art == "vorgaben" and a.get("bereich") == "alle")):
++    if not (art in ("regel_neu", "regel_weg", "regeln_setzen", "einstellung") or (art == "vorgaben" and a.get("bereich") == "alle")):
+         return 0
+     try:
+         ma = _ma()
+@@ -698,7 +892,7 @@ def texthalt(d):
+ 
+ def song_aendern(d):
+     a = {"art": "song_aendern", "name": str(d.get("name") or ""), "liedtext": d.get("liedtext", "")}
+-    for k in ("stil", "sekunden", "bpm", "stimme", "stimmplan"):
++    for k in ("stil", "sekunden", "bpm", "stimme", "stimmplan", "genre", "rezept", "bausteine"):   # B9: + Genre/Rezept/Bausteine
+         if k in d:
+             a[k] = d[k]
+     return aendern(a)
+@@ -1002,6 +1196,25 @@ def _profil_inhalt(art, felder):
+         raise ValueError("Profilinhalt fehlt.")
+     if art == "stimmen":
+         return _besetzung(felder)
++    if art == "eingreifen":   # B3: Vorgaben aus „Eingreifen“ (Genre, Rezept, Bausteine/Stimmen je Abschnitt, Regler)
++        werte = ss._vorgabe_werte(felder)
++        werte.pop("vorlieben", None)
++        if not any(werte.get(k) for k in ("stil", "rezept", "genre", "bausteine", "stimme", "stimmplan", "textplan",
++                                          "wechsel", "sekunden", "bpm")) and werte.get("zufall", -1) < 0:
++            raise ValueError("Erst Vorgaben einstellen (Genre, Rezept, Klangbausteine, Stimmen …).")
++        ss.textplan_ergaenzen(werte)
++        return werte
++    if art == "regeln":   # B3: Regel-Profil
++        regeln = felder.get("regeln")
++        if not isinstance(regeln, list) or not 1 <= len(regeln) <= ss.REGELN_MAX:
++            raise ValueError(f"Ein Regel-Profil braucht 1 bis {ss.REGELN_MAX} Regeln.")
++        sauber = []
++        for t in regeln:
++            if not isinstance(t, str) or not t.strip() or len(t.strip()) > ss.TEXT_MAX:
++                raise ValueError(f"Regel leer oder länger als {ss.TEXT_MAX} Zeichen.")
++            if t.strip() not in sauber:
++                sauber.append(t.strip())
++        return {"regeln": sauber}
+     sauber = {}
+     for key, limit in (("name", 60), ("text", 6000), ("titel", 20200), ("liedtext", ss.LIEDTEXT_MAX)):
+         wert = felder.get(key, "")
+@@ -1021,7 +1234,7 @@ def _profil_inhalt(art, felder):
+ 
+ def profile(d):
+     art = d.get("typ", "auftrag")
+-    if art not in ("auftrag", "stimmen"):
++    if art not in ("auftrag", "stimmen", "eingreifen", "regeln"):   # B3: + eingreifen, regeln
+         return _fehler("PF01", "Unbekannte Liste.")
+     pfad = os.path.join(_ma().WURZEL, "_profile_" + art + ".json")
+     with _PROFIL_LOCK:
+@@ -1039,26 +1252,32 @@ def profile(d):
+             return _fehler("PF02", "Profilliste nicht lesbar. Die Datei bleibt unverändert.")
+         if d.get("aktion") == "liste":
+             return {"ok": True, "liste": sorted(eintraege, key=lambda p: p["name"].casefold())}
+-        if d.get("aktion") != "speichern":
++        if d.get("aktion") not in ("speichern", "loeschen"):
+             return _fehler("PF01", "Unbekannte Aktion.")
+-        name = " ".join(str(d.get("name") or "").split())
+-        if not 1 <= len(name) <= 80:
+-            return _fehler("PF01", "Bitte einen Namen mit 1 bis 80 Zeichen eingeben.")
+         alt = next((p for p in eintraege if p["id"] == d.get("id")), None)
+         if d.get("id") and (not alt or alt["revision"] != d.get("revision")):
+             return _fehler("PF03", "Zwischenzeitlich geändert. Liste aktualisieren und erneut laden.")
+-        if any(p is not alt and p["name"].casefold() == name.casefold() for p in eintraege):
+-            return _fehler("PF04", "Name bereits vergeben. Anderen Namen wählen oder den Eintrag bearbeiten.")
+-        try:
+-            inhalt = _profil_inhalt(art, d.get("inhalt"))
+-        except (TypeError, ValueError, KeyError, OverflowError) as ex:
+-            return _fehler("PF01", str(ex))
+-        neu = {"id": alt["id"] if alt else os.urandom(16).hex(), "revision": alt["revision"] + 1 if alt else 1,
+-               "name": name, "inhalt": inhalt, "geaendert": _zeit()}
+-        if alt:
+-            eintraege[eintraege.index(alt)] = neu
++        if d.get("aktion") == "loeschen":   # B3: Eintrag entfernen (nur mit passender Revision)
++            if not alt:
++                return _fehler("PF01", "Zuerst einen Eintrag laden.")
++            eintraege.remove(alt)
++            neu = None
+         else:
+-            eintraege.append(neu)
++            name = " ".join(str(d.get("name") or "").split())
++            if not 1 <= len(name) <= 80:
++                return _fehler("PF01", "Bitte einen Namen mit 1 bis 80 Zeichen eingeben.")
++            if any(p is not alt and p["name"].casefold() == name.casefold() for p in eintraege):
++                return _fehler("PF04", "Name bereits vergeben. Anderen Namen wählen oder den Eintrag bearbeiten.")
++            try:
++                inhalt = _profil_inhalt(art, d.get("inhalt"))
++            except (TypeError, ValueError, KeyError, OverflowError) as ex:
++                return _fehler("PF01", str(ex))
++            neu = {"id": alt["id"] if alt else os.urandom(16).hex(), "revision": alt["revision"] + 1 if alt else 1,
++                   "name": name, "inhalt": inhalt, "geaendert": _zeit()}
++            if alt:
++                eintraege[eintraege.index(alt)] = neu
++            else:
++                eintraege.append(neu)
+         tmp = pfad + "." + os.urandom(6).hex() + ".tmp"
+         try:
+             os.makedirs(os.path.dirname(pfad), exist_ok=True)
+@@ -1067,7 +1286,7 @@ def profile(d):
+             os.replace(tmp, pfad)
+         except OSError:
+             return _fehler("PF05", "Speichern fehlgeschlagen. Die bisherige Liste bleibt erhalten.")
+-        return {"ok": True, "profil": neu}
++        return {"ok": True, "profil": neu} if neu else {"ok": True, "geloescht": True}
+ 
+ 
+ 
+@@ -1083,6 +1302,7 @@ AKTIONEN = {
+     "fortsetzen": lambda d: fortsetzen(),
+     "aendern": lambda d: aendern(d.get("aenderung")),
+     "autostart": lambda d: autostart(bool(d.get("an"))),
++    "auto_folge": lambda d: _ma().auto_folge(bool(d.get("an"))),   # B7 Aufträge automatisch nacheinander
+     "oeffnen": lambda d: oeffnen(str(d.get("name") or ""), "song" if d.get("was") == "song" else "ordner"),
+     "banner": lambda d: banner(),
+     "bewerten": lambda d: bewerten(str(d.get("name") or ""), d.get("note"), d.get("text"), d.get("version")),
+@@ -1107,6 +1327,9 @@ AKTIONEN = {
+     "auftrag_umbenennen": lambda d: auftrag_aktion("umbenennen", d),
+     "auftrag_loeschen": lambda d: auftrag_aktion("loeschen", d),
+     "auftrag_bearbeiten": lambda d: auftrag_aktion("bearbeiten", d),
++    "vz_bewerten": vz_bewerten,   # B8 Auftragverzeichnis
++    "vz_oeffnen": vz_oeffnen,
++    "vz_stems": vz_stems,
+ }
+ 
+ 
+@@ -1203,6 +1426,8 @@ class Handler(BaseHTTPRequestHandler):
+             return self._antwort(200, version())
+         if self.path == "/api/auftraege":   # MA3
+             return self._antwort(200, auftraege())
++        if self.path == "/api/verzeichnis":   # B8
++            return self._antwort(200, verzeichnis())
+         if self.path == "/api/genres":
+             return self._antwort(200, genres())
+         if self.path == "/api/rezepte":
+@@ -1230,6 +1455,9 @@ class Handler(BaseHTTPRequestHandler):
+             return self._antwort(200, songtext(name, auftrag))
+         if pfad == "/api/audio":
+             return self._audio(song_datei(name))
++        if pfad == "/api/verzeichnis_audio":   # B8: Fassung eines beliebigen Auftrags (Pfad geprueft)
++            q = urllib.parse.parse_qs(abfrage)
++            return self._audio(vz_audio({"auftrag": q.get("auftrag", [""])[0], "pfad": q.get("pfad", [""])[0]}))
+         return self._antwort(404, _fehler("SF01", "unbekannter Pfad"))
+ 
+     def _audio(self, datei):
+diff --git a/VERwaltungs_Zentrale/KI_Daten/Agenten/stems_nachholen.py b/VERwaltungs_Zentrale/KI_Daten/Agenten/stems_nachholen.py
+new file mode 100644
+index 0000000..a29d262
+--- /dev/null
++++ b/VERwaltungs_Zentrale/KI_Daten/Agenten/stems_nachholen.py
+@@ -0,0 +1,73 @@
++# -*- coding: utf-8 -*-
++"""B2 (17.12.2026): Stems fuer bereits erzeugte Lieder nachholen (Gesang + Instrumental + Drums/Bass/Rest in 04_Stems).
++Nur neue Dateien, nichts wird ueberschrieben. Uebersprungen: _ersetzt, _kaputt, _nicht_vertont, schon vollstaendige.
++Aufruf (Python aus OpenWebUI\\app\\.venv):
++  stems_nachholen.py [--trocken] [--max N] [--ordner <Songordner oder Auftragsordner>]
++Laeuft nur, wenn keine Serie/Vertonung die Grafikkarte belegt (musiklauf_sperre); sonst Abbruch mit ST07."""
++import argparse
++import importlib.util
++import json
++import os
++import sys
++
++HIER = os.path.dirname(os.path.abspath(__file__))
++WURZEL = os.environ.get("STEMS_WURZEL", r"E:\AI Programms\Musik_Pipeline\06_Ausgabe\Musikauftraege")
++AUSLASSEN = ("_ersetzt", "_kaputt", "_nicht_vertont", ".neu_")
++
++
++def _modul(name, datei):
++    spec = importlib.util.spec_from_file_location(name, os.path.join(HIER, datei))
++    m = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(m)
++    return m
++
++
++def songordner(wurzel):
++    """Songordner = enthaelt komposition.json und eine Audiodatei auf oberster Ebene."""
++    for d, unter, dateien in os.walk(wurzel):
++        unter[:] = [u for u in unter if not any(x in u for x in AUSLASSEN) and u != "04_Stems"]
++        if "komposition.json" in dateien and not any(x in os.path.basename(d) for x in AUSLASSEN):
++            yield d
++
++
++def main(argv=None):
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--trocken", action="store_true")
++    ap.add_argument("--max", type=int, default=0)
++    ap.add_argument("--ordner", default="")
++    a = ap.parse_args(argv)
++    cw = _modul("nh_chat_werkbank", "chat_werkbank.py")
++    wurzel = os.path.realpath(a.ordner or WURZEL)
++    if not wurzel.startswith(os.path.realpath(WURZEL)):
++        print("ST06 Ordner liegt außerhalb der Musikaufträge"); return 2
++    offen = []
++    for o in songordner(wurzel):
++        wav = cw._audio_datei(o)
++        if wav and not cw.stems_vollstaendig(o):
++            offen.append((o, wav))
++    print(f"{len(offen)} Lieder ohne vollständige Stems")
++    if a.trocken:
++        for o, _ in offen:
++            print("  " + o)
++        return 0
++    ss = _modul("nh_songserie", "songserie.py")
++    ok = fehl = 0
++    for o, wav in offen[:a.max or None]:
++        try:
++            with open(os.path.join(o, "komposition.json"), encoding="utf-8") as f:
++                k = json.load(f)
++        except (OSError, ValueError):
++            k = {}
++        auftrag = os.path.join(os.path.realpath(WURZEL), os.path.relpath(o, os.path.realpath(WURZEL)).split(os.sep)[0])
++        with ss._nexus("musiklauf_sperre").reservieren(auftrag) as frei:   # dieselbe Sperre wie Serie/Reparatur
++            if not frei:
++                print("ST07 Serie oder Vertonung läuft – später erneut starten"); return 3
++            n, f = ss.stems_ablegen(o, wav, k)
++        print(("OK    " if not f else "FEHLER ") + o + (f"  [{f}]" if f else f"  ({n} Spuren)"))
++        ok, fehl = ok + (not f), fehl + bool(f)
++    print(f"ERGEBNIS: {ok} ok, {fehl} Fehler")
++    return 0 if not fehl else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/VERwaltungs_Zentrale/KI_Daten/Agenten/voice_library.js b/VERwaltungs_Zentrale/KI_Daten/Agenten/voice_library.js
+index 6497a45..6124478 100644
+--- a/VERwaltungs_Zentrale/KI_Daten/Agenten/voice_library.js
++++ b/VERwaltungs_Zentrale/KI_Daten/Agenten/voice_library.js
+@@ -50,8 +50,10 @@
+  el(".settings").hidden=chat
+  function modeInfo(){
+   const m=v("mode")
+-  el(".knobs").hidden=["","locked","pure"].includes(m)
+-  el(".modehint").textContent=m==="locked"?"Die ausgewählte Hauptstimme bleibt fest.":m?"Meine Stimme wird nie automatisch ausgelost.":"Die Stimme aus der oberen Auswahl wird verwendet."
++  el(".knobs").hidden=m==="locked"
++  // B5: „Eigene Stimme“ und „Begleitstimmen wechseln“ wirken in jedem Modus außer „Locked Voice“
++  el(".knobs").querySelectorAll("label").forEach(l=>{if(!["ownKnob","swapKnob"].some(k=>l.querySelector("."+k)))l.hidden=["","pure"].includes(m)})
++  el(".modehint").textContent=m==="locked"?"Die ausgewählte Hauptstimme bleibt fest.":"Ohne feste Hauptstimme wird „Meine Stimme“ mit dem eingestellten Anteil ausgelost. Nicht feste Begleitstimmen wechseln je Song mit dem eingestellten Anteil."
+   el(".personal").textContent=sel.value==="eigene_stimme"&&(!m||m==="locked")?"Meine Stimme · Applio wandelt nur die Gesangsspur um.":m?"Modus · "+el(".mode").selectedOptions[0].textContent:""
+  }
+  el(".mode").onchange=()=>{
+@@ -75,7 +77,7 @@
+  for(let i=5;i;i--)opt("score",i+" / 5",i)
+  Object.entries(data.knobs).forEach(([k,n],j)=>{
+   const l=document.createElement("label")
+-  l.textContent=["Zufälligkeit","Bewertung","Vielfalt","Experiment","Wiederholung","Genretreue","Chor","Duett","Wechsel"][j]
++  l.textContent=({own:"Eigene Stimme (Anteil %)",swap:"Begleitstimmen wechseln (%)"})[k]||["Zufälligkeit","Bewertung","Vielfalt","Experiment","Wiederholung","Genretreue","Chor","Duett","Wechsel"][j]
+   const u=document.createElement("input");u.type="range";u.className=k+"Knob";u.value=n;l.append(u);el(".knobs").append(l)
+  })
+  el(".manage").hidden=el(".identity").hidden=el(".off").hidden=chat
+@@ -171,7 +173,11 @@
+     gain.disabled=b.role==="lead1"&&b.section==="all"
+     gain.onchange=()=>{b.gain=Math.max(-24,Math.min(6,Math.round(Number(gain.value)||0)));gain.value=b.gain}
+     const del=document.createElement("button");del.textContent="Entfernen";del.onclick=()=>{parts.splice(j,1);draw()}
+-    row.append(gain,del);el(".parts").append(row);return
++    // B5: feste Stimme wird nie gewechselt; nicht fest = darf je Song neu ausgelost werden
++    const fest=document.createElement("label");const fx=document.createElement("input");fx.type="checkbox";fx.checked=!!b.fix
++    fx.disabled=b.role==="lead1"&&b.section==="all";fx.onchange=()=>{b.fix=fx.checked}
++    fest.append(fx," fest");fest.title="Fest: diese Stimme bleibt in jedem Song. Sonst kann sie wechseln."
++    row.append(gain,fest,del);el(".parts").append(row);return
+    }
+    const u=document.createElement("button");u.type="button";u.textContent=items[b.id]?.name+" · "+roles[data.roles.indexOf(b.role)]+" · "+sections[data.sections.indexOf(b.section)]+" · "+b.gain+" dB ×"
+    u.onclick=()=>{parts.splice(j,1);draw()};el(".parts").append(u)
+diff --git a/VERwaltungs_Zentrale/KI_Daten/NEXUS/diagnose.py b/VERwaltungs_Zentrale/KI_Daten/NEXUS/diagnose.py
+index 6365bca..96d8495 100644
+--- a/VERwaltungs_Zentrale/KI_Daten/NEXUS/diagnose.py
++++ b/VERwaltungs_Zentrale/KI_Daten/NEXUS/diagnose.py
+@@ -766,6 +766,21 @@ def _universum_name(n):
+     return k
+ 
+ 
++def _universum_frisch(idx):
++    """B6 (17.12.2026, Nutzer: „neue Informationen … werden nicht berücksichtigt“): Index gilt nur, solange kein
++    Elternordner einer Spezies/eines Namens seit dem Aufbau geaendert wurde. Alte Indizes ohne „eltern“ -> neu."""
++    eltern = idx.get("eltern")
++    if not isinstance(eltern, dict) or not eltern:
++        return False
++    for rel, stand in eltern.items():
++        try:
++            if abs(os.path.getmtime(os.path.join(UNIVERSUM_WURZEL, rel)) - float(stand)) > 1e-3:
++                return False
++        except OSError:
++            return False   # Ordner verschoben/geloescht
++    return True
++
++
+ def aporia_index(neu=False):
+     """{erstellt, wurzel, namen: {name: [relpfade]}} - Ordnernamen, die Eigennamen sind (hoechstens 6x vorhanden)."""
+     import time as _t
+@@ -773,9 +788,9 @@ def aporia_index(neu=False):
+         if not neu and _t.time() - os.path.getmtime(UNIVERSUM_INDEX) < UNIVERSUM_INDEX_ALTER:
+             with open(UNIVERSUM_INDEX, encoding="utf-8") as f:
+                 idx = json.load(f)
+-            if idx.get("wurzel") == UNIVERSUM_WURZEL:
++            if idx.get("wurzel") == UNIVERSUM_WURZEL and _universum_frisch(idx):
+                 return idx
+-    except (OSError, ValueError):
++    except (OSError, ValueError, TypeError):
+         pass
+     if not os.path.isdir(UNIVERSUM_WURZEL):
+         return {"erstellt": 0, "wurzel": UNIVERSUM_WURZEL, "namen": {}}
+@@ -794,7 +809,17 @@ def aporia_index(neu=False):
+         return os.path.basename(os.path.dirname(rel)).casefold()
+     routing = sorted(k for k, ps in namen.items() if k not in _UNIVERSUM_REAL
+                      and any(eltern(p) in _UNIVERSUM_ELTERN for p in ps))
+-    idx = {"erstellt": int(_t.time()), "wurzel": UNIVERSUM_WURZEL, "namen": namen, "routing": routing}
++    # B6: Elternordner der Namen mit Aenderungszeit – ein neuer/umbenannter Spezies-Ordner aendert sie (Neuaufbau sofort)
++    eltern_stand = {}
++    for ps in namen.values():
++        for p in ps:
++            e = os.path.dirname(p)
++            if e not in eltern_stand:
++                try:
++                    eltern_stand[e] = os.path.getmtime(os.path.join(UNIVERSUM_WURZEL, e))
++                except OSError:
++                    pass
++    idx = {"erstellt": int(_t.time()), "wurzel": UNIVERSUM_WURZEL, "namen": namen, "routing": routing, "eltern": eltern_stand}
+     try:
+         tmp = UNIVERSUM_INDEX + ".tmp"
+         with open(tmp, "w", encoding="utf-8") as f:
+diff --git a/VERwaltungs_Zentrale/KI_Daten/NEXUS/dossier_beleg.py b/VERwaltungs_Zentrale/KI_Daten/NEXUS/dossier_beleg.py
+index 762628e..8663d39 100644
+--- a/VERwaltungs_Zentrale/KI_Daten/NEXUS/dossier_beleg.py
++++ b/VERwaltungs_Zentrale/KI_Daten/NEXUS/dossier_beleg.py
+@@ -179,6 +179,7 @@ def index(ordner, protokoll=None):
+     if not isinstance(alt, dict):
+         alt = {}
+     sp = _kuerzel(os.path.basename(ordner))
++    bekannt = bool(alt)   # B6: nur mit vorhandenem Index sind neue/geaenderte Dateien „frisch“ (nicht beim ersten Aufbau)
+     dateikuerzel, aus, neu_dateien = set(), [], {}
+     for p in _dateien(ordner):
+         rel = os.path.relpath(p, ordner)
+@@ -195,16 +196,25 @@ def index(ordner, protokoll=None):
+         k = _freies_kuerzel(_kuerzel(os.path.splitext(os.path.basename(p))[0]), rel, dateikuerzel)
+         dateikuerzel.add(k)
+         vorher = alt.get(rel)
++        frisch = set()
+         if _index_gueltig(vorher, sha, sp, k, text):
+             abschnitte = vorher["abschnitte"]
++            frisch = set(vorher.get("frisch") or [])   # B6: noch nicht gelesene frische Abschnitte bleiben vorn
+         else:
+             if vorher:
+                 protokoll.append(f"SK20 {rel} geändert – Abschnitte neu geteilt")
++            elif bekannt:
++                protokoll.append(f"B6 {rel} neu – wird zuerst gelesen")
+             abschnitte = [{"id": f"{sp}-{k}-{i + 1:03d}", "ueberschrift": t[:120], "von": v, "bis": b,
+-                           "sha": _sha(text[v:b].encode("utf-8")), "laenge": b - v}
++                           "sha": _sha(text[v:b].encode("utf-8")), "laenge": b - v,
++                           "kern": _sha(text[v:b].strip().encode("utf-8"))}   # B6: Inhalt ohne Rand-Leerraum
+                           for i, (t, v, b) in enumerate(_teilen(text))]
+-        neu_dateien[rel] = {"sha": sha, "kuerzel": k, "abschnitte": abschnitte}
+-        aus += [dict(a, pfad=p, datei=rel) for a in abschnitte]
++            if bekannt:   # nur Abschnitte, deren Inhalt es vorher nicht gab (Leerzeilen am Rand zaehlen nicht)
++                alt_ab = [a for a in (vorher or {}).get("abschnitte") or [] if isinstance(a, dict)]
++                alt_kern = {a.get("kern") for a in alt_ab} | {a.get("sha") for a in alt_ab}
++                frisch = {a["sha"] for a in abschnitte if a["kern"] not in alt_kern and a["sha"] not in alt_kern}
++        neu_dateien[rel] = {"sha": sha, "kuerzel": k, "abschnitte": abschnitte, "frisch": sorted(frisch)}
++        aus += [dict(a, pfad=p, datei=rel, frisch=a["sha"] in frisch) for a in abschnitte]
+     _json_schreiben(pfad_index, {"ordner": ordner, "erstellt": time.strftime("%Y-%m-%d %H:%M:%S"), "dateien": neu_dateien})
+     return aus
+ 
+@@ -258,7 +268,7 @@ def durchgaenge(eintraege, wuensche="", zeichen=DURCHGANG_ZEICHEN):
+             except OSError:
+                 pass    # lesetext meldet SK21 je Abschnitt
+         prio = next((i for i, k in enumerate(DATEI_VORRANG) if k in d), len(DATEI_VORRANG))
+-        return ("fragenprotokoll" in d, -treffer, -inhalt, prio, e["datei"], e["von"])
++        return (not e.get("frisch"), "fragenprotokoll" in d, -treffer, -inhalt, prio, e["datei"], e["von"])   # B6: frisch zuerst
+     aus, akt, groesse = [], [], 0
+     for e in sorted(eintraege, key=rang):
+         laenge = e["laenge"] + len(_kopf(e))
+diff --git a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/cw_werkbank_test.py b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/cw_werkbank_test.py
+index 8af9ecd..b00cf62 100644
+--- a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/cw_werkbank_test.py
++++ b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/cw_werkbank_test.py
+@@ -70,15 +70,21 @@ class SS:
+ ss = SS()
+ ss.AUSGABE = "alt"
+ def ruf(m, p, d, t):
+-    q = os.path.join(TMP, "stem_(Vocals).wav"); open(q, "wb").write(b"x"); return {"spuren": [{"datei": q}]}
++    # B2 (17.12.2026): echte kurze Spuren, damit Gesang + Instrumental gebildet werden koennen
++    import numpy as np, soundfile as sf
++    y = (0.1 * np.sin(np.arange(4410) / 10)).astype("float32")
++    aus = []
++    for art in ("Vocals", "Other"):
++        q = os.path.join(TMP, f"stem_({art}).wav"); sf.write(q, np.stack([y, y], 1), 44100); aus.append({"datei": q})
++    return {"spuren": aus}
+ SS.lauf = True
+ pruef("CW04 Serie läuft -> CW04", cw.vertonen({"a": N, "t": TOK}, ss=ss)["code"] == "CW04")
+ SS.lauf = False
+ v = cw.vertonen({"a": N, "t": TOK, "liedtext": "[verse]\nNeue Glut"}, ss=ss, ruf=ruf, warten=True)
+ d = cw.song(N, TOK)
+ pruef("CW Neu-Vertonung: Ordner des Chat-Auftrags, geänderter Text", v.get("ok") and SS.gesehen.get("ausgabe") == ma._abs(a["ordner"]) and SS.gesehen.get("text") == "[verse]\nNeue Glut", SS.gesehen)
+-pruef("CW Neu-Vertonung: fertig, neuer Ordner, 1 Stem, Bewertungen mitgenommen, Ausgabe zurückgesetzt",
+-      d.get("vertonung") == "fertig" and d.get("stems") == 1 and d["bewertung"].get("song") and ss.AUSGABE == "alt" and "Glut – Glut" in ma._serie(a)["spezies"][-1]["ordner"], d)
++pruef("CW Neu-Vertonung: fertig, neuer Ordner, 2 Stems + Gesang/Instrumental (B2), Bewertungen mitgenommen, Ausgabe zurückgesetzt",
++      d.get("vertonung") == "fertig" and d.get("stems") == 2 and d.get("stems_paar") is True and d["bewertung"].get("song") and ss.AUSGABE == "alt" and "Glut – Glut" in ma._serie(a)["spezies"][-1]["ordner"], d)
+ pruef("CW Sperre wieder frei", cw._SPERRE.acquire(blocking=False) and (cw._SPERRE.release() or True))
+ # HTTP-Schutz am echten Handler
+ st = modul("cw_st", os.path.join(AG, "songserie_steuerung.py"))
+diff --git a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/kontext_b9_test.py b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/kontext_b9_test.py
+new file mode 100644
+index 0000000..b8a45ce
+--- /dev/null
++++ b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/kontext_b9_test.py
+@@ -0,0 +1,129 @@
++"""B9 (17.12.2026): mehr Kontext für den Songwriter (Rückmeldungen der Serie, schon vergebene Titel im Stapel) und
++ausgebauter Ändern-Dialog (Genre/Rezept/Bausteine/Profil -> Neu-Vertonung). Nur Temp-Ordner, Musik-API ersetzt."""
++import json, os, sys, tempfile, wave
++from pathlib import Path
++from unittest.mock import patch
++
++ERG = []
++def pruef(name, ok, info=""):
++    ERG.append(bool(ok)); print(("OK   " if ok else "FEHLER ") + name + (f"  [{info}]" if info and not ok else ""))
++
++W = Path(tempfile.mkdtemp(prefix="b9_ctx_"))
++M = W / "Musikauftraege"
++A, B, C = M / "thal 01", M / "thal 02", M / "andere"
++for o in (A, B, C):
++    o.mkdir(parents=True)
++os.environ.update(MUSIKAUFTRAEGE_WURZEL=str(W), SONGSERIE_AUSGABE=str(A), SONGSERIE_FENSTER_AUS="1", SONGSERIE_STEMS_AUS="1")
++AG = Path(r"E:\AI Programms\VERwaltungs_Zentrale\KI_Daten\Agenten")
++sys.path.insert(0, str(AG))
++import songserie as ss
++
++def wav(p):
++    with wave.open(str(p), "wb") as w:
++        w.setnchannels(1); w.setsampwidth(2); w.setframerate(8000); w.writeframes(b"\x05\x00" * 8000)
++    return str(p)
++
++def bewertung(ordner, *eintraege):
++    ordner.mkdir(parents=True, exist_ok=True)
++    with open(ordner / "bewertungen.jsonl", "a", encoding="utf-8") as f:
++        for e in eintraege:
++            f.write((e if isinstance(e, str) else json.dumps(e, ensure_ascii=False)) + "\n")
++
++(B / "serie.json").write_text(json.dumps({"register": [{"spezies": "Thal 02", "titel": "Tiefenwirbel"}],
++    "spezies": [{"name": "Thal 02", "titel": "Tiefenwirbel", "status": "vertont"}, {"name": "X", "titel": "Ungeschrieben", "status": "offen"}]}), encoding="utf-8")
++(C / "serie.json").write_text(json.dumps({"register": [{"spezies": "Fremd", "titel": "Fremder Titel"}], "spezies": []}), encoding="utf-8")
++(A / "serie.json").write_text(json.dumps({"spezies": []}), encoding="utf-8")
++bewertung(B / "Bio" / "001" / "Thal 02 – Tiefenwirbel",
++          {"zeit": "2026-12-17 10:00:00", "quelle": "steuerfenster", "was": "song", "note": 2, "grund": "Refrain zu laut", "titel": "Tiefenwirbel"},
++          "kaputte zeile", {"zeit": "2026-12-17 11:00:00", "was": "text", "note": "fünf"})
++bewertung(A / "_ersetzt" / "20261217_090000_Thal 01 – Alt",
++          {"zeit": "2026-12-17 12:00:00", "quelle": "chat", "was": "text", "note": 5, "grund": "starke Bilder", "titel": "Alt"})
++bewertung(C / "Song", {"zeit": "2026-12-17 13:00:00", "was": "song", "note": 1, "grund": "FREMD", "titel": "Fremd"})
++reg = {"aktiv": "Musikauftraege/thal 01", "auftraege": [
++    {"name": "thal 01", "ordner": "Musikauftraege/thal 01", "art": "aporia", "stapel": "S", "platz": 1},
++    {"name": "thal 02", "ordner": "Musikauftraege/thal 02", "art": "aporia", "stapel": "S", "platz": 2},
++    {"name": "andere", "ordner": "Musikauftraege/andere", "art": "aporia"}]}
++(W / "_musikauftraege.json").write_text(json.dumps(reg), encoding="utf-8")
++
++z = {"register": [{"spezies": "Thal 00", "titel": "Tiefenwirbel"}], "spezies": [], "auftrag": "Thalassoiden"}
++s = {"name": "Thal 01"}
++# ---------- K1 Umfeld
++rueck, titel = ss.serien_umfeld(z, s)
++pruef("K1a Rückmeldungen aus eigenem Auftrag (_ersetzt) und Geschwister, neueste zuerst; kaputte Zeilen übersprungen",
++      rueck == ["- „Alt“ Text Note 5/5: starke Bilder", "- „Tiefenwirbel“ Song Note 2/5: Refrain zu laut"], rueck)
++pruef("K1b anderer Stapel bleibt außen vor", not any("FREMD" in r or "Fremder" in r for r in rueck + titel), (rueck, titel))
++pruef("K1c Titel der Geschwister ohne Doppel mit eigenem Register; offene Songs nicht", titel == [], titel)
++z2 = {"register": [], "spezies": []}
++pruef("K1d ohne eigenes Register: Geschwister-Titel „Tiefenwirbel“", ss.serien_umfeld(z2, s)[1] == ["Tiefenwirbel"], ss.serien_umfeld(z2, s))
++
++# ---------- K2 Kontext je Rolle
++with patch.object(ss, "_nexus", side_effect=ImportError("aus")):
++    k = ss._kontexte(z2, s)
++pruef("K2a Songwriter: Rückmeldungen + vergebene Titel", "RÜCKMELDUNGEN DES NUTZERS" in k["songwriter"] and "Refrain zu laut" in k["songwriter"]
++      and "SCHON VERGEBENE TITEL" in k["songwriter"] and "- Tiefenwirbel" in k["songwriter"], k["songwriter"])
++pruef("K2b Komponist: Rückmeldungen ja, Titelliste nein", "Refrain zu laut" in k["komponist"] and "SCHON VERGEBENE TITEL" not in k["komponist"])
++viele = {"register": [], "spezies": [], "hinweise": ["Hinweis " + "x" * 200] * 12}
++with patch.object(ss, "serien_umfeld", return_value=(["- r" * 60] * 6, ["Titel %03d %s" % (i, "y" * 80) for i in range(30)])), \
++     patch.object(ss, "_nexus", side_effect=ImportError("aus")):
++    kv = ss._kontexte(viele, s)
++pruef("K2c Grenze: jede Rolle bleibt <= KONTEXT_MAX", all(len(t) <= ss.KONTEXT_MAX for t in kv.values()), {r: len(t) for r, t in kv.items()})
++
++# ---------- K3 Fehlerinjektion
++(W / "_musikauftraege.json").write_text("{kaputt", encoding="utf-8")
++r3 = ss.serien_umfeld(z2, s)
++pruef("K3a kaputte Registry: kein Absturz, nur eigener Ordner", r3[1] == [] and r3[0] == ["- „Alt“ Text Note 5/5: starke Bilder"], r3)
++(W / "_musikauftraege.json").write_text(json.dumps(reg), encoding="utf-8")
++with patch.object(ss, "_bewertungen_im_ordner", side_effect=OSError("weg")):
++    pruef("K3b Lesefehler der Bewertungen -> leer", ss.serien_umfeld(z2, s)[0] == [])
++
++# ---------- K4 Klang-Tags
++kw = ss._musik_modul("komponist_wissen")
++gb = ss._musik_modul("genre_bibliothek")
++gid = sorted(gb.laden()["genres"])[0]
++rz = kw.rezepte()[0]["id"]
++t = ss.klang_tags({"genre": gid, "rezept": rz, "bausteine": [{"abschnitt": "drop", "baustein": "Riser"}]})
++pruef("K4a Genre-Tags (Bibliothek) + Rezept-Tags + Baustein", t and gb.aufloesen(gid)["ace_tags"][0] in t and "riser" in t and "[" not in t, t)
++pruef("K4b unbekanntes Genre -> nur Name, kein Fehler", ss.klang_tags({"genre": "gibts_nicht"}) == "gibts nicht")
++pruef("K4c leer -> ''", ss.klang_tags({}) == "")
++pruef("K4d Grenze 300 Zeichen", len(ss.klang_tags({"bausteine": [{"baustein": "b%02d %s" % (i, "z" * 30)} for i in range(16)]})) <= 300)
++
++# ---------- K5 Ändern: Annahme und Neu-Vertonung
++song = A / "Bio" / "001" / "Thal 01 – Alt"
++song.mkdir(parents=True)
++(song / "komposition.json").write_text(json.dumps({"stil": "dark ambient, pads", "bpm": 80, "sekunden": 120, "genre": "alt"}), encoding="utf-8")
++wav(song / "Alt.wav")
++zs = {"spezies": [{"name": "Thal 01", "gruppe": "Bio", "platzordner": "001", "titel": "Alt", "status": "vertont", "ordner": str(song)}], "register": []}
++baustein = kw.klangbausteine()[0]["Klangart"]
++ae = {"art": "song_aendern", "name": "Thal 01", "liedtext": "[verse]\nNeue Zeile im Meer\n[drop]\nTief", "genre": gid,
++      "bausteine": [{"abschnitt": "drop", "baustein": baustein}]}
++ss.aenderung_anwenden(zs, ae)
++sa = zs["spezies"][0]
++pruef("K5a song_aendern nimmt Genre und Bausteine an", sa["status"] == "neu_vertonen" and sa["aenderung"]["genre"] == gid
++      and sa["aenderung"]["bausteine"][0]["abschnitt"] == "drop", sa.get("aenderung"))
++for kaputt in ({"genre": "gibts_nicht"}, {"bausteine": [{"abschnitt": "keller", "baustein": baustein}]}, {"rezept": "KR-99999"}):
++    try:
++        ss.aenderung_anwenden(json.loads(json.dumps(zs)), dict(ae, **kaputt)); ok = False
++    except ValueError:
++        ok = True
++    pruef("K5b ungültig abgelehnt: " + list(kaputt)[0], ok)
++gesehen = {}
++def erzeugen(stil, text, sek, bpm):
++    gesehen.update(stil=stil, text=text, sek=sek, bpm=bpm)
++    return wav(W / "neu.wav")
++erg = ss.neu_vertonen(zs, sa, erzeugen)
++neu_k = json.loads((Path(sa["ordner"]) / "komposition.json").read_text(encoding="utf-8"))
++pruef("K5c Neu-Vertonung: Stil beginnt mit Genre-/Bausteintags, alter Stil bleibt dahinter",
++      erg == "vertont" and gesehen["stil"].startswith(gb.aufloesen(gid)["ace_tags"][0]) and baustein.lower() in gesehen["stil"]
++      and "dark ambient" in gesehen["stil"], (erg, gesehen.get("stil"), sa.get("fehler")))
++pruef("K5d komposition.json hält Genre und Klangbausteine fest", neu_k.get("genre") == gid and neu_k.get("klangbausteine") == ae["bausteine"], neu_k)
++pruef("K5e alte Fassung nach _ersetzt", any((A / "_ersetzt").glob("*Thal 01 – Alt*")))
++
++# ---------- K6 HUD
++html = (AG / "songserie_hud.html").read_text(encoding="utf-8")
++st = (AG / "songserie_steuerung.py").read_text(encoding="utf-8")
++pruef("K6a Dialog: Profil, Genre, Markenprüfung, Vorher, Text neu", all(x in html for x in ('id="da-profil"', 'id="da-genre"', 'id="da-marken"',
++      'id="da-vorher"', 'id="da-textneu"', 'daten.bausteine = aeKlang.bausteine')))
++pruef("K6b Steuerung reicht Genre/Rezept/Bausteine weiter", '"stimmplan", "genre", "rezept", "bausteine"):' in st)
++
++print(f"ERGEBNIS: {sum(ERG)}/{len(ERG)}")
++sys.exit(0 if all(ERG) else 1)
+diff --git a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/ma5_serien_test.py b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/ma5_serien_test.py
+index ace4819..432e478 100644
+--- a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/ma5_serien_test.py
++++ b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/ma5_serien_test.py
+@@ -68,6 +68,8 @@ class TestSerie(unittest.TestCase):
+         self.assertFalse(hud.auftrag_starten({"name":r["name"]})["ok"])
+ 
+     def test_stapel(self):
++        # B7 (17.12.2026): mit „Aufträge automatisch nacheinander“ AUS bleibt ein fremder Auftrag getrennt (altes Verhalten)
++        ma.auto_folge(False)
+         ma.anlegen("Fremder Auftrag")
+         self.assertIn("3 Musikaufträgen",ma.chat_befehl("erstelle mehrere aufträge"))
+         self.assertTrue(hud.auftrag_starten({"name":"Songserie 01"})["ok"])
+@@ -75,6 +77,14 @@ class TestSerie(unittest.TestCase):
+         self.assertEqual([Path(x[0]).name for x in self.aufgerufen],["Songserie 01","Songserie 02","Songserie 03"])
+         self.assertEqual(ma.liste()["auftraege"][0]["status"],"vorgeschlagen")
+ 
++    def test_stapel_folge(self):
++        # B7: Einstellung AN (Standard) -> nach dem Stapel startet der nächste wartende Auftrag der Liste
++        ma.anlegen("Fremder Auftrag")
++        self.assertIn("3 Musikaufträgen",ma.chat_befehl("erstelle mehrere aufträge"))
++        self.assertTrue(hud.auftrag_starten({"name":"Songserie 01"})["ok"])
++        self.durchlauf()
++        self.assertEqual([Path(x[0]).name for x in self.aufgerufen],["Songserie 01","Songserie 02","Songserie 03","Fremder Auftrag"])
++
+     def test_stopp(self):
+         ma.chat_befehl("erstelle mehrere aufträge")
+         self.assertTrue(ss.fortsetzen("Test")["ok"])
+@@ -90,6 +100,7 @@ class TestSerie(unittest.TestCase):
+             ma.anlegen(name)
+         self.assertTrue(ma.verschieben("B",-1)["ok"])
+         self.assertEqual([a["name"] for a in ma.liste()["auftraege"]],list("BAC"))
++        ma.auto_folge(False)   # B7: nur die Auswahl läuft (mit Einstellung AN liefe C danach weiter)
+         self.assertTrue(hud.auftrag_starten({"namen":["B","A"]})["ok"])
+         self.durchlauf()
+         self.assertEqual([x[1] for x in self.aufgerufen],list("BA"))
+diff --git a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/profil_eingreifen_test.py b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/profil_eingreifen_test.py
+new file mode 100644
+index 0000000..8ff636c
+--- /dev/null
++++ b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/profil_eingreifen_test.py
+@@ -0,0 +1,212 @@
++"""B3 (17.12.2026): Profile für „Eingreifen“ und „Regeln“, Löschen, ein Abschnittskatalog, Pflichtabschnitte im Textplan.
++Positiv, negativ, Grenzwerte, Fehlerinjektion und Sicherheit; temporäre Auftragsablage."""
++import json, os, re, sys, tempfile, unittest
++from pathlib import Path
++from unittest.mock import patch
++AGENTEN = Path(__file__).resolve().parents[2] / "Agenten"
++sys.path.insert(0, str(AGENTEN))
++import songserie_steuerung as hud
++ss = hud.ss
++av = ss.av
++HUD = (AGENTEN / "songserie_hud.html").read_text(encoding="utf-8")
++
++
++def baustein(n=0):
++    return ss._musik_modul("komponist_wissen").klangbausteine()[n]["Klangart"]
++
++
++class Basis(unittest.TestCase):
++    def setUp(self):
++        tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(tmp.cleanup)
++        self.root = Path(tmp.name)
++        for p in (patch.dict(os.environ, MUSIKAUFTRAEGE_WURZEL=tmp.name, SONGSERIE_FENSTER_AUS="1"),
++                  patch.object(hud, "banner", lambda: None), patch.object(hud.ss, "ablage_sync", lambda: tmp.name)):
++            p.start()
++            self.addCleanup(p.stop)
++        a, b = [i for i, p in av.P.items() if not p.get("manual") and p["provider"] == "ACE-Step"][:2]
++        self.a, self.b = a, b
++        self.eingriff = dict(stil="ruhige Streicher", bpm=92, sekunden=150, vorlieben="nur nächster Song",
++                             textplan="Intro – ein Bild\nRefrain – ein Ruf", wechsel="Riser · Bridge",
++                             bausteine=[dict(abschnitt="build-up", baustein=baustein(0)),
++                                        dict(abschnitt="chorus", baustein=baustein(1))],
++                             stimme=a, stimmplan=dict(mode="series", own=75, swap=30,
++                                                      parts=[dict(id=b, role="lead2", section="bridge", gain=-3)]))
++
++    def speichern(self, typ, name, inhalt, **mehr):
++        return hud.profile(dict(aktion="speichern", typ=typ, name=name, inhalt=inhalt, **mehr))
++
++
++class Eingreifen(Basis):
++    def test_e1_speichern_und_laden(self):
++        r = self.speichern("eingreifen", "Tiefsee mit Chor", self.eingriff)
++        self.assertTrue(r["ok"], r)
++        inh = hud.profile(dict(aktion="liste", typ="eingreifen"))["liste"][0]["inhalt"]
++        self.assertNotIn("vorlieben", inh)                                        # nur-nächster-Song-Feld nie im Profil
++        self.assertEqual([b["abschnitt"] for b in inh["bausteine"]], ["build-up", "chorus"])
++        self.assertEqual(inh["stimmplan"]["parts"][0]["section"], "bridge")
++        self.assertEqual(inh["stimmplan"]["own"], 75)
++        self.assertEqual(inh["bpm"], 92)
++        # Pflichtabschnitte bridge + build-up im Textplan ergänzt, chorus („Refrain“) war schon da
++        self.assertIn("Bridge – Abschnitt einplanen", inh["textplan"])
++        self.assertIn("Aufbau – Abschnitt einplanen", inh["textplan"])
++        self.assertEqual(inh["textplan"].count("Refrain"), 1)
++        self.assertTrue((self.root / "_profile_eingreifen.json").exists())
++        self.assertEqual(hud.profile(dict(aktion="liste"))["liste"], [])          # andere Liste bleibt leer
++
++    def test_e2_negativ(self):
++        self.assertEqual(self.speichern("eingreifen", "Leer", {})["code"], "PF01")
++        self.assertEqual(self.speichern("eingreifen", "Leer2", dict(stil="", bpm=0, zufall=-1))["code"], "PF01")
++        for kaputt in (dict(bausteine=[dict(abschnitt="kellerraum", baustein=baustein(0))]),
++                       dict(bausteine=[dict(abschnitt="drop", baustein="Gibt es nicht 4711")]),
++                       dict(bpm=999), dict(sekunden=30), dict(stimme="niemand"), dict(rezept="KR-99999"),
++                       dict(stimmplan=dict(parts=[dict(id=self.b, role="lead2", section="irgendwo")])),
++                       dict(bausteine=[dict(abschnitt="drop", baustein=baustein(i)) for i in range(17)])):
++            with self.subTest(kaputt=list(kaputt)):
++                r = self.speichern("eingreifen", "Kaputt", kaputt)
++                self.assertFalse(r["ok"], r)
++                self.assertEqual(r["code"], "PF01")
++        self.assertFalse((self.root / "_profile_eingreifen.json").exists())
++
++    def test_e3_vorgaben_aus_profil_wirken(self):
++        inh = self.speichern("eingreifen", "P", self.eingriff)["profil"]["inhalt"]
++        z = {"spezies": []}
++        txt = ss.aenderung_anwenden(z, dict(art="vorgaben", bereich="alle", werte=inh))
++        self.assertTrue(txt.startswith("Vorgaben alle"))
++        werte = ss.feste_vorgaben(z, {"name": "X"})
++        self.assertEqual(werte["bausteine"], inh["bausteine"])
++        self.assertEqual(werte["stimmplan"]["own"], 75)
++        self.assertEqual(werte["stimmplan"]["parts"][0]["section"], "bridge")
++
++
++class Regeln(Basis):
++    def test_r1_profil_und_anwenden(self):
++        r = self.speichern("regeln", "Deutsch", dict(regeln=["Nur Deutsch", "  Nur Deutsch ", "Kurze Zeilen"]))
++        self.assertTrue(r["ok"], r)
++        self.assertEqual(r["profil"]["inhalt"]["regeln"], ["Nur Deutsch", "Kurze Zeilen"])   # getrimmt, ohne Doppel
++        z = {"vorgaben_alle": {"regeln": ["Alt"]}}
++        self.assertEqual(ss.aenderung_anwenden(z, dict(art="regeln_setzen", regeln=r["profil"]["inhalt"]["regeln"])),
++                         "Regeln gesetzt: 2")
++        self.assertEqual(z["vorgaben_alle"]["regeln"], ["Nur Deutsch", "Kurze Zeilen"])
++
++    def test_r2_negativ_und_grenzen(self):
++        for inh in ({}, dict(regeln=[]), dict(regeln="Nur Deutsch"), dict(regeln=[""]), dict(regeln=[5]),
++                    dict(regeln=["x" * (ss.TEXT_MAX + 1)]), dict(regeln=["r%d" % i for i in range(ss.REGELN_MAX + 1)])):
++            with self.subTest(inh=str(inh)[:40]):
++                self.assertEqual(self.speichern("regeln", "R", inh)["code"], "PF01")
++        self.assertTrue(self.speichern("regeln", "Max", dict(regeln=["r%d" % i for i in range(ss.REGELN_MAX)]))["ok"])
++        self.assertTrue(self.speichern("regeln", "Lang", dict(regeln=["x" * ss.TEXT_MAX]))["ok"])
++        z = {"vorgaben_alle": {"regeln": ["Bleibt"]}}
++        for kaputt in (None, "a", ["ok", ""], ["ok", 3], ["r"] * (ss.REGELN_MAX + 1)):
++            with self.subTest(kaputt=str(kaputt)[:30]):
++                with self.assertRaises(ValueError):
++                    ss.aenderung_anwenden(z, dict(art="regeln_setzen", regeln=kaputt))
++        self.assertEqual(z["vorgaben_alle"]["regeln"], ["Bleibt"])               # Fehler ändert nichts
++        ss.aenderung_anwenden(z, dict(art="regeln_setzen", regeln=["Neu"]), nur_pruefen=True)
++        self.assertEqual(z["vorgaben_alle"]["regeln"], ["Bleibt"])               # nur prüfen = keine Wirkung
++        ss.aenderung_anwenden(z, dict(art="regeln_setzen", regeln=[]))
++        self.assertEqual(z["vorgaben_alle"]["regeln"], [])                       # leeres Profil = alle Regeln weg
++
++    def test_r3_sync_kennt_regeln_setzen(self):
++        quelle = (AGENTEN / "songserie_steuerung.py").read_text(encoding="utf-8")
++        self.assertRegex(quelle, r'art in \("regel_neu", "regel_weg", "regeln_setzen", "einstellung"\)')
++
++
++class Loeschen(Basis):
++    def test_l1_loeschen(self):
++        p1 = self.speichern("regeln", "Eins", dict(regeln=["a"]))["profil"]
++        p2 = self.speichern("regeln", "Zwei", dict(regeln=["b"]))["profil"]
++        self.assertEqual(hud.profile(dict(aktion="loeschen", typ="regeln"))["code"], "PF01")          # ohne id
++        self.assertEqual(hud.profile(dict(aktion="loeschen", typ="regeln", id=p1["id"], revision=9))["code"], "PF03")
++        self.assertEqual(hud.profile(dict(aktion="loeschen", typ="regeln", id="fremd", revision=1))["code"], "PF03")
++        r = hud.profile(dict(aktion="loeschen", typ="regeln", id=p1["id"], revision=p1["revision"]))
++        self.assertEqual(r, {"ok": True, "geloescht": True})
++        self.assertEqual([x["name"] for x in hud.profile(dict(aktion="liste", typ="regeln"))["liste"]], ["Zwei"])
++        json.loads((self.root / "_profile_regeln.json").read_text(encoding="utf-8"))
++        self.assertEqual(hud.profile(dict(aktion="loeschen", typ="regeln", id=p1["id"], revision=1))["code"], "PF03")
++        self.assertTrue(p2)
++
++    def test_l2_kaputte_datei_wird_nicht_geloescht(self):
++        pfad = self.root / "_profile_eingreifen.json"
++        pfad.write_text("[{}]", encoding="utf-8")
++        self.assertEqual(hud.profile(dict(aktion="loeschen", typ="eingreifen", id="x", revision=1))["code"], "PF02")
++        self.assertEqual(pfad.read_text(encoding="utf-8"), "[{}]")
++
++    def test_l3_schreibfehler(self):
++        p = self.speichern("regeln", "Eins", dict(regeln=["a"]))["profil"]
++        with patch.object(hud.os, "replace", side_effect=OSError("voll")):
++            r = hud.profile(dict(aktion="loeschen", typ="regeln", id=p["id"], revision=p["revision"]))
++        self.assertEqual(r["code"], "PF05")
++        self.assertEqual(len(hud.profile(dict(aktion="liste", typ="regeln"))["liste"]), 1)
++
++    def test_l4_sicherheit(self):
++        for typ in ("../auftrag", "..\\x", "auftrag/../../x", "", None, "REGELN"):
++            with self.subTest(typ=typ):
++                self.assertEqual(hud.profile(dict(aktion="liste", typ=typ))["code"], "PF01")
++        self.assertEqual(hud.profile(dict(aktion="umbenennen", typ="regeln"))["code"], "PF01")
++        self.assertEqual(sorted(os.listdir(self.root)), [])
++
++
++class Katalog(unittest.TestCase):
++    def test_k1_ein_katalog(self):
++        self.assertEqual([a for a in ss.ABSCHNITTE if a != "alle"], [a for a in av.SECTIONS if a != "all"])
++        hud_opt = re.findall(r'<option value="([^"]+)"', HUD[HUD.index('id="kb-abschnitt"'):HUD.index("</select>", HUD.index('id="kb-abschnitt"'))])
++        self.assertEqual(hud_opt, list(ss.ABSCHNITTE))
++        name = json.loads(re.search(r"const ABSCHNITT_NAME = (\{.*?\});", HUD, re.S).group(1))
++        self.assertEqual(list(name), list(ss.ABSCHNITTE))
++        marken = re.findall(r'data-marke="\[([^\]]+)\]"', HUD)
++        self.assertEqual(set(marken), set(av.SECTIONS) - {"all"})
++        self.assertIn('id="eingreifprofile"', HUD)
++        self.assertIn('id="regelprofile"', HUD)
++        self.assertIn('profilListe($("#regelprofile"),"regeln"', HUD)
++
++    def test_k2_neue_abschnitte_als_baustein(self):
++        for ab in ("build-up", "post-chorus", "solo", "finale"):
++            self.assertEqual(ss._kv_bausteine([dict(abschnitt=ab, baustein=baustein(0))])[0]["abschnitt"], ab)
++
++
++class Textplan(unittest.TestCase):
++    def test_t1_ergaenzen(self):
++        v = dict(textplan="Intro – a\nRefrain – b", bausteine=[dict(abschnitt="build-up", baustein="X"),
++                 dict(abschnitt="chorus", baustein="Y"), dict(abschnitt="alle", baustein="Z")],
++                 stimmplan=dict(parts=[dict(section="bridge"), dict(section="all")]))
++        self.assertEqual(ss.pflicht_abschnitte(v), ["chorus", "bridge", "build-up"])
++        self.assertEqual(ss.textplan_ergaenzen(v), ["bridge", "build-up"])
++        self.assertEqual(v["textplan"].splitlines()[2:], ["Bridge – Abschnitt einplanen (Klang/Stimme liegt hier)",
++                                                         "Aufbau – Abschnitt einplanen (Klang/Stimme liegt hier)"])
++        self.assertEqual(ss.textplan_ergaenzen(v), [])                            # zweimal = keine Doppelzeilen
++
++    def test_t2_marken_und_grenzen(self):
++        v = dict(textplan="[build-up]\nvor dem Refrain – c", bausteine=[dict(abschnitt="build-up", baustein="X"),
++                 dict(abschnitt="pre-chorus", baustein="Y"), dict(abschnitt="chorus", baustein="Z")])
++        self.assertEqual(ss.textplan_ergaenzen(v), ["chorus"])                     # [build-up] + „vor dem Refrain“ erkannt
++        leer = dict(textplan="", bausteine=[dict(abschnitt="drop", baustein="X")])
++        self.assertEqual(ss.textplan_ergaenzen(leer), [])
++        self.assertEqual(leer["textplan"], "")
++        voll = dict(textplan="x" * 990, bausteine=[dict(abschnitt="drop", baustein="X")])
++        self.assertEqual(ss.textplan_ergaenzen(voll), [])                          # 1000-Zeichen-Grenze
++        self.assertEqual(len(voll["textplan"]), 990)
++        self.assertEqual(ss.pflicht_abschnitte(None), [])
++        self.assertEqual(ss.pflicht_abschnitte(dict(bausteine=["kaputt", None], stimmplan=dict(parts=[3]))), [])
++
++    def test_t3_vorgaben_aenderung_ergaenzt(self):
++        z = {}
++        txt = ss.aenderung_anwenden(z, dict(art="vorgaben", bereich="naechster", werte=dict(
++            textplan="Intro – a", bausteine=[dict(abschnitt="finale", baustein=baustein(0))])))
++        self.assertIn("Textplan ergänzt: finale", txt)
++        self.assertIn("Finale – Abschnitt einplanen", z["vorgaben_naechster"]["textplan"])
++
++    def test_t4_songwriter_bekommt_pflichtabschnitte(self):
++        z = {"vorgaben_alle": {"bausteine": [dict(abschnitt="build-up", baustein="X")],
++                               "stimmplan": dict(parts=[dict(section="drop")])}, "spezies": []}
++        with patch.object(ss, "_nexus", side_effect=ImportError("aus")):
++            k = ss.kontext(z, {"name": "Testart"})
++            self.assertIn("PFLICHT-ABSCHNITTE", k)
++            self.assertIn("[build-up] [drop]", k)
++            k2 = ss.kontext(z, {"name": "Testart", "liedtext_nutzer": "[verse]\nEigen"})
++            self.assertNotIn("PFLICHT-ABSCHNITTE", k2)                            # eigener Text bleibt unberührt
++            self.assertNotIn("PFLICHT-ABSCHNITTE", ss.kontext({"spezies": []}, {"name": "Testart"}))
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/sk_songkorrektur_test.py b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/sk_songkorrektur_test.py
+index b1aa7b8..15ed1c9 100644
+--- a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/sk_songkorrektur_test.py
++++ b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/sk_songkorrektur_test.py
+@@ -80,7 +80,11 @@ g = db.durchgaenge(ix, "keramik haut")
+ flach = [e["id"] for d in g for e in d]
+ pruef("D5 Durchgänge: jede ID genau einmal, je <= 13.000 Zeichen", sorted(flach) == sorted(e["id"] for e in ix)
+       and all(sum(e["laenge"] for e in d) <= db.DURCHGANG_ZEICHEN for d in g), [sum(e["laenge"] for e in d) for d in g])
+-pruef("D6 Fragenprotokoll zuletzt, Biologie zuerst", g[0][0]["datei"] == "01_Biologie.md" and g[-1][-1]["datei"].startswith("Fragenprotokoll"))
++# B6 (17.12.2026): neue/geänderte Abschnitte („frisch“) kommen absichtlich zuerst; die Themenreihenfolge gilt danach.
++g0 = db.durchgaenge([dict(e, frisch=False) for e in ix], "keramik haut")
++pruef("D6 Fragenprotokoll zuletzt, Biologie zuerst", g0[0][0]["datei"] == "01_Biologie.md" and g0[-1][-1]["datei"].startswith("Fragenprotokoll"))
++pruef("D6b B6: neuer Abschnitt „Waffen“ wird zuerst gelesen", g[0][0]["ueberschrift"] == "Waffen" and g[0][0]["frisch"]
++      and g[-1][-1]["datei"].startswith("Fragenprotokoll"), [(e["ueberschrift"], e.get("frisch")) for e in g[0][:3]])
+ b1 = next(e for e in ix if e["datei"] == "01_Biologie.md")
+ t1 = next(e for e in ix if e["datei"] == "02_Technologien.md")
+ antwort = (f"{b1['id']} | Testiden atmen Schwefel | „Die Testiden atmen Schwefel und leben in heißen Spalten.“\n"
+diff --git a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/songprofile_test.py b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/songprofile_test.py
+index 1b09134..51b83c4 100644
+--- a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/songprofile_test.py
++++ b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/songprofile_test.py
+@@ -51,7 +51,7 @@ class Profile(unittest.TestCase):
+         a,b=[i for i,p in av.P.items() if not p.get("manual") and p["provider"]=="ACE-Step"][:2]
+         pool={i:dict(av.P[i],active=True) for i in (a,b)}
+         d=dict(aktion="speichern",typ="stimmen",name="Duett",inhalt=dict(stimme=a,
+-            stimmplan=dict(parts=[dict(id=b,role="lead2",section="chorus",gain=-4)])))
++            stimmplan=dict(parts=[dict(id=b,role="lead2",section="chorus",gain=-4,fix=True)])))   # B5: fest = bleibt
+         with patch.object(av,"snapshot",return_value=pool):
+             r=hud.profile(d)
+             self.assertTrue(r["ok"],r)
+diff --git a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/spezies_frische_test.py b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/spezies_frische_test.py
+new file mode 100644
+index 0000000..a59cafc
+--- /dev/null
++++ b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/spezies_frische_test.py
+@@ -0,0 +1,98 @@
++"""B6 (17.12.2026): geänderte Spezies-Daten werden berücksichtigt.
++Nutzer: „es werden neuen informationen die im vscode eingetragen werden nicht berücksichtigt“.
++- Namensindex des Universums: Neuaufbau, sobald ein Elternordner geändert wurde (vorher bis zu 6 h alt).
++- Abschnittsindex: neue/geänderte Abschnitte sind „frisch“ und werden im nächsten Song zuerst gelesen.
++Nur Temp-Ordner (Universum, Index, Belegspeicher)."""
++import importlib.util, json, os, sys, tempfile, time
++from pathlib import Path
++from unittest.mock import patch
++
++ERG = []
++def pruef(name, ok, info=""):
++    ERG.append(bool(ok)); print(("OK   " if ok else "FEHLER ") + name + (f"  [{info}]" if info and not ok else ""))
++
++T = Path(tempfile.mkdtemp(prefix="b6_frisch_"))
++U = T / "Universum"; (U / "Info_material" / "Alle_spezies_daten" / "Biologische Spezies").mkdir(parents=True)
++os.environ.update(NEXUS_APORIA_WURZEL=str(U), NEXUS_APORIA_INDEX=str(T / "uidx.json"), NEXUS_DOSSIER_SPEICHER=str(T / "speicher"))
++NX = Path(r"E:\AI Programms\VERwaltungs_Zentrale\KI_Daten\NEXUS")
++def lade(n, p):
++    s = importlib.util.spec_from_file_location(n, p); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
++diag = lade("b6_diag", NX / "diagnose.py")
++db = lade("b6_db", NX / "dossier_beleg.py")
++BIO = U / "Info_material" / "Alle_spezies_daten" / "Biologische Spezies"
++
++# ---------- F1 Namensindex
++(BIO / "Aeromorphen").mkdir(); (BIO / "Aeromorphen" / "Allgemein.md").write_text("# Allgemein\nLuftwesen.\n", encoding="utf-8")
++i1 = diag.aporia_index()
++pruef("F1a Aufbau findet Aeromorphen, speichert Elternordner", "aeromorphen" in i1["namen"] and i1.get("eltern"), i1.get("eltern"))
++with patch.object(diag.os, "walk", side_effect=AssertionError("walk")):
++    i2 = diag.aporia_index()
++pruef("F1b unverändert: Zwischenspeicher ohne neuen Durchlauf", i2["erstellt"] == i1["erstellt"])
++(BIO / "Thalassoiden").mkdir()
++i3 = diag.aporia_index()
++pruef("F1c neuer Spezies-Ordner sofort gefunden (vorher bis 6 h unsichtbar)", "thalassoiden" in i3["namen"], sorted(i3["namen"]))
++os.rename(BIO / "Thalassoiden", BIO / "Thalassoiden Neu")
++pruef("F1d Umbenennung sofort erkannt", "thalassoiden neu" in diag.aporia_index()["namen"])
++alt = json.loads((T / "uidx.json").read_text(encoding="utf-8")); alt.pop("eltern")
++(T / "uidx.json").write_text(json.dumps(alt), encoding="utf-8")
++pruef("F1e alter Index ohne Elternliste wird neu gebaut", diag.aporia_index().get("eltern"))
++(T / "uidx.json").write_text("{kaputt", encoding="utf-8")
++pruef("F1f kaputte Indexdatei -> Neuaufbau ohne Absturz", "aeromorphen" in diag.aporia_index()["namen"])
++idx = json.loads((T / "uidx.json").read_text(encoding="utf-8")); idx["eltern"] = {"gibt\\es\\nicht": 1.0}
++(T / "uidx.json").write_text(json.dumps(idx), encoding="utf-8")
++pruef("F1g verschwundener Elternordner -> Neuaufbau", "gibt\\es\\nicht" not in diag.aporia_index()["eltern"])
++pruef("F1h Universum unverändert (nur gelesen)", sorted(p.name for p in BIO.iterdir()) == ["Aeromorphen", "Thalassoiden Neu"])
++
++# ---------- F2 Abschnittsindex: frisch
++SP = BIO / "Aeromorphen"
++(SP / "Kultur.md").write_text("# Kultur\nSie singen in Windharfen über den Gipfeln der Welt.\n\n# Feste\nDas Fest der Böen.\n", encoding="utf-8")
++prot = []
++ix1 = db.index(str(SP), prot)
++pruef("F2a erster Aufbau: nichts frisch, kein Protokoll", ix1 and not any(e["frisch"] for e in ix1) and prot == [], (prot, ix1))
++ix1b = db.index(str(SP), [])
++pruef("F2b unverändert: weiterhin nichts frisch", not any(e["frisch"] for e in ix1b))
++with open(SP / "Kultur.md", "a", encoding="utf-8") as f:
++    f.write("\n# Neue Rituale\nIm Winter verstummen alle Windharfen für einen Mondlauf.\n")
++prot = []
++ix2 = db.index(str(SP), prot)
++fr = [e["ueberschrift"] for e in ix2 if e["frisch"]]
++pruef("F2c nur der neue Abschnitt ist frisch, SK20 im Protokoll", fr == ["Neue Rituale"] and any(z.startswith("SK20 Kultur.md") for z in prot), (fr, prot))
++(SP / "Technologien.md").write_text("# Technologien\nWindsegel aus Spinnenseide.\n", encoding="utf-8")
++prot = []
++ix3 = db.index(str(SP), prot)
++fr = sorted(e["datei"] + ":" + e["ueberschrift"] for e in ix3 if e["frisch"])
++pruef("F2d neue Datei: frisch + Protokoll B6", fr == ["Kultur.md:Neue Rituale", "Technologien.md:Technologien"]
++      and "B6 Technologien.md neu – wird zuerst gelesen" in prot, (fr, prot))
++ix4 = db.index(str(SP), [])
++pruef("F2e frisch bleibt bis gelesen (Index ohne Änderung)", sorted(e["ueberschrift"] for e in ix4 if e["frisch"]) == ["Neue Rituale", "Technologien"])
++g = db.durchgaenge(ix4, "Allgemein Luftwesen Fest Böen", zeichen=10**6)[0]
++pruef("F2f Lesereihenfolge: frische Abschnitte vor thematisch passenden", [e["frisch"] for e in g][:2] == [True, True]
++      and not any(e["frisch"] for e in g[2:]), [(e["ueberschrift"], e["frisch"]) for e in g])
++# gelesen -> Cache -> in der Pipe nicht mehr „offen“ (Zählung 0)
++for e in ix4:
++    db.cache_schreiben(e, [])
++offen = [e for e in db.index(str(SP), []) if db.cache_lesen(e) is None]
++pruef("F2g nach dem Lesen: keine offenen frischen Abschnitte mehr", not [e for e in offen if e["frisch"]], offen)
++(SP / "Technologien.md").write_text("# Technologien\nWindsegel aus Spinnenseide.\n\n# Werkzeuge\nKlingen aus Eis.\n", encoding="utf-8")
++offen = [e for e in db.index(str(SP), []) if db.cache_lesen(e) is None]
++pruef("F2h erneute Änderung: nur der neue Abschnitt ist frisch (der Vorgänger mit neuem Leerraum wird nur neu gelesen)",
++      [e["ueberschrift"] for e in offen if e["frisch"]] == ["Werkzeuge"] and {e["ueberschrift"] for e in offen} <= {"Technologien", "Werkzeuge"},
++      [(e["ueberschrift"], e["frisch"]) for e in offen])
++
++# ---------- F3 Negativ / Fehler
++ix_datei = db._index_datei(os.path.abspath(str(SP)))
++Path(ix_datei).write_text("{kaputt", encoding="utf-8")
++ix5 = db.index(str(SP), [])
++pruef("F3a kaputter Abschnittsindex: Neuaufbau, nichts als frisch markiert", ix5 and not any(e["frisch"] for e in ix5))
++(SP / "Leer.md").write_text("   \n", encoding="utf-8")
++pruef("F3b leere Datei bleibt außen vor", not any(e["datei"] == "Leer.md" for e in db.index(str(SP), [])))
++pruef("F3c fehlender Ordner -> []", db.index(str(T / "gibtsnicht"), []) == [])
++pruef("F3d Durchgänge mit Altbestand ohne frisch-Feld", len(db.durchgaenge([{k: v for k, v in e.items() if k != "frisch"} for e in ix5], "")) >= 1)
++
++# ---------- F4 Pipe meldet frische Abschnitte
++src = (NX.parent / "Agenten" / "aporia_team_pipe.py").read_text(encoding="utf-8")
++pruef("F4 Pipe: Protokoll „neue oder geänderte Abschnitte – werden zuerst gelesen“",
++      'frisch = [e for e in offen if e.get("frisch")]' in src and "werden zuerst gelesen" in src)
++
++print(f"ERGEBNIS: {sum(ERG)}/{len(ERG)}")
++sys.exit(0 if all(ERG) else 1)
+diff --git a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/stems_pegel_test.py b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/stems_pegel_test.py
+new file mode 100644
+index 0000000..72d8392
+--- /dev/null
++++ b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/stems_pegel_test.py
+@@ -0,0 +1,42 @@
++"""B2-Nachtrag (17.12.2026): Pegelprüfung Gesang+Instrumental ~ Mix auch bei verschiedenen Abtastraten
++(ACE-Step 48 kHz, Demucs 44,1 kHz). Vorher wurde sie still übersprungen (abweichung_zum_mix = null)."""
++import json, os, sys, tempfile
++from pathlib import Path
++import numpy as np, soundfile as sf
++sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Agenten"))
++import chat_werkbank as cw
++
++ok = gesamt = 0
++def pruefe(name, bed):
++    global ok, gesamt
++    gesamt += 1; ok += bool(bed)
++    print(("OK   " if bed else "FEHLER ") + name)
++
++def ton(f, sr, sek=3.0, amp=0.3):
++    t = np.arange(int(sr * sek)) / sr
++    return (amp * np.sin(2 * np.pi * f * t)).astype("float32")
++
++def fall(sr_mix, verfaelscht=False, mono_mix=False):
++    d = Path(tempfile.mkdtemp())
++    st = d / cw.STEMS_ORDNER; st.mkdir()
++    v, o = ton(440, 44100), ton(110, 44100, amp=0.2)
++    sf.write(st / "Lied_(Vocals)_htdemucs_ft.wav", np.stack([v, v], 1), 44100)
++    sf.write(st / "Lied_(Other)_htdemucs_ft.wav", np.stack([o, o], 1), 44100)
++    t = np.arange(int(sr_mix * 3.0)) / sr_mix
++    m = 0.3 * np.sin(2 * np.pi * 440 * t) + (0 if verfaelscht else 0.2 * np.sin(2 * np.pi * 110 * t))
++    sf.write(d / "Lied.wav", m.astype("float32") if mono_mix else np.stack([m, m], 1).astype("float32"), sr_mix)
++    return cw.stems_paar(str(d), str(d / "Lied.wav"))
++
++r = fall(44100)
++pruefe(f"P1 gleiche Rate: Abweichung klein ({r['abweichung_zum_mix']})", r["abweichung_zum_mix"] is not None and r["abweichung_zum_mix"] < 0.05)
++r = fall(48000)
++pruefe(f"P2 48 kHz Mix gegen 44,1 kHz Stems: geprüft statt null ({r['abweichung_zum_mix']})",
++       r["abweichung_zum_mix"] is not None and r["abweichung_zum_mix"] < 0.05)
++pruefe("P3 keine Warnung bei passendem Mix", r["warnung"] == "")
++r = fall(48000, verfaelscht=True)
++pruefe(f"N1 Mix ohne Instrumental (gefälscht) -> ST05 ({r['abweichung_zum_mix']})", r["warnung"].startswith("ST05"))
++r = fall(22050, mono_mix=True)
++pruefe(f"G1 Mono-Mix 22,05 kHz -> wird auf Stereo/44,1 gebracht ({r['abweichung_zum_mix']})",
++       r["abweichung_zum_mix"] is not None and r["abweichung_zum_mix"] < 0.05)
++print(f"ERGEBNIS: {ok}/{gesamt}")
++sys.exit(0 if ok == gesamt else 1)
+diff --git a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/stems_test.py b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/stems_test.py
+new file mode 100644
+index 0000000..14f59a0
+--- /dev/null
++++ b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/stems_test.py
+@@ -0,0 +1,146 @@
++"""Test Baustein B2 (17.12.2026): Stems (Gesang + Instrumental + Drums/Bass/Rest) fuer jedes Lied im Songordner.
++Synthetisches Audio, Musik-API wird simuliert (ruf) - keine Grafikkarte, keine echten Songs veraendert."""
++import hashlib, importlib.util, json, os, subprocess, sys, tempfile, types
++from pathlib import Path
++import numpy as np
++import soundfile as sf
++
++ERG = []
++def pruef(name, ok, info=""):
++    ERG.append(bool(ok)); print(("OK   " if ok else "FEHLER ") + name + (f"  [{info}]" if info and not ok else ""))
++
++def lade(n, p):
++    s = importlib.util.spec_from_file_location(n, p); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
++
++AG = r"E:\AI Programms\VERwaltungs_Zentrale\KI_Daten\Agenten"
++sys.modules.setdefault("aiohttp", types.ModuleType("aiohttp"))
++tmp = Path(tempfile.mkdtemp(prefix="b2_stems_"))
++os.environ["MUSIK_WURZEL"] = str(tmp)            # Testwurzel statt echter Musik-Ablage
++cw = lade("cw_b2", os.path.join(AG, "chat_werkbank.py"))
++SR = 44100
++t = np.arange(SR * 3) / SR
++def st(y): return np.stack([y, y], 1).astype("float32")
++SPUR = {"Vocals": st(.2 * np.sin(2 * np.pi * 440 * t)), "Drums": st(.1 * np.sign(np.sin(2 * np.pi * 2 * t))),
++        "Bass": st(.2 * np.sin(2 * np.pi * 60 * t)), "Other": st(.1 * np.sin(2 * np.pi * 880 * t))}
++
++def song(name="Lied", spuren=SPUR, sr=SR):
++    o = tmp / name; o.mkdir(parents=True, exist_ok=True)
++    wav = o / f"{name}.wav"; sf.write(wav, sum(spuren.values()), sr)
++    quelle = tmp / f"_api_{name}"; quelle.mkdir(exist_ok=True)
++    dateien = []
++    for k, y in spuren.items():
++        p = quelle / f"{name}_({k})_htdemucs_ft.wav"; sf.write(p, y, sr); dateien.append(str(p))
++    aufrufe = []
++    def ruf(m, pfad, d, to):
++        aufrufe.append((m, pfad, d)); return {"spuren": [{"datei": p} for p in dateien]}
++    return o, str(wav), ruf, aufrufe
++
++# ---------- T1 Positiv
++o, wav, ruf, auf = song()
++n, f = cw.stems_trennen(wav, str(o), ruf)
++info = json.loads((o / "04_Stems" / "stems.json").read_text(encoding="utf8"))
++pruef("T1a 4 Spuren, kein Fehler", n == 4 and f == "", (n, f))
++pruef("T1b Lied_Gesang.wav + Lied_Instrumental.wav im 04_Stems", (o / "04_Stems" / "Lied_Gesang.wav").is_file() and (o / "04_Stems" / "Lied_Instrumental.wav").is_file())
++g, _ = sf.read(o / "04_Stems" / "Lied_Gesang.wav"); i, _ = sf.read(o / "04_Stems" / "Lied_Instrumental.wav")
++erw = SPUR["Drums"] + SPUR["Bass"] + SPUR["Other"]
++pruef("T1c Instrumental = Drums+Bass+Rest (nachgerechnet, 24 bit)", np.max(np.abs(i - erw)) < 1e-4, np.max(np.abs(i - erw)))
++pruef("T1d Gesang = Vocals", np.max(np.abs(g - SPUR["Vocals"])) < 1e-4)
++pruef("T1e Pegelprüfung Gesang+Instrumental ≈ Mix", info["abweichung_zum_mix"] is not None and info["abweichung_zum_mix"] < 0.01 and not info["warnung"], info["abweichung_zum_mix"])
++pruef("T1f stems.json ok, Quelle demucs, 3 s", info["ok"] and info["quelle"] == "demucs" and abs(info["sekunden"] - 3) < .01)
++pruef("T1g vollständig erkannt", cw.stems_vollstaendig(str(o)))
++n2, f2 = cw.stems_trennen(wav, str(o), ruf)
++pruef("T1h zweiter Aufruf trennt nicht erneut (Chat + Serie nur einmal GPU)", len(auf) == 1 and n2 == 4 and f2 == "", (len(auf), n2, f2))
++
++# ---------- T2 exakte Voice-Library-Stems haben Vorrang
++o2, wav2, ruf2, _ = song("VL")
++ex = tmp / "_vl"; ex.mkdir()
++sf.write(ex / "g.wav", SPUR["Vocals"] * .5, SR, subtype="PCM_24"); sf.write(ex / "i.wav", erw, SR, subtype="PCM_24")
++cw.stems_trennen(wav2, str(o2), ruf2, exakt={"gesang": str(ex / "g.wav"), "instrumental": str(ex / "i.wav")})
++d2 = json.loads((o2 / "04_Stems" / "stems.json").read_text(encoding="utf8"))
++g2, _ = sf.read(o2 / "04_Stems" / "VL_Gesang.wav")
++pruef("T2a Quelle voice_library, Gesang aus exaktem Stem", d2["quelle"] == "voice_library" and np.max(np.abs(g2 - SPUR["Vocals"] * .5)) < 1e-4)
++o2b, wav2b, ruf2b, _ = song("VL2")
++cw.stems_trennen(wav2b, str(o2b), ruf2b, exakt={"gesang": str(ex / "g.wav"), "instrumental": str(ex / "fehlt.wav")})
++pruef("T2b exakt unvollständig -> Rückfall Demucs", json.loads((o2b / "04_Stems" / "stems.json").read_text(encoding="utf8"))["quelle"] == "demucs")
++
++# ---------- T3 Negativ und Fehlerinjektion
++o3 = tmp / "Leer"; o3.mkdir()
++n, f = cw.stems_trennen(str(o3 / "fehlt.wav"), str(o3), lambda *a: {})
++pruef("T3a fehlende Audiodatei -> ST01 + stems_fehlt.txt", n == 0 and f.startswith("ST01") and (o3 / "stems_fehlt.txt").is_file(), f)
++o4, wav4, _, _ = song("Absturz")
++def kaputt(*a): raise ConnectionError("API weg")
++n, f = cw.stems_trennen(wav4, str(o4), kaputt)
++pruef("T3b API-Ausfall -> ST02, Song bleibt", n == 0 and f.startswith("ST02") and Path(wav4).is_file(), f)
++o5, wav5, ruf5, _ = song("OhneGesang", {k: v for k, v in SPUR.items() if k != "Vocals"})
++n, f = cw.stems_trennen(wav5, str(o5), ruf5)
++pruef("T3c kein Gesangs-Stem -> ST03", f.startswith("ST03"), f)
++o6, wav6, ruf6, _ = song("Still", dict(SPUR, Vocals=SPUR["Vocals"] * 0))
++n, f = cw.stems_trennen(wav6, str(o6), ruf6)
++pruef("T3d stiller Gesang -> ST03, kein stems.json", f.startswith("ST03") and not (o6 / "04_Stems" / "stems.json").exists(), f)
++o7, wav7, ruf7, _ = song("NichtsGeliefert")
++n, f = cw.stems_trennen(wav7, str(o7), lambda *a: {"spuren": []})
++pruef("T3e API liefert nichts -> CW07 + stems_fehlt.txt", f.startswith("CW07") and (o7 / "stems_fehlt.txt").is_file(), f)
++n, f = cw.stems_trennen(wav7, str(o7), ruf7)
++pruef("T3f späteres Nachholen klappt, stems_fehlt.txt wird entfernt", f == "" and not (o7 / "stems_fehlt.txt").exists(), f)
++
++# ---------- T4 Grenzwerte
++o8 = tmp / "Kopf"; o8.mkdir(); kopf = o8 / "k.wav"; kopf.write_bytes(b"R" * 44)
++pruef("T4a 44-Byte-Datei (nur Kopf) -> ST01", cw.stems_trennen(str(kopf), str(o8), lambda *a: {})[1].startswith("ST01"))
++o9, wav9, ruf9, _ = song("Mono", {k: v[:, :1] for k, v in SPUR.items()})
++n, f = cw.stems_trennen(wav9, str(o9), ruf9)
++pruef("T4b Mono-Spuren -> Stereo-Stems", f == "" and sf.info(str(o9 / "04_Stems" / "Mono_Gesang.wav")).channels == 2, f)
++pruef("T4c Spurname 'Deep_bass' ohne Klammer ist keine Bass-Spur", cw._stem_art("Deep_bass.wav") == "" and cw._stem_art("x_(Bass)_htdemucs.wav") == "bass")
++
++# ---------- T5 Sicherheit
++o10 = tmp / "Fremd"; o10.mkdir()
++os.environ["MUSIK_WURZEL"] = str(tmp / "nur_hier")
++cw2 = lade("cw_b2b", os.path.join(AG, "chat_werkbank.py"))
++fremd = o10 / "f.wav"; sf.write(fremd, SPUR["Vocals"], SR)
++n, f = cw2.stems_trennen(str(fremd), str(o10))
++pruef("T5a Datei außerhalb der Musik-Ablage -> ST06, API nicht angesprochen, kein 04_Stems", f.startswith("ST06") and not (o10 / "04_Stems").exists(), f)
++vorher = hashlib.sha256((o / "04_Stems" / "Lied_Gesang.wav").read_bytes()).hexdigest()
++(o / "04_Stems" / "stems.json").unlink()
++cw.stems_trennen(wav, str(o), ruf)
++pruef("T5b vorhandener Gesang-Stem wird nicht überschrieben", hashlib.sha256((o / "04_Stems" / "Lied_Gesang.wav").read_bytes()).hexdigest() == vorher)
++
++# ---------- T6 Serie: ablegen/neu_vertonen rufen die Stems auf
++ss = lade("ss_b2", os.path.join(AG, "songserie.py"))
++aufrufe = []
++ss.stems_ablegen = lambda ordner, w, k=None: aufrufe.append((ordner, w, k)) or (4, "")
++ss.AUSGABE = str(tmp / "Serie")
++s = {"name": "Testspezies", "gruppe": "Biologische Spezies"}
++quelle = tmp / "q.wav"; sf.write(quelle, sum(SPUR.values()), SR)
++k = {"stil": "x", "voice_plan": {"stems": {"gesang": "g"}}}
++ordner = ss.ablegen({}, s, {"wav": str(quelle), "titel": "Titel", "urteil": "BESTANDEN", "komposition": k, "liedtext": "[verse]\nx"}, "antwort")
++pruef("T6a Serie: ablegen ruft stems_ablegen mit Songordner, Kopie und Komposition", len(aufrufe) == 1 and aufrufe[0][0] == ordner
++      and os.path.dirname(aufrufe[0][1]) == ordner and aufrufe[0][2]["voice_plan"]["stems"] == {"gesang": "g"}, aufrufe)
++def boom(*a, **kw): raise RuntimeError("weg")
++ss.stems_ablegen = boom
++ordner2 = ss.ablegen({}, dict(s, name="Zwei"), {"wav": str(quelle), "titel": "T2", "urteil": "BESTANDEN", "komposition": k}, "a")
++pruef("T6b Stem-Absturz -> Song trotzdem abgelegt, stems_fehlt.txt", os.path.isdir(ordner2) and os.path.isfile(os.path.join(ordner2, "stems_fehlt.txt")))
++ordner3 = ss.ablegen({}, dict(s, name="Drei"), {"wav": "", "titel": "T3", "komposition": k}, "a")
++pruef("T6c nicht vertont -> keine Trennung", ordner3.endswith("_nicht_vertont") and not os.path.exists(os.path.join(ordner3, "stems_fehlt.txt")))
++src = Path(AG, "songserie.py").read_text(encoding="utf8")
++pruef("T6d neu_vertonen trennt die neue Fassung", "stems_ablegen(ordner, os.path.join(ordner, os.path.basename(ton)), k)" in src)
++os.environ["SONGSERIE_STEMS_AUS"] = "1"
++ss2 = lade("ss_b2b", os.path.join(AG, "songserie.py"))
++pruef("T6e Test-Schalter SONGSERIE_STEMS_AUS", ss2.stems_ablegen("x", "y")[1].startswith("ST00"))
++del os.environ["SONGSERIE_STEMS_AUS"]
++vl = Path(r"E:\AI Programms\Musik_Pipeline\04_Skripte\stimmenbibliothek.py").read_text(encoding="utf8")
++pruef("T6f Voice Library schreibt exakte Stems (Gesang/Begleitung, gleicher Faktor wie der Mix)", "('stem_gesang.wav',vox*scale)" in vl and "('stem_instrumental.wav',bed*scale)" in vl and "x['stems']=" in vl)
++
++# ---------- T7 Nachholen (Trockenlauf auf Testwurzel)
++wurzel = tmp / "Musikauftraege"; (wurzel / "A" / "001" / "S – T").mkdir(parents=True)
++(wurzel / "A" / "001" / "S – T" / "komposition.json").write_text("{}", encoding="utf8"); sf.write(wurzel / "A" / "001" / "S – T" / "T.wav", SPUR["Vocals"], SR)
++(wurzel / "A" / "_ersetzt" / "alt").mkdir(parents=True); (wurzel / "A" / "_ersetzt" / "alt" / "komposition.json").write_text("{}", encoding="utf8")
++py = sys.executable
++r = subprocess.run([py, os.path.join(AG, "stems_nachholen.py"), "--trocken"], capture_output=True, text=True, encoding="utf8",
++                   env=dict(os.environ, STEMS_WURZEL=str(wurzel)))
++pruef("T7a Trockenlauf findet 1 Lied, _ersetzt ausgelassen, nichts geschrieben", "1 Lieder" in r.stdout and "_ersetzt" not in r.stdout
++      and not (wurzel / "A" / "001" / "S – T" / "04_Stems").exists(), r.stdout + r.stderr)
++r = subprocess.run([py, os.path.join(AG, "stems_nachholen.py"), "--trocken", "--ordner", str(tmp)], capture_output=True, text=True,
++                   encoding="utf8", env=dict(os.environ, STEMS_WURZEL=str(wurzel)))
++pruef("T7b --ordner außerhalb -> ST06", "ST06" in r.stdout, r.stdout)
++
++print(f"\nERGEBNIS: {sum(ERG)}/{len(ERG)}")
++sys.exit(0 if all(ERG) else 1)
+diff --git a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/stimmen_abschnitt_test.py b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/stimmen_abschnitt_test.py
+new file mode 100644
+index 0000000..c7028d8
+--- /dev/null
++++ b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/stimmen_abschnitt_test.py
+@@ -0,0 +1,96 @@
++"""Test Baustein B1 (17.12.2026): Abschnittserkennung der Voice Library und Gesangstext-Säuberung.
++Fehlerbild vorher: SE09 'ValueError: Abschnitt fehlt: bridge/build-up' bei 19 Thalassoiden-Songs.
++Prüfdaten: die echten auftrag.json der 19 fehlgeschlagenen Aufträge (nur gelesen)."""
++import hashlib, importlib.util, json, os, sys, types
++from pathlib import Path
++
++ERG = []
++def pruef(name, ok, info=""):
++    ERG.append(bool(ok)); print(("OK   " if ok else "FEHLER ") + name + (f"  [{info}]" if info and not ok else ""))
++
++def lade(n, p):
++    s = importlib.util.spec_from_file_location(n, p); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
++
++AG = r"E:\AI Programms\VERwaltungs_Zentrale\KI_Daten\Agenten"
++AV = r"E:\AI Programms\Musik_Pipeline\04_Skripte\stimmenbibliothek.py"
++AUF = Path(r"E:\AI Programms\Musik_Pipeline\06_Ausgabe\Voice_Library\Auftraege")
++sys.modules.setdefault("aiohttp", types.ModuleType("aiohttp"))
++av = lade("av_b1", AV)
++tp = lade("tp_b1", os.path.join(AG, "aporia_team_pipe.py"))
++
++fehl = [p.parent for p in AUF.glob("*/status.txt") if "Abschnitt fehlt" in p.read_text(encoding="utf8")]
++abdruck = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for d in fehl for p in d.glob("*.json")}
++
++# ---------- T1 die 19 echten Fälle
++pruef("T1a 19 fehlgeschlagene Aufträge gefunden", len(fehl) == 19, len(fehl))
++ohne_ersatz, ersatz, roh_ok = [], 0, 0
++for d in fehl:
++    j = json.loads((d / "auftrag.json").read_text(encoding="utf8"))
++    lyr = j["params"]["lyrics"] or ""
++    tl = av.sections(lyr)
++    if all(s in av.SECTIONS for s, *_ in tl): roh_ok += 1
++    for b in j["plan"]["parts"]:
++        spans, used = av.section_spans(tl, b["section"])
++        if not spans: ohne_ersatz.append((d.name[:8], b["section"], [s for s, *_ in tl]))
++        elif used != b["section"]: ersatz += 1
++pruef("T1b alle Abschnitte aller 19 Texte sind gültige SECTIONS (kein 'tha-ges-011')", roh_ok == 19, roh_ok)
++pruef("T1c jede Zusatzstimme der 19 Fälle findet ihren Abschnitt oder einen Ersatz", not ohne_ersatz, ohne_ersatz[:3])
++print("     Info: Ersatzabschnitt genutzt in", ersatz, "Fällen")
++
++# ---------- T2 Klartext-Überschriften (Auftrag 98ee1441, Rohtext ohne Marken)
++j = json.loads((AUF / "98ee1441354908587f351a10" / "auftrag.json").read_text(encoding="utf8"))
++tl = av.sections(j["params"]["lyrics"])
++namen = [s for s, *_ in tl]
++pruef("T2a Klartext: intro..outro erkannt", namen == ["intro", "verse", "pre-chorus", "chorus", "bridge", "breakdown", "drop", "outro"], namen)
++pruef("T2b Regie zählt nicht als Text (Intro ohne 'Whoosh')", "Whoosh" not in tl[0][1] and "Sekunden" not in " ".join(t for _, t, *_ in tl), tl[0][1][:80])
++pruef("T2c Herkunftsliste (→ [CODE]) nicht im Outro", "→" not in tl[-1][1], tl[-1][1][:80])
++pruef("T2d Zeitanteile lückenlos 0..1", abs(tl[0][2]) < 1e-9 and abs(tl[-1][3] - 1) < 1e-9 and all(abs(a[3] - b[2]) < 1e-9 for a, b in zip(tl, tl[1:])))
++
++# ---------- T3 eckige Marken, Codes, Aliase
++t = "[Intro]\nEins zwei\n[THA-GES-011] Zeile mit Code\n[Strophe 2]\nDrei vier\n[Vor dem Refrain]\nfünf\n[Build-up]\nsechs\n[rauschen des meeres]\nsieben"
++n = [s for s, *_ in av.sections(t)]
++pruef("T3a Code am Zeilenanfang ist Text, kein Abschnitt", n == ["intro", "verse", "pre-chorus", "build-up"], n)
++pruef("T3b unbekannte Marke hängt am vorigen Abschnitt", "sieben" in av.sections(t)[-1][1])
++pruef("T3c Alias aufbau/zwischenteil/vor-dem-refrain", [av.section_name(x) for x in ("Aufbau", "Zwischenteil", "vor dem refrain", "Strophe 3")] == ["build-up", "bridge", "pre-chorus", "verse"])
++
++# ---------- T4 Ersatzregeln
++tl4 = av.sections("[verse]\na b c\n[chorus]\nd e f\n[bridge]\ng h")
++pruef("T4a build-up fehlt -> bridge (pre-chorus/breakdown fehlen)", av.section_spans(tl4, "build-up")[1] == "bridge")
++pruef("T4b drop fehlt -> chorus", av.section_spans(tl4, "drop")[1] == "chorus")
++pruef("T4c vorhandener Abschnitt bleibt", av.section_spans(tl4, "bridge")[1] == "bridge")
++pruef("T4d all -> ganzer Song", av.section_spans(tl4, "all") == (tl4, "all"))
++
++# ---------- T5 Negativ / Grenzwerte
++pruef("T5a leerer Text -> keine Abschnitte, kein Absturz", av.sections("") == [])
++pruef("T5b leerer Zeitplan -> Spur übersprungen ([], '')", av.section_spans([], "bridge") == ([], ""))
++pruef("T5c leerer Zeitplan bei all -> ([], '')", av.section_spans([], "all") == ([], ""))
++nur_outro = av.sections("[outro]\nEnde")
++pruef("T5d Abschnitt ohne Ersatzkette -> chorus fehlt -> leer", av.section_spans(nur_outro, "verse") == ([], ""))
++pruef("T5e unbekannter Abschnittsname -> chorus-Rückfall", av.section_spans(tl4, "xyz")[1] == "chorus")
++gross = "\n".join(f"[chorus]\nZeile {i}" for i in range(2000))
++pruef("T5f 2000 Abschnitte ohne Absturz", len(av.sections(gross)) == 2000)
++
++# ---------- T6 Fehlerinjektion: Quellcode statt Render-Abbruch
++src = Path(AV).read_text(encoding="utf8")
++pruef("T6a 'raise ValueError(Abschnitt fehlt)' entfernt", "raise ValueError('Abschnitt fehlt" not in src)
++pruef("T6b AV10/AV11 Warnungen vorhanden, übersprungene Stimme ohne fail-Event", "AV10" in src and "AV11" in src and "x['skipped'].append(j)" in src)
++
++# ---------- T7 gesangstext (Pipe)
++g, regie = tp.gesangstext(j["params"]["lyrics"])
++pruef("T7a keine Quellcodes im Gesang", "THA-" not in g.upper(), [z for z in g.splitlines() if "THA" in z.upper()][:2])
++pruef("T7b keine Regiezeilen (· / Sekunden) im Gesang", "·" not in g and "Sekunden" not in g, [z for z in g.splitlines() if "·" in z][:2])
++pruef("T7c keine Herkunftsliste im Gesang", "→" not in g)
++pruef("T7d Marken gesetzt: [bridge] [drop] [outro]", all(m in g for m in ("[intro]", "[verse]", "[pre-chorus]", "[chorus]", "[bridge]", "[breakdown]", "[drop]", "[outro]")), g[:200])
++pruef("T7e Liedzeile bleibt erhalten", "Im Dunkel der Wellen, ein Schatten aus Sand," in g)
++pruef("T7f Regie landet in der Regieliste", any("Whoosh" in r for r in regie))
++pruef("T7g Gesang und Voice Library sehen dieselben Abschnitte", [s for s, *_ in av.sections(g)] == namen)
++pruef("T7h bisherige Marken unverändert ([verse] bleibt)", tp.gesangstext("[verse]\nZeile eins")[0] == "[verse]\nZeile eins")
++pruef("T7i nur Regie -> leer (SQ01 beim Aufrufer)", tp.gesangstext("Whoosh: Übergang · 1,5 Sekunden · Hit\n[THA-GES-001]")[0] == "")
++pruef("T7j normale Zeile mit Doppelpunkt bleibt", "Sie rief: komm zurück" in tp.gesangstext("[verse]\nSie rief: komm zurück")[0])
++
++# ---------- T8 Sicherheit: Prüfdaten unverändert
++nachher = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for d in fehl for p in d.glob("*.json")}
++pruef("T8 Auftragsdaten nur gelesen, unverändert", abdruck == nachher)
++
++print(f"\nERGEBNIS: {sum(ERG)}/{len(ERG)}")
++sys.exit(0 if all(ERG) else 1)
+diff --git a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/stimmen_wahl_test.py b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/stimmen_wahl_test.py
+new file mode 100644
+index 0000000..0a93c98
+--- /dev/null
++++ b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/stimmen_wahl_test.py
+@@ -0,0 +1,82 @@
++"""Test Baustein B5 (17.12.2026): eigene Stimme öfter (Regler own), Begleitstimmen wechseln (Regler swap, Schalter fix).
++Arbeitet auf einer KOPIE der Klang-Datenbank (AVL_DB), echte Bewertungen bleiben unberührt."""
++import collections, hashlib, importlib.util, os, random, shutil, sys, tempfile
++from pathlib import Path
++
++ERG = []
++def pruef(name, ok, info=""):
++    ERG.append(bool(ok)); print(("OK   " if ok else "FEHLER ") + name + (f"  [{info}]" if info and not ok else ""))
++
++ECHT_DB = Path(r"E:\AI Programms\Musik_Pipeline\07_Projekte\klanggedaechtnis.db")
++tmp = Path(tempfile.mkdtemp(prefix="b5_stimmen_"))
++vorher = hashlib.sha256(ECHT_DB.read_bytes()).hexdigest() if ECHT_DB.exists() else ""
++if ECHT_DB.exists(): shutil.copy2(ECHT_DB, tmp / "db.sqlite")
++os.environ["AVL_DB"] = str(tmp / "db.sqlite")
++s = importlib.util.spec_from_file_location("av_b5", r"E:\AI Programms\Musik_Pipeline\04_Skripte\stimmenbibliothek.py")
++av = importlib.util.module_from_spec(s); s.loader.exec_module(av)
++OWN = av.OWN
++pool = av.snapshot("")
++own_aktiv = bool(pool.get(OWN, {}).get("active"))
++pruef("T0 eigene Stimme im Pool aktiv (Modell vorhanden, nicht gesperrt)", own_aktiv, pool.get(OWN, {}).get("active"))
++random.seed(17)
++
++def leads(n, **plan):
++    return collections.Counter(av.plan({"stimmplan": dict(plan)})["lead"] for _ in range(n))
++
++# ---------- T1 Anteil eigene Stimme (nachgerechnet: Binomial n=1000, p=0.6 -> 600 ± 3σ≈46)
++c = leads(1000, mode="smart", own=60)
++pruef("T1a own=60 -> eigene Stimme in 554..646 von 1000", 554 <= c[OWN] <= 646, c[OWN])
++pruef("T1b own=0 -> nie", leads(200, mode="smart", own=0)[OWN] == 0)
++pruef("T1c own=100 -> immer", leads(100, mode="smart", own=100)[OWN] == 100)
++pruef("T1d Zufall ohne eigene Stimme verteilt auf mehrere Stimmen", len([k for k in c if k != OWN]) >= 3, c.most_common(5))
++pruef("T1e Standard-Anteil 60 % ohne Angabe", av.validate({"mode": "smart"})["own"] == 60 and av.validate({})["swap"] == 40)
++
++# ---------- T2 feste Vorgaben werden nicht überstimmt
++weiblich = next(k for k, p in pool.items() if p["active"] and not p.get("manual") and "lead1" in p["roles"] and p["provider"] != "Qwen3-TTS")
++pruef("T2a ausdrücklich gewählte Stimme bleibt (own=100)", av.plan({"stimme": weiblich, "stimmplan": {"own": 100, "mode": "smart"}})["lead"] == weiblich)
++fest_lead = {"mode": "", "own": 100, "parts": [{"id": weiblich, "role": "lead1", "section": "all", "gain": 0}]}
++pruef("T2b feste Hauptstimme in der Besetzung bleibt", all(av.plan({"stimmplan": fest_lead})["lead"] == weiblich for _ in range(30)))
++pruef("T2c locked: keine eigene Stimme ausgelost", av.plan({"stimme": weiblich, "stimmplan": {"mode": "locked", "own": 100}})["lead"] == weiblich)
++
++# ---------- T3 Begleitstimmen wechseln
++bg = [k for k, p in pool.items() if p["active"] and not p.get("manual") and "background" in p["roles"] and p["provider"] != "Qwen3-TTS"]
++start = bg[0]
++def besetzung(fix=False, swap=100, mode=""):
++    return {"mode": mode, "swap": swap, "own": 0, "parts": [{"id": OWN, "role": "lead1", "section": "all", "gain": 0},
++            {"id": start, "role": "background", "section": "bridge", "gain": -6, "fix": fix}]}
++ids = collections.Counter(av.plan({"stimmplan": besetzung()})["parts"][0]["id"] for _ in range(40))
++pruef("T3a swap=100, nicht fest -> mehrere Begleitstimmen über 40 Songs", len(ids) >= 3, ids)
++pruef("T3b Wechsel protokolliert (AV21)", any(a.startswith("AV21") for _ in range(5) for a in av.plan({"stimmplan": besetzung()})["auswahl"]))
++pruef("T3c fest -> nie gewechselt", all(av.plan({"stimmplan": besetzung(fix=True)})["parts"][0]["id"] == start for _ in range(40)))
++pruef("T3d swap=0 -> nie gewechselt", all(av.plan({"stimmplan": besetzung(swap=0)})["parts"][0]["id"] == start for _ in range(40)))
++pruef("T3e locked -> nie gewechselt", all(av.plan({"stimme": OWN, "stimmplan": besetzung(mode="locked")})["parts"][0]["id"] == start for _ in range(20)))
++x = av.plan({"stimmplan": besetzung()})
++pruef("T3f Rolle und Abschnitt bleiben beim Wechsel", x["parts"][0]["role"] == "background" and x["parts"][0]["section"] == "bridge")
++pruef("T3g Hauptstimme nie als Begleitstimme doppelt", all((p := av.plan({"stimmplan": besetzung()}))["parts"][0]["id"] != p["lead"] for _ in range(40)))
++sprecher = next((k for k, p in pool.items() if p["active"] and p["provider"] == "Qwen3-TTS" and "narrator" in p["roles"]), None)
++if sprecher:
++    sp = {"mode": "", "swap": 100, "parts": [{"id": OWN, "role": "lead1", "section": "all", "gain": 0}, {"id": sprecher, "role": "narrator", "section": "intro", "gain": 0}]}
++    pruef("T3h Erzähler wechselt nur zu Sprechstimmen (Qwen3-TTS)", all(av.P[av.plan({"stimmplan": sp})["parts"][0]["id"]]["provider"] == "Qwen3-TTS" for _ in range(20)))
++own_bg = {"mode": "", "swap": 100, "parts": [{"id": weiblich, "role": "lead1", "section": "all", "gain": 0}, {"id": OWN, "role": "background", "section": "chorus", "gain": -6}]}
++pruef("T3i eigene Stimme als Begleitung wird nie weggewechselt", all(av.plan({"stimmplan": own_bg})["parts"][0]["id"] == OWN for _ in range(20)))
++
++# ---------- T4 Validierung / Grenzwerte / Negativ
++v = av.validate({"parts": [{"id": start, "role": "background", "section": "bridge"}], "own": 250, "swap": -5})
++pruef("T4a Regler auf 0..100 begrenzt", v["own"] == 100 and v["swap"] == 0)
++pruef("T4b alte Besetzung ohne fix -> fix False", v["parts"][0]["fix"] is False)
++pruef("T4c fix bleibt gespeichert", av.validate({"parts": [{"id": start, "role": "background", "section": "bridge", "fix": True}]})["parts"][0]["fix"] is True)
++try:
++    av.validate({"parts": [{"id": "gibtsnicht", "role": "background", "section": "bridge"}]}); ok = False
++except ValueError: ok = True
++pruef("T4d unbekannte Stimme -> Fehler", ok)
++pruef("T4e ohne Stimmplan und Stimme -> kein Plan (ACE-Gesang wie bisher)", av.plan({}) == {})
++
++# ---------- T5 Oberfläche
++js = Path(r"E:\AI Programms\VERwaltungs_Zentrale\KI_Daten\Agenten\voice_library.js").read_text(encoding="utf8")
++pruef("T5 Regler-Beschriftung, sichtbar außer Locked, Schalter fest", "Eigene Stimme (Anteil %)" in js and 'el(".knobs").hidden=m==="locked"' in js and '" fest"' in js and "b.fix=fx.checked" in js)
++
++# ---------- T6 Sicherheit
++pruef("T6 echte Klang-Datenbank unverändert", (hashlib.sha256(ECHT_DB.read_bytes()).hexdigest() if ECHT_DB.exists() else "") == vorher)
++
++print(f"\nERGEBNIS: {sum(ERG)}/{len(ERG)}")
++sys.exit(0 if all(ERG) else 1)
+diff --git a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/verzeichnis_test.py b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/verzeichnis_test.py
+new file mode 100644
+index 0000000..e301d0a
+--- /dev/null
++++ b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/verzeichnis_test.py
+@@ -0,0 +1,165 @@
++"""B8 (17.12.2026): Auftragverzeichnis – alle Aufträge → Spezies → Songs (aktuell + _ersetzt), Bewertung je Song,
++Ordner/Stems öffnen, Stems nachholen. Nur Temp-Ordner; Lernen, Stimmenwertung, Explorer und Trennung sind ersetzt."""
++import contextlib, json, os, sys, tempfile, types, wave
++from pathlib import Path
++from unittest.mock import patch
++
++ERG = []
++def pruef(name, ok, info=""):
++    ERG.append(bool(ok)); print(("OK   " if ok else "FEHLER ") + name + (f"  [{info}]" if info and not ok else ""))
++
++AG = Path(r"E:\AI Programms\VERwaltungs_Zentrale\KI_Daten\Agenten")
++W = Path(tempfile.mkdtemp(prefix="b8_vz_"))
++os.environ.update(MUSIKAUFTRAEGE_WURZEL=str(W), SONGSERIE_FENSTER_AUS="1", SONGSERIE_STEMS_AUS="1")
++sys.path.insert(0, str(AG))
++import songserie_steuerung as hud
++
++def wav(p):
++    with wave.open(str(p), "wb") as w:
++        w.setnchannels(1); w.setsampwidth(2); w.setframerate(8000); w.writeframes(b"\x01\x02" * 800)
++
++def songordner(p, titel, komposition=True):
++    p.mkdir(parents=True, exist_ok=True)
++    (p / "liedtext.md").write_text(f"# {titel}\n\n**Spezies:** X\n\n[verse]\nZeile\n", encoding="utf-8")
++    if komposition:
++        (p / "komposition.json").write_text(json.dumps({"stil": "calm", "genre": "ambient", "voice_plan": {}}), encoding="utf-8")
++    wav(p / f"{titel}.wav")
++    return p
++
++A = W / "Musikauftraege" / "serie a"
++akt = songordner(A / "Biologische Spezies" / "001" / "S1 – Eins", "Eins")
++alt = songordner(A / "_ersetzt" / "20261201_120000_S1 – Eins", "Eins alt")
++los = songordner(A / "_ersetzt" / "20261130_090000_Weg – Weg", "Weg")
++nur_ton = songordner(A / "Biologische Spezies" / "002" / "S3 – Drei", "Drei", komposition=False)
++(A / "leer_ordner").mkdir()
++(A / "serie.json").write_text(json.dumps({"status": "fertig", "spezies": [
++    {"name": "S1", "titel": "Eins", "status": "vertont", "ordner": str(akt)},
++    {"name": "S2", "status": "fehler", "fehler": "SE09 kaputt"},
++    {"name": "S3", "titel": "Drei", "status": "vertont", "ordner": str(nur_ton)}]}), encoding="utf-8")
++B = W / "Musikauftraege" / "leer b"; B.mkdir(parents=True)
++(B / "serie.json").write_text(json.dumps({"status": "vorgeschlagen", "spezies": []}), encoding="utf-8")
++fremd = songordner(B / "Song – Fremd", "Fremd")
++(W / "_musikauftraege.json").write_text(json.dumps({"aktiv": "Musikauftraege/serie a", "auftraege": [
++    {"name": "serie a", "ordner": "Musikauftraege/serie a", "art": "aporia"},
++    {"name": "leer b", "ordner": "Musikauftraege/leer b", "art": "frei"}]}), encoding="utf-8")
++
++# ---------- V1 Verzeichnis
++r = hud.verzeichnis()
++va = next(a for a in r["auftraege"] if a["name"] == "serie a")
++s1, s2, s3 = va["spezies"][:3]
++pruef("V1a zwei Aufträge, auch der leere", r["ok"] and [a["name"] for a in r["auftraege"]] == ["serie a", "leer b"], r)
++pruef("V1b S1: aktuelle + frühere Fassung (aus _ersetzt zugeordnet)",
++      [(f["titel"], f["aktuell"], f["audio"]) for f in s1["fassungen"]] == [("Eins", True, True), ("Eins alt", False, True)], s1)
++pruef("V1c S2 Fehler ohne Song, Index 1 für „Nur Vertonung wiederholen“",
++      s2["status"] == "fehler" and s2["fassungen"] == [] and s2["index"] == 1 and s2["fehler"].startswith("SE09"), s2)
++pruef("V1d nicht zuordenbare frühere Fassung eigens gelistet",
++      va["spezies"][3]["name"].startswith("Frühere Fassungen") and va["spezies"][3]["fassungen"][0]["titel"] == "Weg", va["spezies"][3:])
++pruef("V1e relative Pfade, keine absoluten", all(not os.path.isabs(f["pfad"]) for s in va["spezies"] for f in s["fassungen"]))
++
++# ---------- V2 Audio und Pfadprüfung
++pruef("V2a Audio einer früheren Fassung", hud.vz_audio({"auftrag": "serie a", "pfad": s1["fassungen"][1]["pfad"]}).endswith("Eins alt.wav"))
++schlecht = ["", "C:\\Windows", "..\\leer b\\Song – Fremd", "Biologische Spezies\\..\\..\\leer b\\Song – Fremd", "_ersetzt",
++            "Biologische Spezies\\001\\S1 – Eins\\04_Stems", "leer_ordner", "x\x00y", "D:relativ", "nicht_da"]
++codes = []
++for p in schlecht:
++    codes.append(hud.vz_bewerten({"auftrag": "serie a", "pfad": p, "was": "song", "note": 5}).get("code"))
++pruef("V2b Pfade außerhalb, Sonderordner, leere Ordner -> VZ02/VZ03, nie ok",
++      all(c in ("VZ02", "VZ03") for c in codes) and codes[6] == "VZ03", list(zip(schlecht, codes)))
++pruef("V2c Audio für fremden Pfad leer", hud.vz_audio({"auftrag": "serie a", "pfad": "..\\leer b\\Song – Fremd"}) == "")
++pruef("V2d unbekannter Auftrag -> VZ01", hud.vz_bewerten({"auftrag": "gibt es nicht", "pfad": "x"}).get("code") == "VZ01")
++pruef("V2e kein Eintrag in bewertungen.jsonl durch abgelehnte Pfade", not (fremd / "bewertungen.jsonl").exists())
++
++# ---------- V3 Bewerten mit Lernen (Ersatzmodule)
++kw_datei = W / "kw_fake.py"
++kw_datei.write_text("AUFRUFE=[]\ndef lernen(gut, spezies, titel, k, grund, zeit):\n    import json, os\n"
++                    "    open(os.environ['KW_LOG'],'a',encoding='utf-8').write(json.dumps([gut,spezies,titel,k.get('genre'),grund])+'\\n')\n"
++                    "    if grund=='kaputt': raise RuntimeError('x')\n    return 'gelernt-ok'\n", encoding="utf-8")
++os.environ["KW_LOG"] = str(W / "kw.log")
++rate = []
++with patch.object(hud, "WISSEN_MODUL", str(kw_datei)), patch.object(hud.ss.av, "rate", lambda k, n: rate.append((k.get("genre"), n))):
++    pa = s1["fassungen"][0]["pfad"]
++    r4 = hud.vz_bewerten({"auftrag": "serie a", "pfad": pa, "name": "S1", "was": "song", "note": 4, "grund": "schöner Refrain"})
++    pruef("V3a Song Note 4: abgelegt, Stimmenwertung, gelernt", r4["ok"] and r4["gelernt"] == "gelernt-ok" and rate == [("ambient", 4)], r4)
++    log = [json.loads(z) for z in (W / "kw.log").read_text(encoding="utf-8").splitlines()]
++    pruef("V3b Lernen mit Spezies S1 und Titel aus liedtext.md", log == [[True, "S1", "Eins", "ambient", "schöner Refrain"]], log)
++    r3 = hud.vz_bewerten({"auftrag": "serie a", "pfad": pa, "name": "fremd<script>", "was": "song", "note": 3})
++    pruef("V3c Note 3: nur Stimmenwertung, kein Lernen", r3["ok"] and len(log) == len((W / "kw.log").read_text(encoding="utf-8").splitlines()))
++    r1 = hud.vz_bewerten({"auftrag": "serie a", "pfad": s1["fassungen"][1]["pfad"], "name": "fremd", "was": "song", "note": 1, "grund": "zu laut"})
++    letzte = json.loads((W / "kw.log").read_text(encoding="utf-8").splitlines()[-1])
++    pruef("V3d frühere Fassung bewertbar; unbekannter Spezies-Name -> Auftragsname", r1["ok"] and letzte[:3] == [False, "serie a", "Eins alt"], letzte)
++    rt = hud.vz_bewerten({"auftrag": "serie a", "pfad": pa, "was": "text", "note": 5, "grund": ""})
++    pruef("V3e Text-Note: kein Lernen/keine Stimmenwertung", rt["ok"] and "gelernt" not in rt and len(rate) == 3, (rt, rate))
++    v = next(a for a in hud.verzeichnis()["auftraege"] if a["name"] == "serie a")["spezies"][0]["fassungen"]
++    pruef("V3f Verzeichnis zeigt letzte Noten je Fassung", v[0]["bewertung"]["song"]["note"] == 3 and v[0]["bewertung"]["text"]["note"] == 5
++          and v[1]["bewertung"]["song"]["note"] == 1, v)
++    # ---------- V4 Negativ und Grenzen
++    neg = [hud.vz_bewerten({"auftrag": "serie a", "pfad": pa, "was": w, "note": n, "grund": g}).get("code")
++           for w, n, g in (("song", 2, ""), ("song", 0, "x"), ("song", 6, "x"), ("song", "fünf", "x"), ("bild", 4, "x"), ("song", None, "x"))]
++    pruef("V4a Note 1–2 ohne Grund CW03, ungültige Note/Art CW02", neg == ["CW03", "CW02", "CW02", "CW02", "CW02", "CW02"], neg)
++    rg = hud.vz_bewerten({"auftrag": "serie a", "pfad": pa, "was": "text", "note": 5, "grund": "g" * 5000})
++    gespeichert = json.loads((akt / "bewertungen.jsonl").read_text(encoding="utf-8").splitlines()[-1])
++    pruef("V4b überlanger Kommentar wird gekürzt", rg["ok"] and len(gespeichert["grund"]) <= 600, len(gespeichert["grund"]))
++    # ---------- V5 Fehlerinjektion
++    with patch.object(hud.ss.av, "rate", side_effect=RuntimeError("db weg")):
++        rf = hud.vz_bewerten({"auftrag": "serie a", "pfad": pa, "was": "song", "note": 2, "grund": "kaputt"})
++    pruef("V5a Stimmenwertung und Lernen fallen aus -> Bewertung bleibt gespeichert, ehrliche Meldung",
++          rf["ok"] and "Stimmenwertung nicht gespeichert" in rf["gelernt"] and "nicht gelernt" in rf["gelernt"], rf)
++    rk = hud.vz_bewerten({"auftrag": "serie a", "pfad": s3["fassungen"][0]["pfad"], "was": "song", "note": 5})
++    pruef("V5b ohne komposition.json: nur abgelegt", rk["ok"] and "nur abgelegt" in rk["gelernt"], rk)
++
++# ---------- V6 Ordner öffnen
++geoeffnet = []
++with patch.object(hud.os, "startfile", lambda p: geoeffnet.append(p), create=True):
++    o1 = hud.vz_oeffnen({"auftrag": "serie a", "pfad": s1["fassungen"][0]["pfad"]})
++    o2 = hud.vz_oeffnen({"auftrag": "serie a", "pfad": s1["fassungen"][0]["pfad"], "was": "stems"})
++    o3 = hud.vz_oeffnen({"auftrag": "serie a", "pfad": "C:\\Windows"})
++pruef("V6 Ordner öffnen; Stems fehlen -> VZ04; fremder Pfad -> VZ02, nichts geöffnet",
++      o1["ok"] and o2.get("code") == "VZ04" and o3.get("code") == "VZ02" and geoeffnet == [str(akt)], (o1, o2, o3, geoeffnet))
++
++# ---------- V7 Stems nachholen
++aufrufe = []
++def fake_stems(o, w, k=None):
++    aufrufe.append((o, os.path.basename(w), k.get("genre")))
++    return (4, "") if "Eins" in o else (0, "ST01 API aus")
++class Sperre:
++    frei = True
++    @contextlib.contextmanager
++    def reservieren(self, ablage):
++        yield Sperre.frei
++hud._VZ_SYNC = True
++with patch.object(hud.ss, "stems_ablegen", fake_stems), patch.object(hud.ss, "_nexus", lambda n: Sperre()):
++    st1 = hud.vz_stems({"auftrag": "serie a", "pfad": s1["fassungen"][0]["pfad"]})
++    pruef("V7a Trennung läuft mit Komposition, Stand fertig", st1 == {"ok": True, "stand": "fertig"} and aufrufe[0][1:] == ("Eins.wav", "ambient"), (st1, aufrufe))
++    st2 = hud.vz_stems({"auftrag": "serie a", "pfad": s3["fassungen"][0]["pfad"]})
++    pruef("V7b Fehler der Trennung wird gemeldet und im Verzeichnis gezeigt", not st2["ok"] and st2["stand"].startswith("ST01")
++          and next(a for a in hud.verzeichnis()["auftraege"] if a["name"] == "serie a")["spezies"][2]["fassungen"][0]["stems_job"].startswith("ST01"), st2)
++    Sperre.frei = False
++    st3 = hud.vz_stems({"auftrag": "serie a", "pfad": s1["fassungen"][1]["pfad"]})
++    pruef("V7c Auftrag läuft (Sperre belegt) -> ST07, keine Trennung", "ST07" in st3["stand"] and len(aufrufe) == 2, st3)
++    Sperre.frei = True
++    hud._VZ_STEMS_LOCK.acquire()
++    st4 = hud.vz_stems({"auftrag": "serie a", "pfad": s1["fassungen"][1]["pfad"]})
++    hud._VZ_STEMS_LOCK.release()
++    pruef("V7d zweite Trennung gleichzeitig -> ST07", st4.get("code") == "ST07", st4)
++    with patch.object(hud._cw(), "stems_vollstaendig", lambda o: True):
++        st5 = hud.vz_stems({"auftrag": "serie a", "pfad": s1["fassungen"][1]["pfad"]})
++    pruef("V7e schon vollständig -> nichts zu tun", st5 == {"ok": True, "schon_da": True}, st5)
++    st6 = hud.vz_stems({"auftrag": "serie a", "pfad": "..\\leer b\\Song – Fremd"})
++    pruef("V7f fremder Pfad -> VZ02, keine Trennung", st6.get("code") == "VZ02" and len(aufrufe) == 2, st6)
++    pruef("V7g Sperre nach Fehlern wieder frei", hud._VZ_STEMS_LOCK.acquire(blocking=False))
++    hud._VZ_STEMS_LOCK.release()
++hud._VZ_SYNC = False
++
++# ---------- V8 Anbindung (Server-Routen, Aktionen, HUD)
++html = (AG / "songserie_hud.html").read_text(encoding="utf-8")
++quelle = (AG / "songserie_steuerung.py").read_text(encoding="utf-8")
++pruef("V8a Aktionen vz_bewerten/vz_oeffnen/vz_stems registriert", all(k in hud.AKTIONEN for k in ("vz_bewerten", "vz_oeffnen", "vz_stems")))
++pruef("V8b GET /api/verzeichnis und /api/verzeichnis_audio", '"/api/verzeichnis"' in quelle and '"/api/verzeichnis_audio"' in quelle)
++pruef("V8c Reiter heißt Auftragverzeichnis, alter Name weg",
++      'data-seite="spezies">Auftragverzeichnis</button>' in html and ">Spezies</button>" not in html and "„Spezies“" not in html)
++pruef("V8d HUD nutzt die Pfade nur relativ (encodeURIComponent) und lädt beim Öffnen des Reiters",
++      'encodeURIComponent(f.pfad)' in html and 'if(name==="spezies"){ verzeichnisLaden(); }' in html)
++pruef("V8e echte Ablage unberührt (Test nur in Temp)", str(W) in hud._ma().WURZEL)
++
++print(f"ERGEBNIS: {sum(ERG)}/{len(ERG)}")
++sys.exit(0 if all(ERG) else 1)
+diff --git a/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/warteschlange_test.py b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/warteschlange_test.py
+new file mode 100644
+index 0000000..627fdde
+--- /dev/null
++++ b/VERwaltungs_Zentrale/KI_Daten/NEXUS/tests/warteschlange_test.py
+@@ -0,0 +1,114 @@
++"""Test Baustein B7 (17.12.2026): Aufträge automatisch nacheinander (Nutzerbefund: nach einem Serienauftrag/Stapel
++startete der nächste wartende Auftrag nicht). Nur Temp-Ordner, keine echten Aufträge, keine Modelle."""
++import importlib.util, json, os, sys, tempfile, types
++from pathlib import Path
++
++ERG = []
++def pruef(name, ok, info=""):
++    ERG.append(bool(ok)); print(("OK   " if ok else "FEHLER ") + name + (f"  [{info}]" if info and not ok else ""))
++
++AG = r"E:\AI Programms\VERwaltungs_Zentrale\KI_Daten\Agenten"
++W = Path(tempfile.mkdtemp(prefix="b7_folge_"))
++os.environ.update(MUSIKAUFTRAEGE_WURZEL=str(W), SONGSERIE_FENSTER_AUS="1", SONGSERIE_STEMS_AUS="1")
++sys.modules.setdefault("aiohttp", types.ModuleType("aiohttp"))
++def lade(n, p):
++    s = importlib.util.spec_from_file_location(n, p); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
++ma = lade("ma_b7", os.path.join(AG, "musikauftraege.py"))
++
++def auftrag(name, status="vorgeschlagen", songs=("offen",), stapel=None, platz=None, chat=False, **serie):
++    o = W / "Musikauftraege" / name; o.mkdir(parents=True, exist_ok=True)
++    z = dict({"version": 1, "status": status, "spezies": [{"name": f"{name} {i}", "gruppe": "G", "status": s} for i, s in enumerate(songs)],
++              "protokoll": [], "register": []}, **serie)
++    (o / "serie.json").write_text(json.dumps(z), encoding="utf8")
++    e = {"name": name, "ordner": f"Musikauftraege/{name}", "art": "aporia", "erstellt": "x"}
++    if stapel: e.update(stapel=stapel, platz=platz)
++    if chat: e["chat"] = True
++    return e
++
++def register(eintraege, aktiv, **extra):
++    (W / "_musikauftraege.json").write_text(json.dumps(dict({"aktiv": aktiv, "auftraege": eintraege}, **extra)), encoding="utf8")
++
++def reset():
++    for p in (W / "Musikauftraege").glob("*"):
++        for f in p.glob("*"): f.unlink()
++        p.rmdir()
++
++# ---------- T1 Positiv: nächster wartender in Listenreihenfolge, im Stapel kleinster Platz
++(W / "Musikauftraege").mkdir()
++A = auftrag("A fertig", "fertig", ("vertont",), bestaetigt_um="t0")
++C = auftrag("C chat", chat=True)
++B2 = auftrag("B zwei", stapel="X", platz=2)
++B1 = auftrag("B eins", stapel="X", platz=1)
++D = auftrag("D")
++register([A, C, B2, B1, D], A["ordner"])
++ziel = ma.naechster_wartender(ma._abs(A["ordner"]))
++pruef("T1a Chat übersprungen, Stapel X beginnt bei Platz 1", ziel == ma._abs(B1["ordner"]), ziel)
++pruef("T1b Register: aktiv = B eins, keine alte Warteschlange", ma.laden()["aktiv"] == B1["ordner"] and "warteschlange" not in ma.laden())
++pruef("T1c Einstellung standardmäßig an", ma.auto_folge_stand() is True)
++
++# ---------- T2 Negativ / ausgeschlossen
++reset(); (W / "Musikauftraege").mkdir(exist_ok=True)
++A = auftrag("A", "fertig", ("vertont",))
++F = auftrag("F fertig", "fertig", ("fehler",))
++E = auftrag("E entscheidung", entscheidung={"x": 1})
++L = auftrag("L leer", songs=("vertont",))
++S = auftrag("S stop"); (W / "Musikauftraege" / "S stop" / "STOP").write_text("", encoding="utf8")
++register([A, F, E, L, S], A["ordner"])
++pruef("T2a fertig/Entscheidung/keine offenen/STOP -> kein Start", ma.naechster_wartender(ma._abs(A["ordner"])) is None)
++pruef("T2b Gründe lesbar", [ma._wartet(x) for x in (F, E, L, S)] == ["Status fertig", "wartet auf Entscheidung", "keine offenen Songs", "angehalten (STOP)"],
++      [ma._wartet(x) for x in (F, E, L, S)])
++N = auftrag("N neu")
++register([A, N], A["ordner"], auto_folge=False)
++pruef("T2c Einstellung aus -> kein Start", ma.naechster_wartender(ma._abs(A["ordner"])) is None and ma.laden()["aktiv"] == A["ordner"])
++register([A, N], A["ordner"])
++pruef("T2d fremder Ordner (nicht aktiv) -> None", ma.naechster_wartender(ma._abs(N["ordner"])) is None)
++(W / "Musikauftraege" / "N neu" / "serie.lock").write_text(str(os.getpid()), encoding="utf8")
++pruef("T2e Auftrag läuft schon (serie.lock lebt) -> übersprungen", ma.naechster_wartender(ma._abs(A["ordner"])) is None)
++(W / "Musikauftraege" / "N neu" / "serie.lock").unlink()
++
++# ---------- T3 Schalter
++pruef("T3a auto_folge(False) gespeichert", ma.auto_folge(False) == {"ok": True, "an": False} and ma.auto_folge_stand() is False)
++pruef("T3b auto_folge(True) gespeichert", ma.auto_folge(True)["an"] is True)
++
++# ---------- T4 Integration songserie.lauf: drei Aufträge laufen nacheinander, STOP im zweiten -> dritter startet trotzdem
++reset(); (W / "Musikauftraege").mkdir(exist_ok=True)
++A = auftrag("A erster", bestaetigt_um="t0", status="laeuft")
++B = auftrag("B zweiter", vorgaben_alle={"genre": "eigen_b"})
++S = auftrag("S gestoppt"); (W / "Musikauftraege" / "S gestoppt" / "STOP").write_text("", encoding="utf8")
++C = auftrag("C dritter")
++register([A, B, S, C], A["ordner"])
++ss = lade("ss_b7", os.path.join(AG, "songserie.py"))
++besucht = []
++def fake_lauf(p, n):
++    z = ss.laden(); besucht.append(os.path.basename(ss.AUSGABE))
++    for s in z["spezies"]: s["status"] = "vertont"
++    z["status"] = "fertig"; ss.speichern(z); return 0
++ss._lauf = fake_lauf
++ss.AUSGABE = ma._abs(A["ordner"]); ss._ABLAGE_FEST = False
++ss.ablage_sync = lambda: None
++code = ss.lauf()
++pruef("T4a Reihenfolge A -> B -> C, gestoppter S übersprungen", besucht == ["A erster", "B zweiter", "C dritter"], besucht)
++zb = json.loads((W / "Musikauftraege" / "B zweiter" / "serie.json").read_text(encoding="utf8"))
++pruef("T4b B: eigene Vorgaben bleiben (keine Übertragung), Freigabezeit gesetzt, Protokoll B7",
++      zb["vorgaben_alle"] == {"genre": "eigen_b"} and zb.get("bestaetigt_um") and any("B7 automatisch" in p for p in zb["protokoll"]), zb)
++pruef("T4c S bleibt unberührt (vorgeschlagen)", json.loads((W / "Musikauftraege" / "S gestoppt" / "serie.json").read_text(encoding="utf8"))["status"] == "vorgeschlagen")
++pruef("T4d Ende ohne Fehlercode", code == 0, code)
++
++# ---------- T5 Pause nach diesem Song stoppt die Folge
++reset(); (W / "Musikauftraege").mkdir(exist_ok=True)
++A = auftrag("A", bestaetigt_um="t0", status="laeuft"); B = auftrag("B")
++register([A, B], A["ordner"])
++besucht.clear()
++def fake_pause(p, n):
++    z = ss.laden(); besucht.append(os.path.basename(ss.AUSGABE)); z["status"] = "fertig"; ss.speichern(z)
++    Path(ss._pfad("STOP")).write_text("", encoding="utf8"); return 0
++ss._lauf = fake_pause; ss.AUSGABE = ma._abs(A["ordner"])
++ss.lauf()
++pruef("T5 STOP im laufenden Auftrag -> B startet nicht", besucht == ["A"], besucht)
++
++# ---------- T6 Steuerung/HUD
++st_src = Path(AG, "songserie_steuerung.py").read_text(encoding="utf8"); hud = Path(AG, "songserie_hud.html").read_text(encoding="utf8")
++pruef("T6 Schalter in Steuerung (auto_folge) und Einstellungen (t-folge)", '"auto_folge": lambda d' in st_src and '"auto_folge": _ma().auto_folge_stand()' in st_src and 'id="t-folge"' in hud)
++
++print(f"\nERGEBNIS: {sum(ERG)}/{len(ERG)}")
++sys.exit(0 if all(ERG) else 1)

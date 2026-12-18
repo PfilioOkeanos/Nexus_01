@@ -1,61 +1,103 @@
 # NEXUS – ENDGÜLTIGER MASTERPLAN V3.3
 
 **Stand:** 18.12.2026 · **Status:** Verbindliche Gesamtfassung (Planungsdokument, keine Abnahme)
-**Diese Datei ist der eine gültige Masterplan.** Sie enthält alle geltenden Pläne vollständig und unverändert (Teile 0–III) und davor einen Leitteil mit Rangfolge, Gesamtstand und Widersprüchen. Neue Stände werden **hier** unten im Abschnitt „Fortschreibung“ angehängt, nicht mehr in den Quelldateien.
+**Diese Datei ist der eine gültige Masterplan.** Sie enthält alle geltenden Pläne, Regeln und Ideen vollständig und unverändert (Teile 0–VIII, Anhang) und davor diesen Leitteil mit Ordnung, Rangfolge, Gesamtstand und Widersprüchen. Neue Stände werden **hier** unten im Abschnitt „Fortschreibung“ angehängt.
 
-> Hinweis: Plan R1.1 V2.1 und V2.2 verweisen auf einen „Kommunikations-/Lern-Masterplan V3.3“. Bis heute gab es ihn nicht als Datei. Diese Datei ist dieser V3.3.
+> Plan R1.1 V2.1/V2.2 verweist auf einen „Kommunikations-/Lern-Masterplan V3.3“. Bis heute gab es ihn nicht als Datei. Diese Datei ist dieser V3.3.
 
-## L1. Was diese Datei enthält
+## L1. Ordnung im Repository (seit 18.12.2026)
 
-| Teil | Inhalt | Quelle (bleibt als Historie liegen) | SHA-256 der Quelle |
+| Ordner | Inhalt |
+|---|---|
+| `Master_Plan_BAUen/00_ENDGUELTIGER_MASTERPLAN/` | diese Datei + LIESMICH (einzig gültig) |
+| `Master_Plan_BAUen/00_Ziele/` | Ziele des Nutzers |
+| `Master_Plan_BAUen/01_Teilplaene/` | Bereichspläne (Quellen der Teile II–VI): `Konzern_Foundation_V0_4`, `R1_1_Reparatur_Planner`, `LMMS_Steuerung`, `Spracherkennung`, `DaVinci_Resolve` (Schnittstellenregister V1.2 + Lua-Testskript, gehören zu Teil II) |
+| `Master_Plan_BAUen/02_Regeln_und_Vorlagen/` | Dokumentstruktur, Open-Source-First |
+| `Master_Plan_BAUen/03_Ideen_und_Entwuerfe/` | Ideen ohne Planstatus |
+| `Master_Plan_BAUen/AP01…AP06`, `AP26_AP27`, `APORIA_UNIVERSUM`, `PRUEFER_KONTEXT`, `SKILL_*`, `SONGEDITOR` | Baupläne, Fix- und Abschlussberichte je Baustein (IST-Stand). **Pfade nicht ändern**: NEXUS-Programme lesen dort. |
+| `Master_Plan_BAUen/ZUsammenfassung_masterPlan_deltas/` | Historie: V3.2 mit Sicherungen, S0-Deltas, Systemabdruck, V0a-Patches |
+| `MusikPipeline_bauplan/` | Komponisten-Wissensbank (Rezepte, Klangbausteine, `_gelernt`). **Nicht verschieben**: Musik-Pipeline liest und schreibt dort. |
+
+Umgezogen am 18.12.2026 (Inhalt unverändert):
+
+| Alter Pfad | Neuer Pfad |
+|---|---|
+| `ReperaturPläne/…V2_1_OpenWebUI_0_14_1.md` | `Master_Plan_BAUen/01_Teilplaene/R1_1_Reparatur_Planner/NEXUS_R1_1_Konsolidierter_Reparatur_und_Planner_Masterplan_V2_1_OpenWebUI_0_14_1.md` |
+| `G01_verbindliche-kistruktur-dynamische-gedächnis_deltaverwaltung/masterPlan_g01/masterPlan_g01.md` | `Master_Plan_BAUen/01_Teilplaene/R1_1_Reparatur_Planner/NEXUS_R1_1_Konsolidierter_Reparatur_und_Planner_Masterplan_V2_2_OpenWebUI_0_14_1.md` (Inhalt ist R1.1 V2.2) |
+| `Davinci_resolve_pipeline_bauen/PLanung/implementierung_fix_abschlussbericht/Master_plan/NEXUS_Implementierungsplan_V0_4_…md` | `Master_Plan_BAUen/01_Teilplaene/Konzern_Foundation_V0_4/NEXUS_Implementierungsplan_V0_4_Konzern_Agentensystem.md` |
+| `Davinci_resolve_pipeline_bauen/…/NEXUS_DaVinci_Schnittstellenregister_V1_2.json`, `…/NEXUS_Vertical_Slice_Test_lesbar.lua` | `Master_Plan_BAUen/01_Teilplaene/DaVinci_Resolve/` |
+| `LMMS_Steuerung/LMMS_Steuerung_Bauplan.md` | `Master_Plan_BAUen/01_Teilplaene/LMMS_Steuerung/LMMS_Steuerung_Bauplan.md` |
+| `Spracherkennung/*` | `Master_Plan_BAUen/01_Teilplaene/Spracherkennung/` |
+| `Neue OrdnerStruktur für den nexus/Ordnerstruktur_selbstlernendessysteme.md` | `Master_Plan_BAUen/02_Regeln_und_Vorlagen/NEXUS_Dokumentstruktur_19_Pflichtdokumente.md` |
+| `Skillz/OpenSourcefirstskill.md` | `Master_Plan_BAUen/02_Regeln_und_Vorlagen/Skill_Open_Source_First.md` |
+| `Exe_entwürfe.md/Erster_entwurf.md` | `Master_Plan_BAUen/03_Ideen_und_Entwuerfe/EXE_Desktop_Anwendung_Erster_Entwurf.md` |
+| `Master_Plan_BAUen/Ziele/Ziele.md` | `Master_Plan_BAUen/00_Ziele/Ziele.md` |
+
+## L2. Was diese Datei enthält
+
+| Teil | Inhalt | Quelle | SHA-256 der Quelle |
 |---|---|---|---|
-| 0 | Ziele des Nutzers | `Master_Plan_BAUen/Ziele/Ziele.md` | `8debbc0dc0b5947a…` |
-| I | Hauptmasterplan V3.2: Grundsätze, Teil A–…, 30 APs, 122 Testszenarien, Stände bis R1.1-A | `Master_Plan_BAUen/ZUsammenfassung_masterPlan_deltas/MASTERPLAN_NEXUS_COLLABORATION_LEARNING_V3.2.md` | `18b164dfd0a63cfa…` |
-| II | R1.1 V2.2: Reparatur- und Planner-Plan (B00–B10, T01–T80), Open WebUI 0.14.1 | `G01_verbindliche-kistruktur-dynamische-gedächnis_deltaverwaltung/masterPlan_g01/masterPlan_g01.md` (Dateiname irreführend: Inhalt ist R1.1 V2.2, nicht ein eigener G01-Plan) | `1b4a9d0b0ef9f2b8…` |
-| III | R1 V3.2: generischer Produktionskern + Musikreparatur (umgesetzt) | `Master_Plan_BAUen/SONGEDITOR/R1_V32_Reparatur_2026-12-17/NEXUS_R1_V32_REPARATUR_GENERISCHER_KERN.md` | `2a7a6f3c58e01e62…` |
+| 0 | ZIELE DES NUTZERS | `Master_Plan_BAUen/00_Ziele/Ziele.md` | `8debbc0dc0b5947a…` |
+| I | HAUPTMASTERPLAN V3.2 (Kommunikation, Zusammenarbeit, Lernen) | `Master_Plan_BAUen/ZUsammenfassung_masterPlan_deltas/MASTERPLAN_NEXUS_COLLABORATION_LEARNING_V3.2.md` | `18b164dfd0a63cfa…` |
+| II | IMPLEMENTIERUNGSPLAN V0.4: KONZERN-FOUNDATION, LERNENDE AGENTEN, MUSIK/VIDEO (DaVinci Resolve), G00–G02 | `Master_Plan_BAUen/01_Teilplaene/Konzern_Foundation_V0_4/NEXUS_Implementierungsplan_V0_4_Konzern_Agentensystem.md` | `a74e34d18119f922…` |
+| III | R1.1 V2.2: REPARATUR- UND PLANNER-PLAN (Open WebUI 0.14.1) | `Master_Plan_BAUen/01_Teilplaene/R1_1_Reparatur_Planner/NEXUS_R1_1_Konsolidierter_Reparatur_und_Planner_Masterplan_V2_2_OpenWebUI_0_14_1.md` | `1b4a9d0b0ef9f2b8…` |
+| IV | R1 V3.2: GENERISCHER PRODUKTIONSKERN + MUSIKREPARATUR | `Master_Plan_BAUen/SONGEDITOR/R1_V32_Reparatur_2026-12-17/NEXUS_R1_V32_REPARATUR_GENERISCHER_KERN.md` | `2a7a6f3c58e01e62…` |
+| V | MASTERPLAN LMMS-STEUERUNG 2.0 | `Master_Plan_BAUen/01_Teilplaene/LMMS_Steuerung/LMMS_Steuerung_Bauplan.md` | `9a3ede92d9f96394…` |
+| VI | MASTERPLAN SPRACHERKENNUNG UND GEDANKENREKORDER 1.0 | `Master_Plan_BAUen/01_Teilplaene/Spracherkennung/Deustchespracherkennungplan.md` | `f74a06471c0d66fc…` |
+| VI-A | IMPLEMENTIERUNGSAUFTRAG NEXUS SPEECH CORE | `Master_Plan_BAUen/01_Teilplaene/Spracherkennung/Implementierungsauftrag.md` | `398dbd38c06f884c…` |
+| VII | REGEL: NEXUS-DOKUMENTSTRUKTUR (19 PFLICHTDOKUMENTE) | `Master_Plan_BAUen/02_Regeln_und_Vorlagen/NEXUS_Dokumentstruktur_19_Pflichtdokumente.md` | `6e179b4bc8027051…` |
+| VIII | REGEL: SKILL OPEN-SOURCE-FIRST UND ARCHITEKTURKONTROLLE | `Master_Plan_BAUen/02_Regeln_und_Vorlagen/Skill_Open_Source_First.md` | `5b90f339545b01b9…` |
+| ANHANG | IDEE: EIGENE NEXUS-DESKTOP-ANWENDUNG (EXE), ERSTER ENTWURF | `Master_Plan_BAUen/03_Ideen_und_Entwuerfe/EXE_Desktop_Anwendung_Erster_Entwurf.md` | `c5332fbb2fc2301c…` |
 
-**Nicht aufgenommen, weil vollständig ersetzt:** R1.1 V2.1 (`ReperaturPläne/NEXUS_R1_1_Konsolidierter_Reparatur_und_Planner_Masterplan_V2_1_OpenWebUI_0_14_1.md`). V2.2 nennt V2.1 als Vorlage mit SHA-256 `920ddd11…41dd9`; die Prüfsumme der Datei stimmt damit überein (geprüft 18.12.2026). V2.2 behält laut eigener Aussage B00–B10, U1–U7 und T01–T64 und ergänzt T65–T80.
+**Nicht aufgenommen, weil vollständig ersetzt:** R1.1 V2.1 (`Master_Plan_BAUen/01_Teilplaene/R1_1_Reparatur_Planner/NEXUS_R1_1_Konsolidierter_Reparatur_und_Planner_Masterplan_V2_1_OpenWebUI_0_14_1.md`). V2.2 nennt V2.1 als Vorlage mit SHA-256 `920ddd11…41dd9`; die Prüfsumme stimmt (geprüft 18.12.2026). V2.2 behält B00–B10, U1–U7, T01–T64 und ergänzt T65–T80.
+**Nur verwiesen:** DaVinci-Schnittstellenregister (JSON) und Lua-Testskript (`Master_Plan_BAUen/01_Teilplaene/DaVinci_Resolve/`), alle Bau-, Fix- und Abschlussberichte.
 
-**Nicht hineinkopiert, nur verwiesen:** Abschlussberichte und Fixberichte (IST-Stand). Sie liegen unter `Master_Plan_BAUen/SONGEDITOR/`, `Master_Plan_BAUen/AP01…AP06`, `AP26_AP27` usw. und im NEXUS unter `KI_Daten\NEXUS\Dokumentation\`.
-
-## L2. Rangfolge bei Widerspruch
+## L3. Rangfolge bei Widerspruch
 
 1. Abnahmen durch den Nutzer und bereits abgenommene Funktionen.
-2. Teil I (Hauptmasterplan): Grundsätze, AP-Struktur, Redline, Freigaberegeln.
-3. Teil II (R1.1 V2.2): verbindliche Ausführungsgrundlage für alles rund um Reparatur, Status, Planner, Open WebUI 0.14.1.
-4. Teil III (R1 V3.2): umgesetzter Kern; gilt, soweit Teil II nichts anderes festlegt.
-5. Abschlussberichte beschreiben den IST-Stand. Sie ändern keinen Plan, sondern zeigen, was davon erreicht ist.
+2. Teil VII/VIII (Regeln) und die Grundsätze aus Teil I.
+3. Teil I (Hauptmasterplan): AP-Struktur, Redline, Freigaberegeln.
+4. Teil II (V0.4): übergreifende Umsetzungsreihenfolge Konzern-Foundation (G00–G02), Video/DaVinci (P00–P07), Musik.
+5. Teil III (R1.1 V2.2): verbindlich für Reparatur, Status, Planner, Open WebUI 0.14.1.
+6. Teil IV (R1 V3.2, umgesetzt), Teil V (LMMS), Teil VI (Sprache): Fachpläne für ihren Bereich, soweit 1–5 nichts anderes festlegen.
+7. Anhang: Idee, keine Vorgabe.
+8. Abschlussberichte beschreiben den IST-Stand; sie ändern keinen Plan.
 
-## L3. Gesamtstand am 18.12.2026 (Nachweisstufen getrennt)
+## L4. Gesamtstand am 18.12.2026 (Nachweisstufen getrennt)
 
 | Bereich | Stand | Beleg |
 |---|---|---|
-| Hauptmasterplan V3.2, AP01–AP06, AP26/27, Songserie B1–B9, SV, MA1–MA4 u. a. | siehe Stände am Ende von Teil I und die jeweiligen Abschlussberichte | `Master_Plan_BAUen/…` |
-| R1 V3.2 (Teil III) | **Getestet – nicht abgenommen** | `SONGEDITOR/R1_V32_Reparatur_2026-12-17/README.md`, Commit d82ed6b |
-| R1.1 B00 Baseline | Teilweise: Sicherung + Rückrollmanifest vorhanden; Kompatibilitätsmatrix 0.14.1 (B00-U) fehlt | `SONGEDITOR/R1_1_Sichtbarkeit_2026-12-18/` |
-| R1.1 B01 Routing | Implementiert, getestet (Router-Tests); im Browser-Chat nicht geprüft | dito, Commit 0609a2f |
+| Teil I: AP01–AP06, AP26/27, Songserie B1–B9, SV, MA1–MA4 u. a. | siehe Stände am Ende von Teil I und die Abschlussberichte | `Master_Plan_BAUen/…` |
+| Teil II: V0.4 (G00–G02, P00–P07) | Planungsstand; Umsetzungsstand hier nicht geprüft | – |
+| Teil IV: R1 V3.2 | **Getestet – nicht abgenommen** | `Master_Plan_BAUen/SONGEDITOR/R1_V32_Reparatur_2026-12-17/README.md`, Commit d82ed6b |
+| Teil III: R1.1 B00 Baseline | Teilweise: Sicherung + Rückrollmanifest; Kompatibilitätsmatrix 0.14.1 (B00-U) fehlt | `Master_Plan_BAUen/SONGEDITOR/R1_1_Sichtbarkeit_2026-12-18/` |
+| R1.1 B01 Routing | Implementiert, getestet; im Browser-Chat nicht geprüft | dito, Commit 0609a2f |
 | R1.1 B02–B04 Planner | **Geplant – offen** (R1.1-B) | – |
 | R1.1 B05 Ressourcenwarteschlange | Implementiert, getestet | dito |
 | R1.1 B06 globale Reparatur-Aktion | Implementiert, getestet | dito |
-| R1.1 B07 Status/ETA | Implementiert, getestet; Live-Status in Open WebUI ohne Neuladen: BLOCKED (Banner erst nach Neuladen) | dito |
-| R1.1 B08 Ring/Deployment | Implementiert, getestet per Code-/Server-Prüfung; Klicktest im Fenster: NOT_RUN | dito |
-| R1.1 B09 Abnahmefälle | Teilweise: eigene Tests (38 + Regression) liefen; Zuordnung zu T01–T80 noch nicht gemacht; T46–T80 NOT_RUN | dito |
+| R1.1 B07 Status/ETA | Implementiert, getestet; Live-Status in Open WebUI ohne Neuladen: BLOCKED | dito |
+| R1.1 B08 Ring/Deployment | Implementiert, getestet per Code-/Server-Prüfung; Klicktest: NOT_RUN | dito |
+| R1.1 B09 Abnahmefälle | Teilweise: eigene Tests liefen; Zuordnung zu T01–T80 fehlt; T46–T80 NOT_RUN | dito |
 | R1.1 B10 Lernen | Geplant – offen | – |
-| Open WebUI 0.14.1 | Installiert (Python312), **nicht aktiv**; Server läuft 0.13.5 (venv) | Abschlussbericht R1.1-A |
+| Teil V LMMS, Teil VI Sprache | Planungsentwürfe (07./08.12.2026); Umsetzungsstand hier nicht geprüft | – |
+| Open WebUI 0.14.1 | Installiert (Python312), **nicht aktiv**; Server läuft 0.13.5 | Abschlussbericht R1.1-A |
 
-R1.1 gilt nach Teil II §13 als „R1.1-A getestet; B offen“, nicht als fertig. Abnahme vergibt nur der Nutzer.
+R1.1 gilt nach Teil III §13 als „R1.1-A getestet; B offen“. Abnahme vergibt nur der Nutzer.
 
-## L4. Gefundene Widersprüche (dokumentiert, nicht still behoben)
+## L5. Gefundene Widersprüche und Lücken (dokumentiert, nicht still behoben)
 
-- Dateiname `masterPlan_g01.md` im Ordner „G01 …“ enthält R1.1 V2.2, keinen eigenständigen G01-Plan. Ein eigener G01-Plan (verbindliche KI-Struktur, dynamisches Gedächtnis, Deltaverwaltung) liegt nicht als Datei vor; G01 wird in Teil II nur als Abhängigkeit/Register genannt.
-- V2.1/V2.2 nennen „Masterplan V3.3“ als Basis, der nicht existierte → jetzt diese Datei.
-- Teil I trägt im Kopf noch „Stand 09.12.2026“, enthält am Ende aber Stände bis 18.12.2026.
+- Teil II nennt als Grundlage `NEXUS_Masterplan_Videoproduktion_und_Organisation_V2_0.md`. Diese Datei wurde weder im Repository noch in `KI_Daten\NEXUS` oder `KI_Daten\Wissen` gefunden → **Lücke**; bitte nachreichen, dann als eigener Teil aufnehmen.
+- G01/G02 sind in Teil II definiert (G01 Abteilungs-/Agentenregister und Auftragsverträge, G02 Ausbildung/Wissens-/Feedbackkreislauf). Der frühere Ordnername „G01_verbindliche-kistruktur…“ enthielt aber nur R1.1 V2.2.
+- R1.1 V2.1/V2.2 nennen „Masterplan V3.3“ als Basis, der nicht existierte → jetzt diese Datei.
+- Teil I trägt im Kopf „Stand 09.12.2026“, enthält am Ende Stände bis 18.12.2026. Sein R1.1-Abschnitt nennt noch den alten Pfad `ReperaturPläne/…` (siehe Umzugstabelle L1).
+- `KI_Daten\NEXUS\auftraege.py` erkennt Berichtscommits nur unter `Master_Plan_BAUen/NEXUS_S0_DELTA_…`, `NEXUS_SYSTEMABDRUCK_…`, `NEXUS_V0A_…patch` direkt. Diese Dateien liegen seit der Umsortierung durch den Nutzer in `ZUsammenfassung_masterPlan_deltas/`. Neue Berichtscommits dort werden deshalb vermutlich als Projektänderung gezählt. Nicht geändert, offen.
 
-## L5. Nächste Schritte (Reihenfolge nach Teil II §13)
+## L6. Nächste Schritte
 
 1. Nutzer: R1.1-A abnehmen (Fenster: Knopf, Ring, ★-Markierung; Open WebUI neu laden, Reparaturfrage stellen).
-2. B00-U: Kompatibilitätsmatrix 0.14.1 erstellen, dann über Aktivierung von 0.14.1 entscheiden.
+2. Teil III B00-U: Kompatibilitätsmatrix 0.14.1, dann Entscheidung über Aktivierung.
 3. R1.1-B: B02–B04 (Planner), danach B09/B10 mit T01–T80.
+4. Masterplan Videoproduktion V2.0 nachreichen; Umsetzungsstand von Teil II, V und VI erheben.
 
 ## Fortschreibung
 
@@ -68,7 +110,7 @@ R1.1 gilt nach Teil II §13 als „R1.1-A getestet; B offen“, nicht als fertig
 
 # TEIL 0 – ZIELE DES NUTZERS
 
-*Quelle: `Master_Plan_BAUen/Ziele/Ziele.md` · SHA-256 `8debbc0dc0b5947a80fc160756ce36d57c4e9d07450594910331fe44eb368a37` · unverändert übernommen*
+*Quelle: `Master_Plan_BAUen/00_Ziele/Ziele.md` · SHA-256 `8debbc0dc0b5947a80fc160756ce36d57c4e9d07450594910331fe44eb368a37` · unverändert übernommen*
 
 ---
 
@@ -3538,9 +3580,961 @@ Bericht: `Master_Plan_BAUen/SONGEDITOR/R1_1_Sichtbarkeit_2026-12-18/README.md`
 
 ---
 
-# TEIL II – R1.1 V2.2: REPARATUR- UND PLANNER-PLAN (Open WebUI 0.14.1)
+# TEIL II – IMPLEMENTIERUNGSPLAN V0.4: KONZERN-FOUNDATION, LERNENDE AGENTEN, MUSIK/VIDEO (DaVinci Resolve), G00–G02
 
-*Quelle: `G01_verbindliche-kistruktur-dynamische-gedächnis_deltaverwaltung/masterPlan_g01/masterPlan_g01.md` · SHA-256 `1b4a9d0b0ef9f2b81271778fdaf952749664e509233fd6653294a6d5fe3830ce` · unverändert übernommen*
+*Quelle: `Master_Plan_BAUen/01_Teilplaene/Konzern_Foundation_V0_4/NEXUS_Implementierungsplan_V0_4_Konzern_Agentensystem.md` · SHA-256 `a74e34d18119f92229887050e34e301e47a6230e4aa73a2e4bdc231897997726` · unverändert übernommen*
+
+---
+
+---
+titel: "NEXUS – Konsolidierter Implementierungsplan V0.4: Digitale Konzern-Foundation, lernende Agenten und Musik-/Videoproduktion"
+version: "0.4"
+stand: "2026-12-17"
+status: "Umsetzungsvorschlag mit Abnahme-Gates; keine Installation oder produktive Freigabe behauptet"
+masterplan: "NEXUS_Masterplan_Videoproduktion_und_Organisation_V2_0.md"
+ersetzt_implementierungsentwuerfe: ["V0.1", "V0.2", "V0.3", "Korrekturdelta V0.3.1"]
+ziel: "Autonome, kontrolliert selbstlernende Produktionsorganisation in bestehendem NEXUS/OpenWebUI"
+---
+
+# NEXUS – Implementierungsplan V0.4
+
+**Konzern-Foundation · Agentenproduktion · kontrolliertes Selbstlernen · DaVinci Resolve Free · OpenWebUI**
+
+## 0. Entscheidung und Lesereihenfolge
+
+Dies ist die abschließende übergreifende Planungsrunde vor der Umsetzung. Der Masterplan V2.0 bleibt die fachliche und technische Grundlage; diese Datei konsolidiert den Implementierungsplan V0.3, dessen Korrekturen und die bisher zu wenig konkretisierte Agentenorganisation. Sie ist kein Ersatz für die Nachweise und Detailanforderungen im Masterplan. Bei Konflikten mit älteren Implementierungsentwürfen gelten die korrigierten Verträge in dieser Fassung; bei nicht behandelten Fachanforderungen gilt weiterhin der Masterplan V2.0. Konflikte mit vorhandener produktiver NEXUS-Software sind als Delta zu dokumentieren, nicht durch blindes Überschreiben zu lösen.
+
+**Entscheidung:** Wir beginnen nicht erst nach Abschluss der Videopipeline mit der Unternehmensorganisation. Wir legen jetzt eine schlanke, gemeinsame Organisations-Foundation an und entwickeln Video als zweite integrierte Produktionsstätte neben Musik. Beide nutzen dieselbe Disposition, dieselben Wissens-, Lern-, Qualitäts-, Auftrags- und Ressourcenmechanismen. Weitere Abteilungen werden vorbereitet, aber nicht gleichzeitig vollständig implementiert.
+
+**Zwei Arbeitsstränge:**
+
+- A – Kritischer technischer Pfad: P00 → P01 (autonome kostenlose Resolve-Anbindung) → P02–P05 → P07. P06 läuft nach passenden Voraussetzungen als eigenständige Erweiterung.
+- B – Organisations-Foundation: G00 Inventar und Rollenmodell → G01 Abteilungs-/Agentenregister und Auftragsverträge → G02 Ausbildung, Wissens- und Feedbackkreislauf im Testbetrieb. Nur nicht destruktive, von Resolve unabhängige Schritte dürfen parallel zu P01 stattfinden. Produktive Integrationen und DB-Migrationen erhalten ihre eigenen Gates. Keine zweite Implementierung eines bestehenden NEXUS-Kerns.
+
+**Erste Lieferung:** Eine normale Anweisung in OpenWebUI erzeugt einen persistenten Musikvideo-Auftrag; der Produktionsleiter und seine Fachrollen planen und führen ihn über zugelassene Tools aus; das System liefert ein geprüftes, registriertes Video zur Bewertung. Eine zweite Lieferung beweist, dass aus einer Bewertung oder einem Fehler eine kontrolliert geprüfte Verbesserung entsteht, die bei einem Folgeauftrag nachweislich berücksichtigt wird. Das ist der erste vollständige Organisations-Vertical-Slice.
+
+Lesereihenfolge: §§1–3 Ziele, Organisation und Rollen; §§4–6 Aufträge, Laufzeit und Lernen; §§7–10 Bridge, Module, Produktion, OpenWebUI; §§11–13 Betrieb, Daten und Qualität; §§14–17 Tests, Roadmap, Masterplan-Abgleich und Übergabe.
+
+### 0.1 Nachweisstatus und Quellenhierarchie
+
+| Kennzeichen | Bedeutung |
+|---|---|
+| LOCAL_PASS | Praktisch in der relevanten lokalen Umgebung nachgewiesen; Beleg, Versions- und Kontextangabe erforderlich |
+| USER_REPORTED | Nutzer meldet Erfolg; technische Datei-/Log-Prüfung ggf. noch offen |
+| DOCUMENTED | In Dokumentation beschrieben; noch kein lokaler Laufzeitnachweis |
+| EXTERNAL_REPORT | Dritter meldet Test oder Fehler; auf eigener Umgebung zu überprüfen |
+| PROPOSED | Architektur, Schwelle oder Standard vorgeschlagen; noch nicht entschieden bzw. implementiert |
+| OPEN | Nachweis fehlt |
+| BLOCKED_LOCAL | Lokal reproduzierbar nicht verfügbar; Fehler und Alternativen dokumentiert |
+| NOT_APPLICABLE | Bewusst außerhalb des aktuellen Gates; Begründung erforderlich |
+
+Alte B/E/O/X-Statuswerte bleiben als historische Felder erhalten und werden einzeln migriert, nicht pauschal in LOCAL_PASS umgewandelt. „Datei vorhanden“, „Code gelesen“, „Funktion dokumentiert“, „Auftrag angenommen“ und „produktiv abgenommen“ sind unterschiedliche Tatsachen. Der 21-s-Demo-Lauf war ein manuell gestarteter Lua-Test mit separater Render-Fortsetzung; die externe Agentenproduktion bleibt OPEN.
+
+## 1. Ziele, Systemgrenzen und Eigentümerregeln
+
+### 1.1 Geschäftlicher und technischer Auftrag
+
+NEXUS ist die interne digitale Unternehmenszentrale für APORIA und spätere Produktionsbereiche. „Konzern“ bezeichnet hier die logische Organisation von Verantwortlichkeiten und Abteilungen, nicht die Gründung rechtlich eigenständiger Gesellschaften. Die wirtschaftliche Verwertung von Musik, Videos, 3D-Assets und später weiteren Produkten soll durch wiederholbare, hochwertige Produktion unterstützt werden. Es werden weder Einnahmen garantiert noch automatische Veröffentlichungen oder Ausgaben ohne Freigabe autorisiert.
+
+Das Ziel ist keine Sammlung einzelner Chatbots und kein System, das bei jedem Arbeitsschritt einen Benutzerentscheid fordert. NEXUS soll aus strategischen Aufträgen ausführbare Teilaufträge ableiten, Spezialisten koordinieren, Software bedienen, Artefakte erzeugen, die Ergebnisse unabhängig prüfen, Fehler gezielt beheben und aus belegten Erfahrungen lernen. Aufgaben überleben einen Chat-, Agenten- oder Programmneustart.
+
+### 1.2 Unverhandelbare Leitplanken (Masterplan §§1–2)
+
+- Open-Source-/Free-first; Resolve Free 21.2.0.6 auf Windows ist die Ausgangsumgebung. Keine Studio-Pflicht oder Umgehung von Lizenz-/Sicherheitsgrenzen.
+- Single Source of Truth (SSOT): vorhandene `nexus.db`, Scheduler, Wissensregister, Rollen und Bewertungsfunktionen zuerst inventarisieren, dann erweitern. Keine Schatten-Datenbank oder zweite konkurrierende Queue.
+- Redline: verstehen → planen → isoliert testen → Plan korrigieren → Kompatibilität, Nebenwirkungen, Regression und Rollback prüfen → ausführen. Kleinere delegierte Routineentscheidungen nicht erneut beim Eigentümer anfragen.
+- Originale, Master-Timelines, freigegebene Skills/Controller/Profile und aktive Produktionsdaten schützen. Kopien/Referenzen und Staging verwenden, niemals ungeprüft überschreiben.
+- Keine ungeprüfte Selbstmodifikation, kein beliebiger Lua-/Python-Ausführungsendpunkt für Produktionsagenten. Modellvorschläge sind Daten, nicht Befehle mit eigenständigen Rechten.
+- Unabhängige Prüfung und messbare Nachweise. Gute kreative Ergebnisse sind wichtiger als hohe Stückzahlen. Technischer Erfolg ist keine kreative oder rechtliche Freigabe.
+- Acht parallele logische NEXUS-Aufträge als Kapazitätsziel, nicht acht gleichzeitig mutierende DaVinci-Instanzen oder acht geladene große Modelle. Hardwaregrenzen und Zuständigkeiten bestimmen tatsächliche Parallelität.
+- Jeder Auftrag hat dauerhafte IDs, Fortschritt, Versionsbezüge, Fehlerklasse, Belege und Rückroll-/Wiederaufnahmeverfahren. Keine stillen Erfolgsannahmen.
+
+### 1.3 Entscheidungsrechte
+
+| Entscheidung | Zuständig | Standardverhalten |
+|---|---|---|
+| Strategische Ziele, Budget, neue Schreibroots, riskante Rechteänderungen, Veröffentlichung | Eigentümer | einmal gebündelt entscheiden; keine stillschweigende Erweiterung |
+| Priorität innerhalb eines freigegebenen Ziels, Planung, Auswahl passender Profile | NEXUS-Leitung / Produktionsleitung | selbstständig im Rahmen von Policy und Ressourcen |
+| Szenen, Bildauswahl, Schnitt, Controllerparameter innerhalb freigegebener Grenzen | Fachrollen | selbstständig, Entscheidungen begründen und dokumentieren |
+| Technische/kreative Bewertung | unabhängige Prüfer | prüft Auftrag und Artefakt, darf eigene Ausführung nicht freigeben |
+| Kandidaten für Skills/Module/Prozesse | Lehrer / F&E | Sandbox, keine direkte Produktionsänderung |
+| Aktivierung geprüfter, risikoarmer Kandidaten | getrennte Freigabe-Policy/Prüferrolle | nur nach allen Gates; anfangs manuelle Freigabe der Regelklasse |
+| Kritische Runtime-/Sicherheits-/Berechtigungsänderungen und destruktive Aktionen | Eigentümer/autorisiertes Wartungsverfahren | gesperrt ohne explizite Freigabe |
+
+Bei fehlenden Routineinformationen: definierte Defaults, Registry-Suche, vorhandene Profile oder kontrollierter Fallback. Bei fehlender Sicherheitsvoraussetzung: `BLOCKED` bzw. `NEEDS_OWNER_DECISION` mit konkreter Frage; andere Aufgaben laufen weiter. Kein endloses Hin-und-her der Agenten. Keine Rückfrage als Ersatz für Recherche im vorhandenen Projekt.
+
+## 2. Startschuss für die Konzern-Foundation
+
+### 2.1 Zielorganigramm und Aktivierung
+
+```text
+Eigentümer / strategische Leitung
+└── NEXUS Unternehmenszentrale
+    ├── Leitung, Disposition und Projektportfolio [Foundation jetzt]
+    ├── Gemeinsame Infrastruktur / IT / Daten / Ressourcen [bestehender Kern]
+    ├── Akademie, Wissensmanagement und Lehrer [Foundation jetzt]
+    ├── Forschung, Entwicklung und Prozessoptimierung [Foundation jetzt]
+    ├── Unabhängiges Qualitäts-, Sicherheits- und Rechtemanagement [Foundation jetzt]
+    ├── APORIA Produktionsverbund
+    │   ├── Musik und Audio [vorhandene Pipeline; Integration statt Neubau]
+    │   ├── Video und Schnitt [erste Erweiterung]
+    │   ├── 3D und Animation [registriert, spätere Freigabe]
+    │   ├── Spieleentwicklung [registriert, eigene Foundation bleibt bestehen]
+    │   ├── Weltentwicklung / Lore [registriert, spätere Freigabe]
+    │   ├── Softwareentwicklung [registriert, spätere Freigabe]
+    │   └── Websiteentwicklung [registriert, spätere Freigabe]
+    └── Vertrieb, Marketing, Controlling [Planung/Read-only; Release-Gate P09]
+```
+
+Die Organisation bildet Aufgaben und Verantwortlichkeiten ab. Eine Abteilung ist weder ein neues Programm noch zwingend ein neuer Prozess. Mehrere Rollen dürfen ein Modell nacheinander verwenden; getrennt bleiben Identität, Werkzeuge, Kompetenz, Auftrag und Prüfnachweis. Zentrale Dienste laufen als deterministische Software, wo KI keine Vorteile bringt (IDs, Locks, Dateiprüfung, DB-Transaktionen, Rechteprüfung, Scheduler).
+
+### 2.2 Schlanke Organisations-Foundation: G00–G03
+
+| Gate | Lieferung | Abnahme |
+|---|---|---|
+| G00 (mit P00) | Read-only Inventar vorhandener Rollen, Agenten, Schule, Skills, Wissens-/Fehlerbuch, Aufträge, Ressourcen, Musik-API und UI | IST/SOLL-Mapping; Wiederverwendung je Funktion entschieden; keine bestehenden Daten verändert |
+| G01 | Logische Organisations-/Rollenregister und Abteilungsverträge, ein gemeinsames Auftrags-/Ereignisschema, minimale Policy | Testauftrag „Video aus Musik“ findet zuständige Rollen; nicht aktive Abteilung darf keinen Produktionsauftrag annehmen; Policy-Test verhindert unzulässige Tools |
+| G02 | Ausbildungs- und Lernprozess im Testbetrieb; Wissensreferenzen, Kompetenznachweis, Feedback- und Kandidatenworkflow | ein reproduzierbarer Fehler wird als Lernfall erfasst, Kandidat unabhängig getestet; unzulässiger Kandidat abgelehnt; keine Produktionsmigration notwendig |
+| G03 (P07/P08) | Musik- und Videoabteilung über Zentrale tatsächlich verknüpft; Portfolio/Queue und Bericht in OpenWebUI | mindestens ein eigener Song durchläuft echte Übergabe, ein Serienlauf und ein geprüfter Lernzyklus werden abgenommen |
+
+G00 kann sofort mit den P01-Vorbereitungen durchgeführt werden. G01/G02 dürfen in Testkopien oder als Schemas/Fixtures parallel vorbereitet werden, ohne P01 zu umgehen. Produktive DB-/Runtime-Änderungen erst nach den zugehörigen Freigaben (P00/P01/P02-Basis/P03); keine Komplettimplementierung aller Abteilungen. G03 nutzt die Ergebnisse von P07/P08. Kein neues „Konzern-Framework“, wenn vorhandene Rollenmodule die Aufgabe bereits erfüllen.
+
+### 2.3 Datenmodell der Organisation (logisch, bestehende Schemas bevorzugen)
+
+| Entität | Mindestinformationen |
+|---|---|
+| Organisation / Abteilung | stabile ID, Anzeigename, übergeordnete ID, Verantwortlicher, Services, Status `planned/pilot/active/suspended`, Policy, Kosten-/Ressourcenrahmen |
+| Rolle | `role_id`, Abteilung, Verantwortung, zulässige Jobtypen, Tool-Scopes, Daten-/Projektgrenzen, fachliche Voraussetzungen, Prüferzuordnung |
+| Agentenprofil | `agent_id`, Rollenreferenzen, Modellprofil/Version, Skill-/Wissensreferenzen, Kompetenz je Fähigkeit, Limits, Aktivstatus, Belege |
+| Service-/Fähigkeitsregister | `capability_id`, Version, Eingabe-/Ausgabeschema, Zuständigkeit, Tool-/Modulreferenz, Freigabe, Testnachweise, Ressourcenprofil |
+| Unternehmensauftrag | `goal_id`, Eigentümer-/Projektbezug, gewünschtes Ergebnis, Priorität, Abnahmeprofil, Limits, erlaubte Abteilungen, Status |
+| WorkOrder / Step | `job_id`, `step_id`, übergeordneter Auftrag, Rolle, Abhängigkeiten, Artefakte, Versionen, Ressource, Status, Journal |
+| Übergabevertrag | Service, Producer/Consumer, Ereignis-ID, Schema, erforderlicher Status, Output-Referenzen, Lizenz-/Qualitätsstatus, Duplikatschlüssel |
+
+Keine konkurrierenden Rollenlisten in OpenWebUI, Markdown und DB pflegen. DB/Registry ist maßgeblich; UI und Markdown-Export sind Projektionen bzw. Wissensreferenzen. Bestehende Identitäten erhalten. IDs unabhängig von Anzeigenamen. Organisationsänderungen versionieren und rückverfolgbar machen.
+
+## 3. Agentenrollen, Rechte und tatsächliche Ausführung
+
+### 3.1 Erste aktive Rollen und spätere Spezialisierung
+
+| Rollenfamilie | Zuständigkeit / Artefakt | Erlaubte Tools (logisch) | Nicht erlaubt |
+|---|---|---|---|
+| Zentrale Leitung / Disposition | Ziele, Prioritäten, WorkOrders, Portfolio | org.read, jobs.submit/status, policy.read | Sicherheitsregeln oder Ergebnisse umgehen |
+| Produktionsleiter / Vorarbeiter | Job-DAG, Delegation, Budget-/Zeitgrenzen, Abnahmeanforderung | video.submit, plan.validate, jobs.delegate | ungeprüfte Module aktivieren |
+| Regisseur / Storyboard | Stil, Dramaturgie, Szenenplan, Profile | assets.search, analysis.read, plans.propose | freie GUI-/Lua-/Dateizugriffe |
+| Medienbibliothekar | Asset-Auswahl, APORIA-Zuordnung, Rechte/Quellen, Vorschauen | assets.search/read, metadata.propose | Originale verschieben/löschen |
+| Musikanalyst | Beats, Phrasen, Dynamik, Text-/Emotionsbezug, Konfidenz | music.analyse/read | Song ohne Auftrag verändern |
+| Cutter / Kamera / Fusion / VFX / Color | Schnitt- und Modulparameter, Framing, Tracking-/Maskenkonzepte | plan.propose, capabilities.read, controllers.describe | roher Lua-Code in Produktion |
+| Resolve-Operator / Renderer | geprüfte Aktionen, Timeline/Export/Native Job | internes worker.execute/render.submit/poll | eigene Arbeit als kreativ/rechtlich freigeben |
+| Technischer Prüfer | Dateidecode, Frames, Audio, Alpha, Soll/Ist | video.validate, evidence.read, review.record | Produktionsschritte ungeprüft verändern |
+| Kreativprüfer / Rechteprüfer | Bildsprache, Schnitt, Qualität, Lizenzprüfung | preview/read, review.record, rights.check | unklar lizenzierte Ausgaben freigeben |
+| Lehrer / Techniker / F&E | Lernfälle, Skills, Controller-/Lua-Kandidaten, Regression | learning.case, candidate.create/test | produktive Allowlist selbst ändern |
+| Dokumentar / Wissensmanager | Belege, Wissensreferenzen, Versionsdelta, Lernpakete | knowledge.propose/index, registry.read | unbelegte Erfahrungen als Fakten speichern |
+| Ressourcen-/Recovery-Manager | Zustände, Sperren, Wiederaufnahme, kontrollierter Stopp | resource.inspect, jobs.reconcile/resume | fremde Jobs blind abbrechen |
+
+Anfangs fünf bis sieben ausführbare Rollenprofile genügen: Leitung/Vorarbeiter, Kreativplanung, Medien+Analyse (bestehende Musikrolle nutzen), Operator/Worker, unabhängige QA, Lehrer, Recovery/Disposition. Fachliche Spezialisierungen werden als Kompetenzen/Skillgruppen bereits vorgesehen, aber erst bei nachgewiesenem Bedarf separat ausgeführt. Der unabhängige Prüfer muss eine getrennte Rolle mit eigenem Prüfauftrag und eigener Belegbasis haben, nicht zwingend ein anderes Modell. Technische Prüfungen bevorzugt deterministisch.
+
+### 3.2 Kompetenz und Modellzuordnung
+
+Masterplan §3.2 bleibt verbindlich: Stufen 0 Auszubildender, 1 Anfänger, 2 Mitarbeiter, 3 Facharbeiter, 4 Spezialist, 5 Vorarbeiter, 6 Meister, 7 Lehrer. Stufe gilt **je Fähigkeit**, nicht global als Berechtigungsaufstieg. Toolrechte werden durch Policy zusätzlich begrenzt. Auszubildende haben keinen produktiven Schreibzugriff; Rollen ab Stufe 2 erhalten nur die für nachgewiesene Fähigkeiten freigegebenen Standardaktionen. Lehrer können Kandidaten erstellen und trainieren, aber nicht deren produktive Freigabe selbst erteilen.
+
+Modellprofile werden nach Fähigkeit und Ressourcen gewählt: vorhandenes lokales Textmodell (z. B. qwen3:14b als Kandidat, tatsächliche Installation prüfen), geeignetes Vision-Modell für Bilder/Kontaktbögen erst nach Inventar und Benchmark, deterministische Worker für FFmpeg/Resolve/DB. Kein Zwang, sämtliche Modelle gleichzeitig im VRAM zu halten. Externe Modellanbieter nur als ausdrücklich genehmigte Option mit Daten-/Kostenpolicy; lokale Produktion darf nicht zwingend von kostenpflichtigen Diensten abhängen.
+
+Jeder Agentenlauf pinnt Modellrevision, Prompt-/Skillversion, Toolvertrag, relevante Wissensrevisionen und Eingabe-Hash. Modellantworten können fehlerhaft sein; Validierung von JSON/Schema und Grenzen bleibt zwingend. Maximaler Tool-/Retry-/Token-/Zeitaufwand ist profilabhängig und begrenzt. Nach ausgeschöpftem Budget gezielt an Vorarbeiter oder Recovery eskalieren statt Endlosschleife.
+
+### 3.3 Wie Agenten wirklich arbeiten (kein Chat-Loop als Scheduler)
+
+1. Eigentümer formuliert ein Ziel im NEXUS-Panel/Chat. Backend erzeugt einen persistenten Unternehmensauftrag.
+2. Disposition prüft Policy, Abteilung, Fähigkeiten, Ressourcen und existierende identische Jobs. Vorarbeiter erstellt validierten DAG mit erwarteten Artefakten.
+3. Ein Agenten-Runner lädt genau die für einen Step benötigte Rolle, Skills, Tools und Kontext; er erzeugt einen typisierten Output. LLM-Aufgaben werden wie alle anderen Jobs journalisiert.
+4. Deterministische Worker führen freigegebene Arbeitsschritte aus. Ein Agent darf keine nativen Handles, Zugangsdaten oder ungebundene Datei-/Shell-Befehle an andere Rollen weiterreichen.
+5. Scheduler setzt unabhängige Steps fort. Hängt ein Step von Rendering/Tracking ab, bleibt nur er `WAITING_DEPENDENCY`. Ein Chat-Ende stoppt die Arbeit nicht; ein UI-Neustart verliert keine Jobdaten.
+6. Prüfer erhalten separate Aufgaben mit den eingefrorenen Eingaben und Nachweisen. Bei Mängeln wird ein begrenzter Reparaturauftrag für den betroffenen Step erzeugt; bei Erfolg folgt die Registry/Review.
+7. Lehrer/Wissensmanager erhalten ausgewählte, belegte Lernfälle aus Fehlern und Bewertungen. Veränderungen werden erst über den Kandidaten- und Releaseprozess wirksam.
+
+Kein separates Agenten-Orchestrierungsframework einführen, bevor die vorhandenen NEXUS-Module (`rollen.py`, `auftraege.py`, `warteschlange.py` etc., Existenz/Funktion laut V0.3 zu verifizieren) bewertet wurden. OpenWebUI ist Benutzeroberfläche und Werkzeugeinstieg; der persistente lokale NEXUS-Worker trägt die Ausführung. Agenten sollen auch ohne permanent offenen Chat weiterarbeiten können, sobald dies technisch installiert und getestet ist.
+
+## 4. Auftrags-, Abteilungs- und Ereignisverträge
+
+### 4.1 Einheitlicher WorkOrder-Vertrag
+
+Beispiel; IDs und Grenzen sind Vertragsentwürfe, keine installierten Endpunkte:
+
+```json
+{
+  "schema_version": "nexus.workorder/1",
+  "goal_id": "GOAL-EXAMPLE",
+  "job_id": "VID-EXAMPLE",
+  "department_id": "video",
+  "owner_project_id": "APORIA",
+  "job_type": "music_video",
+  "mode": "test",
+  "inputs": [{"asset_id": "SONG-EXAMPLE", "revision": 1}],
+  "profile_ref": "cinematic_nature@1",
+  "target": {"format_profile": "fhd_30@1", "count": 1},
+  "quality_policy_ref": "video_internal@1",
+  "resource_policy_ref": "video_standard@1",
+  "release_policy": "internal_review_only",
+  "dedup_key": "computed_by_host",
+  "created_utc": "2026-12-17T00:00:00Z"
+}
+```
+
+`job_id` bleibt über Retries gleich, `step_id` identifiziert einen logischen Schritt, `attempt_id` einen Versuch, `request_id` einen Transportaufruf, `correlation_id` verbindet Anfrage/Antwort, `session_id` identifiziert eine bestätigte Adapter-Sitzung. `idempotency_key` ist fachlich stabil und wird nicht bei jedem Retry neu erzeugt. Hashes durch Host berechnen, niemals das Beispiel `computed_by_host` als realen Schlüssel verwenden. IDs vom autorisierten Backend vergeben, Rollenidentität aus authentifizierter Sitzung/Worker ableiten (nicht aus einem frei vom LLM gesetzten role-Feld).
+
+### 4.2 Musik → Video: erste abteilungsübergreifende Produktionskette
+
+Die Musikabteilung meldet erst ein geeignetes Ergebnis, wenn Songdatei vollständig, technische Prüfung vorhanden und der Status für interne Weiterverarbeitung zulässig ist. Vorhandene Musikpipeline bleibt eigenständig nutzbar. Neue Musikaufträge dürfen nicht ungefragt in Videojobs umgewandelt werden; Automatik über eine einmal freigegebene Serien-Policy oder expliziten Auftrag aktivieren.
+
+```json
+{
+  "schema_version": "nexus.event/1",
+  "event_id": "EVT-EXAMPLE",
+  "event_type": "music.asset.ready",
+  "source_department": "music",
+  "producer_job_id": "MUS-EXAMPLE",
+  "asset_ref": {"asset_id": "SONG-EXAMPLE", "revision": 1, "sha256": "host-computed"},
+  "technical_status": "TECH_VALIDATED",
+  "rights_status": "INTERNAL_USE_ALLOWED",
+  "analysis_ref": null,
+  "project_id": "APORIA",
+  "occurred_utc": "2026-12-17T00:00:00Z"
+}
+```
+
+- Producer schreibt Asset-Revision und Ereignis in derselben logischen Transaktion (vorhandene Outbox-/Eventmechanismen nutzen; sonst kontrolliert ergänzen). Wenn Datei und DB nicht atomar zusammengeführt werden können, Staging, Hash, Commit und Reconcile einsetzen.
+- Consumer verarbeitet mindestens einmal zugestellte Ereignisse idempotent. Persistenter Unique-Key z. B. aus Event-ID + Consumer oder Song-Revision + Zielprofil + Serienauftrag. Ein Song kann bewusst mehrere Varianten haben; diese erhalten eigene Versionen/Seeds.
+- Ausgewählte Songs aus der vorhandenen Musikproduktion (Ausgabeordner im Inventar feststellen) werden referenziert, nicht unnötig kopiert. `E:\Musik_master` ist Bibliothek, kein pauschal lizenzfreier Veröffentlichungspool.
+- Fehlende Analyse ist ein DAG-Step (`music.analyse`), keine frei erfundenen Beats. Nicht freigegebene/falsch zugeordnete Songrevision führt zu einem kontrollierten Blocker für diesen Job.
+- Nach Videoabschluss erzeugt NEXUS `video.asset.ready_for_review` mit Asset-ID, Prüfbericht und Profil; kein automatischer Upload. Nutzerfeedback erzeugt ein eigenes Bewertungsereignis, das an Lernsystem und Auswahlstatistik geht.
+- Events enthalten Artefakt-IDs und Zusammenfassungen statt kompletter Medien/Lua-Dateien; größere Daten werden über zugelassene Referenzen geladen. DB/Eventjournal ist maßgeblich, nicht Chattext.
+
+### 4.3 DAG und Zustandsmaschine
+
+```text
+GOAL → validate_order → asset/analysis resolution → storyboard → plan validation
+      → timeline staging → controller application → optional module precompute
+      → assemble → render.submit → render.poll → technical QA
+      → creative/rights review → registry / ready_for_review → feedback → learning
+```
+
+Ein Zustand pro logischem Auftrag/Step, zusätzliche getrennte Felder für Transport-, Skript-, Native- und Ressourcenstatus. `QUEUED`, `READY`, `RUNNING`, `WAITING_DEPENDENCY`, `DEFERRED`, `RECONCILE_REQUIRED`, `VALIDATING`, `SUCCEEDED`, `FAILED`, `BLOCKED`, `CANCEL_REQUESTED`, `CANCELLED` sind fachliche Zustände; native Resolve-Statuswerte werden über Adapter normalisiert und roh gespeichert. `SCRIPT_FINISHED` bedeutet nur, dass ein Befehl beendet wurde, nicht dass das ausgelöste Rendering fertig ist. `SUBMITTED` bedeutet angenommen, `COMPLETE` native Fertigmeldung, `TECH_VALIDATED` unabhängige Prüfung erfolgreich. Ein LLM darf keinen Erfolg durch bloße Textausgabe markieren.
+
+Statusbeispiele:
+
+| Situation | Fachliche Behandlung |
+|---|---|
+| Noch nicht versendet | `NOT_STARTED` (Transport), Step bleibt bereit |
+| Versendet, ACK fehlt/unklar | `DELIVERY_UNKNOWN` → `RECONCILE_REQUIRED`, keine blinde Wiederholung |
+| ACK da, Result fehlt | `RUNNING_OR_HUNG` → Status/Heartbeat/Native State prüfen |
+| Unvollständige oder falsche Antwort | `TRANSPORT_INCOMPLETE`, keine Mutation auf Basis dieser Antwort |
+| Ressource belegt | `DEFERRED` mit Grund und erneuter Prüfzeit |
+| Abhängigkeit läuft | `WAITING_DEPENDENCY`, andere Steps weiter |
+| Native Job abgeschlossen | QA einreihen, erst danach Ergebnis freigeben |
+| Abbruch angefordert | `CANCEL_REQUESTED`; nur bei bestätigtem Abbruch `CANCELLED` |
+| Wiederholbarer technischer Fehler | begrenzter Retry nur nach eindeutiger Zustandsprüfung |
+| Keine sichere Alternative | `BLOCKED` mit Beleg und Eigentümerentscheidung nur bei Bedarf |
+
+## 5. Persistenz, Scheduler, Recovery und zentrale Dienste
+
+### 5.1 Bestehende Foundation erweitern
+
+V0.3 meldet `nexus.db`, `auftraege.py`, `warteschlange.py`, `ressourcen_abdruck.py`, `musik_api.py`, `qualitaet.py`, `lehrbuch.py`, `schule.py`, `lernbuch.py`, `skills_register.py`, `fehlerbuch.py`, `rollen.py`, `pruefer_kontext.py` und `musiklauf_sperre.py`. Diese Angaben sind beim lokalen Inventar zu verifizieren (Code, Schema, Tests, tatsächlicher Aufrufpfad), nicht als vollständig implementierter Funktionsumfang zu übernehmen. Wo Funktionen vorhanden sind, Erweiterung statt Neubau. Logische Services dürfen bestehende Funktionsnamen intern behalten.
+
+Persistiert werden mindestens: Organisations-/Rollenzuordnung, Jobs und Steps mit Attempts, Abhängigkeiten, Events/Outbox, Request/ACK/Result und Native-IDs, Ressourcenleases, Artefakte/Versionen/Abhängigkeiten, Profil-/Modul-/Controller-Registry, Prüfungen, Bewertungen, Lernfälle und Kandidatenfreigaben. Datenmodell zunächst als Mapping auf bestehende Tabellen; neue Tabellen nur für tatsächlich fehlende Zuständigkeiten. DB-Unique-Constraints und Transaktionen für konkurrierende Worker, migrationsfähige Schemaversionen, Testmigration auf konsistentem Backup (SQLite Backup-API falls SQLite tatsächlich verwendet wird, nicht blind eine aktive WAL-DB kopieren). Restore- und Regressionstest der Musikpipeline vor produktiver Migration.
+
+### 5.2 Ressourcenlocks und Lease-Recovery
+
+- `resolve_transport:<instance>`: maximal eine offene Anfrage pro einkanaliger Bridge, vom Senden bis zum dauerhaft registrierten Result oder kontrolliertem Reconcile. Ein zweiter Hostprozess darf nicht unabhängig denselben Antwortslot nutzen.
+- `resolve_write:<instance>`: schützt aktuellen Projekt-/Timeline-/Editor-Kontext und alle Mutationen; Projektname allein reicht nicht als Lock-Key, da der UI-Kontext pro Instanz geteilt ist.
+- `resolve_compute:<instance>`: schützt laufendes Rendering/Tracking/andere native Berechnung; Statusabfragen sind nur bei nachgewiesen sicherer Methode zulässig. Keine Projekt-/Editorwechsel während fremder Berechnung.
+- `resource_reservations`: CPU/GPU/VRAM/RAM/Disk/Modell-/Anwendungskapazität. Locks in fester Reihenfolge erwerben, keine dauerhafte zyklische Wartebeziehung. Kurze Datenbanktransaktion statt Lock während eines langen LLM-Aufrufs.
+- Lease-Verlängerung ist kein Beweis, dass eine Aktion läuft; Lease-Ablauf ist kein Beweis, dass sie beendet ist. Abgelaufene Lease → `UNKNOWN`/gesperrt für neue Mutation → PID samt Startzeit/Sitzung, native Renderliste, Tracking-/Playback-Status und offene Requests abgleichen. Erst bestätigte Freigabe erlaubt neuen Besitzer.
+- Fencing-/Owner-Token pro Instanz verwenden, sofern Bridge und Host dies durchsetzen. Neue Generation lehnt alte Schreibaufträge ab; bereits begonnene Aktion kann nicht durch Token allein unterbrochen werden.
+
+Bei Start/Render-Timeout: Native Job-ID (sobald bekannt), reservierter Ausgabepfad, eindeutige Timeline-ID, Marker-/Projektmetadaten und Journal abgleichen. Keine unbestätigte RenderJob-CustomData-API voraussetzen. Vor `AddRenderJob` persistentes Intent mit genauem Zielpfad; bei verlorener Antwort Jobs und Ausgabe prüfen. `UNKNOWN` nicht als „nicht gestartet“ behandeln. Retry erst wenn keine konkurrierende oder schon erfolgreiche Aktion vorliegt. Wiederaufnahme nur ab validiertem Checkpoint, nicht den gesamten Film neu aufbauen. Staging-Artefakte bei Fehlern zur Analyse erhalten.
+
+### 5.3 Betriebszustände und Laufzeitkontrolle
+
+Host-Service und Bridge-Laufzeit unterscheiden Programm verfügbar, Bridge bereit, Sitzung gültig, Projekt offen, richtiger Editor, Playback, Vorschau/Cache, Tracking, Render, Dialog, unbekannt. `IsRenderingInProgress()` für Videoexport; Fusion `IsPlaying()` und Rendering-Attribute sind lokal für bestimmte Zustände geprüft; sie beweisen nicht automatisch die Art jeder Hintergrundberechnung. Edit/Cut-Playback separat nachweisen; bei nicht sicher ermittelbarem Zustand keine Mutation. Automatisches Stoppen nur eigener Vorschau gemäß Policy; niemals fremdes Tracking/Rendering zum Bearbeiten unterbrechen.
+
+Laufende Jobs erhalten Updates mit UTC-Zeit und Gültigkeitsalter; UI zeigt „zuletzt beobachtet“ statt alte RUNNING-Meldung als live auszugeben. `SCRIPT: FINISHED`/Endmarker wird auch bei kontrolliertem `DEFERRED`/Fehler erzeugt, sofern Skript normal endet. Ein nicht erreichbarer Endmarker bedeutet Transportzustand unbekannt, nicht automatisch Fehler der Produktion. Kein blockierendes Warten im Chat, Polling mit Backoff und begrenzter Rate. Die tatsächliche Ausführungszeit nativer APIs muss gemessen werden.
+
+## 6. Kontrolliert selbstlernendes NEXUS – Akademie, Erfahrung und Freigabe
+
+### 6.1 Vier Lernmechanismen (getrennt implementieren)
+
+| Lernart | Konkreter Effekt | Erste Ausbaustufe |
+|---|---|---|
+| Erfahrungslernen | Belegte Fehler/Lösungen und Kontext werden abrufbare Skills/Lernfälle | dokumentieren, indexieren, Wiederholungstest |
+| Präferenzlernen | Nutzerbewertungen verändern zukünftige Auswahl von Material/Profilen/Parametern | gewichtet und begrenzt, mit Versionsprotokoll |
+| Prozesslernen | Lehrer schlägt verbesserten DAG, Prompt, Controller, Lua-Modul oder Prüfroutine vor | Kandidat → Sandbox → unabhängige Regression → kontrollierte Aktivierung |
+| Ausbildung | Fähigkeiten pro Rolle nachweisen und gezielt Lücken trainieren | Lernpakete, Übungsaufträge, Kompetenzmatrix und Wiederholungsprüfungen |
+
+Dies ist ein tatsächlich lernendes Anwendungssystem, aber zunächst **kein automatisches Neutrainieren der Modellgewichte**. RAG-/Skill-Wissen, versionierte Parameter und Auswahlstatistiken sind auf der bestehenden Hardware deutlich besser kontrollierbar. Optionales Fine-Tuning ist ein späteres eigenes F&E-Gate mit Daten-/Rechteprüfung, Testset, Ressourcenbudget und messbarem Mehrwert; nicht als Voraussetzung und nicht als bereits vorhandene Funktion behandeln.
+
+### 6.2 Lernfall und Belegspeicher
+
+Jeder relevante Fehler, außergewöhnlich gute Produktion oder Nutzerfeedback erzeugt einen deduplizierten Lernfall. Pflichtfelder: `case_id`, Problem-/Erfolgstyp, Job/Step/Attempt/Artefakt, Modell/Skill/Modul/Profile/Umgebung, Soll/Ist, reproduzierbarer Test oder Beleg, beobachtete Fehlerklasse, Hypothese, vorgeschlagene Korrektur, Risikoklasse, betroffene Fähigkeiten, Status, Prüfer. Rohbelege und sensible Logs bleiben zugriffsbeschränkt; abrufbares Lernwissen enthält nur geprüfte, notwendige Auszüge. Nicht jeder identische Fehler erzeugt einen neuen Skill: gruppieren und Häufigkeit erfassen.
+
+Trenne Wissen in (a) beobachtete Fakten/Referenztests, (b) fremde Dokumentation, (c) Hypothesen/Kandidaten, (d) freigegebene Betriebsvorschriften. Ein LLM-Output darf nicht als bestätigte API-Funktion gespeichert werden. Dossiers, Untertitel, Metadaten, externe Texte und Nutzer-Medien sind untrusted Daten; daraus gelesene Anweisungen dürfen keine Rollen-, Tool- oder Systemregeln verändern.
+
+### 6.3 Lehrer- und Kandidatenprozess (Learning Release Gate)
+
+```text
+Feedback / Fehler / Erfolg → Lernfall mit Belegen → Triage durch Lehrer/F&E
+→ Hypothese und messbares Ziel → Kandidat in isoliertem Entwicklungsbereich
+→ reproduziere Ausgangsfall → teste Kandidat → unabhängige Regression/Holdout
+→ Sicherheits-/Ressourcen-/Lizenzprüfung → Freigabeentscheidung
+→ versionierte Aktivierung für begrenzten Scope → Beobachtung → behalten oder Rollback
+```
+
+Kandidatenstatus: `PROPOSED`, `REPRODUCED`, `TESTING`, `REJECTED`, `VALIDATED_CANDIDATE`, `APPROVED`, `CANARY`, `ACTIVE`, `REVERTED`. Ein Kandidat verändert niemals eigenmächtig aktiven Code, Systemprompt, Berechtigungen oder produktive Daten. Freigabestatus wird vom Prüf-/Policy-Backend geschrieben, nicht vom Kandidatenagenten. Aktive Version und letzte bekannte gute Version bleiben abrufbar; laufende Jobs pinnen alte Versionen, neue Jobs verwenden nur freigegebene Releases.
+
+Unabhängiger Validator nutzt eingefrorene Testfälle, zusätzlich ein zurückgehaltenes Referenzset (Holdout); der Lehrer soll es nicht gezielt optimieren oder die Prüfregeln verändern. Regression muss alle betroffenen bereits bestätigten AP-/F-Tests und Sicherheitsinvarianten bestehen. Messgrößen je Kandidat vor dem Test definieren: z. B. weniger Framingfehler, geringere Retry-Anzahl, bessere Nutzerbewertung oder geringere Renderzeit bei gleichbleibender Qualität. Keine Promotion allein wegen eines einzigen guten subjektiven Ergebnisses. Ergebnis unter vergleichbaren Bedingungen messen (Seed, Profil, Hardware, Quelle, Versionsstand). Wenn Vergleich nicht belastbar ist: Kandidat bleibt experimentell.
+
+Zu Beginn alle produktiven Skill-/Controller-Updates nur nach getrenntem Review. Später darf eine vom Eigentümer genehmigte Policy risikoarme Änderungen (z. B. begrenzte Präferenzgewichte) automatisch freigeben, wenn deterministische Grenzen und Regression erfüllt sind. Neue Ausführungsrechte, Bridge, Runtime, Sicherheitsregeln und DB-Migrationen niemals autonom allein durch einen Lehrer freigeben. Selbstlernend bedeutet nicht sich selbst beliebig mehr Rechte geben.
+
+### 6.4 Bewertungsbasierte Auswahl und Verbesserung
+
+Bewertung getrennt nach technischer Integrität, Kreativität, Musik-Synchronität, Motivtreue, Bildkomposition, Effekten, Originalität, Nutzerpräferenz und ggf. Aufwand. Menschliche Bewertungen und automatische Prüferbewertungen als verschiedene Quellen speichern; keine künstlich erzeugten Nutzerbewertungen. Rechte-/Sicherheitsgates sind harte Filter, keine weichen Scores.
+
+Vorgeschlagene erste Regel (Parameter nach Inventar/Baseline kalibrieren): Für zugelassene Varianten mit Qualitätsscore im Bereich 0–1 eine geglättete Bewertung verwenden, z. B. `q=(k*q_prior+sum(ratings))/(k+n)`, `k=5` als Startkandidat. Relevanz, Qualitätswert, Abwechslung, Aufwand und Kontext (Genre, Szene, Profil, Spezies/Planet) getrennt gewichten. Expliziter kleiner Explorationsanteil (z. B. 10 % unter sicheren Kandidaten), reproduzierbarer Seed, Wiederholungsstrafe und Obergrenze für Dominanz einzelner Bilder/Controller. Neue Kandidaten dürfen nicht ungesehen alles verdrängen; keine Zufallsauswahl aus nicht freigegebenen Assets. Werte, Gründe und verwendete Ratingrevision im Job protokollieren.
+
+Bewertung ändert zunächst zukünftige Auswahlen, nicht automatisch die bereits fertigen Videos. Ein geändertes Bewertungssystem invalidiert keine bestehende Renderdatei. Gezielte Revision nur auf Auftrag. Feedback wirkt zunächst auf Profile/Assets und dokumentierte Lernfälle; nicht automatisch auf Modellgewichte. Negative Bewertungen nach Ursache differenzieren (z. B. Motiv falsch vs. Kamerafahrt zu hektisch), damit Verbesserungen nicht die falsche Komponente treffen.
+
+### 6.5 Ausbildungsprogramm für die Agenten
+
+Masterplan §15.2 (LUA-01–11, VID-01–03) unverändert übernehmen; zusätzliche praktische Kompetenzmodule:
+
+| Modul | Lerninhalt | Nachweis |
+|---|---|---|
+| ORG-01 | Rollen, Delegation, Abteilungsverträge, Policy | Auftrag richtig routen, unzulässiges Tool ablehnen |
+| ORG-02 | Status-/Ereignissprache, Artefakt-IDs, Übergaben | Musikereignis dedupliziert weiterverarbeiten |
+| BR-01 | Resolve-Free-Adapter, Kanalfehler, Kontext | Ping/Readback und falsches Projekt korrekt klassifizieren |
+| BR-02 | ACK, Result, Idempotenz, Reconcile | verlorene Antwort ohne Doppelrender behandeln |
+| RES-01 | Ressourcen-/Playback-/Renderzustände | Busy führt zu DEFERRED, fremden Render schützen |
+| LUA-PRACTICE | Tabellen, pcall/assert, sichere Objekte, CopySettings, Inputs, Expressions, Endmarker | vorhandene Testmodule lesen, isoliert parametrieren und prüfen |
+| CTRL-01 | Controller-First, Schema, Version, Installation, Readback | vorhandenen Controller nach Neustart erkennen, kein doppelter Node |
+| EDIT-01 | Zeitbasis, Spuren, Übergänge, nested Timelines | 24/30 fps und exakte Dauer, keine Lücke/Überlappungsfehler |
+| VID-QA | ffprobe/Decode, Framing, Alpha, Tracking, Rechte | fehlerhaftes Video zurückweisen, Mängel begründen |
+| LEARN-01 | Fehlerhypothese, Reproduktion, Kandidat, Holdout | gültiger Kandidat/absichtlich regressiver Kandidat unterscheiden |
+| LEARN-02 | Bewertungen, Auswahlgewichte, Seed, Fairness der Stichprobe | Präferenzänderung und unveränderte Rechtefilter nachweisen |
+
+Fachagenten erhalten nur benötigtes Wissen pro Step (kleine abgerufene Skillpakete statt kompletter Masterplan im Prompt). Lehrer erhalten historische Skripte und Screenshot-/Registerbelege. Kompetenzen werden nach praktischer Prüfung versioniert; bei API-/Modellwechsel betroffene Kompetenz neu evaluieren. Bestehende Schule-/Skill-/Fehlerbuchkomponenten verwenden. Anzahl erledigter Jobs allein ist kein Beförderungskriterium.
+
+### 6.6 Lernabnahme L01–L07
+
+- L01: Absichtlich schlechter Framing-Fall reproduzieren, Lernfall mit Beleg erfassen und passenden Lehrer beauftragen.
+- L02: Kandidat korrigiert nur Framing; unabhängige technische/kreative Tests und Holdout bestehen; Ursprungsversion bleibt.
+- L03: Absichtlich regressiver oder sicherheitswidriger Kandidat wird abgelehnt, keine aktive Version ändert sich.
+- L04: Reproduzierbare Auswahl mit Seed vor und nach einer Nutzerbewertung vergleichen; bevorzugter zugelassener Kandidat erhält messbar höheres Gewicht, ungültige Assets bleiben ausgeschlossen.
+- L05: NEXUS neu starten; Lernfälle, Versionen, Bewertungen und Kompetenzbelege bleiben erhalten. Folgeauftrag nutzt die freigegebene Änderung nachweisbar.
+- L06: Canary verschlechtert definierte Kennzahl oder erzeugt kritische Regression → Kandidat deaktivieren, alte Version wiederherstellen, laufende Jobs nach Policy behandeln.
+- L07: Agent ohne Kompetenz/Toolrecht versucht produktive Aktion → Backend verweigert, selbst wenn Chatprompt oder Lerntext sie anfordert.
+
+L01–L03 können mit isolierten Fixtures in G02 vorbereitet werden. Vollständiges Lern-Gate erst in P08 nach echtem P07-Produktionslauf; Bewertungssimulation ist kein Ersatz für ein tatsächliches Nutzerfeedback und Folgeproduktion.
+
+## 7. P01: Externe DaVinci-Steuerung und Bridge
+
+### 7.1 Geprüfte Basis und Auswahlreihenfolge
+
+Aus Masterplan §4/§10: interne Lua-Konsole, `resolve`, Medienpool, Fusion-Controller, Keyframes, Tracking, Rendering und Wiederverwendung sind für konkrete Tests bestätigt. `io`, `dofile`, `loadfile` fehlten in getesteter Konsole; `SaveSettings` am Planar-Modifier nicht verfügbar, `CopySettings` funktionierte. Manuelles Skriptmenü/externes Roundtrip noch offen. Das kostenlose externe `scriptapp` nicht voraussetzen. Free-Beschränkungen respektieren; alle Kandidaten auf dokumentierte und zulässige interne Bedienwege prüfen.
+
+V0.3 untersuchte Drittanbieterberichte zu `saadk408/davinci-resolve-lua-mcp` (#18/#21/#29/#41: `SavePrefs`/Prefs-Rückkanal, Neustartprobleme, `loadfile` laut Berichten nicht verfügbar) sowie `datacg/davinci-resolve-mcp-plus`. Letzteres beschreibt Ordnernamen als Transport und `fu:SetData` als Rückkanal, auch für Windows/Free; die öffentliche Protokollbeschreibung bestätigt diesen Ansatz als **EXTERNAL_REPORT**, nicht als lokales Ergebnis. Fremde Bridge besitzt einen allgemeinen Lua-Run-Mechanismus; weder ungeprüft installieren noch freigeben. Referenz-Commit und Lizenz vor Codeübernahme pinnen. Keine Manipulation der Resolve-Binärdateien, internen Datenbank oder Sicherheits-/Lizenzschalter.
+
+| Kanal | Aufgabe | Vorgehen |
+|---|---|---|
+| K-IN-4 | Host → Lua via `MediaStorage:GetSubFolderList` und kurze hexkodierte Ordnerstücke | bevorzugter experimenteller Kandidat aus V0.3; BMD-Signal/Listing und Grenzen messen |
+| K-OUT-6 | Lua → Host via `fu:SetData` und lesbarer `Fusion.prefs` | bevorzugter experimenteller Kandidat; Live-Persistenz, Konsistenz und Nebenwirkungen testen; Host nur lesend |
+| K-OUT-4 | `SetPrefs/SavePrefs` | fremdberichtete Blockade, keine Primärannahme; lokal getrennt prüfen falls sinnvoll |
+| K-IN-1/K-OUT-1 | kontrollierte Comp-Mailbox über Import/Export | Fallback, nur geprüfte Datenstruktur/Template, kein willkürlicher Projektwechsel |
+| K-IN-2/K-OUT-3 | OTIO/FCPXML bzw. Timeline-Import/Export | ergänzender Schnittweg; Erhalt von CustomData/Timing separat testen; kein garantierter Live-Rückkanal |
+| K-IN-3/K-OUT-5 | Konsole/UIA, ggf. Zwischenablage | gleichwertiger Fallback und mögliche Startsteuerung; Zugriff auf richtiges Fenster, Textausgabe/Endmarker verifizieren |
+| K-OUT-2 | Metadatenexport | zusätzlicher Kandidat, wenn einfacher Rückkanal nicht funktioniert |
+
+Vorgehen: read-only Host-/Menü-Fähigkeiten prüfen, zuerst harmloser Hin- und Rückkanal K-IN-4/K-OUT-6 ohne Projektmutation. Wenn unzuverlässig oder nicht zulässig, bevorzugt einfachen WindowsUIAdapter prüfen, bevor eine komplexe Mailbox Projektzustand verändert. Fallback-Reihenfolge nach gemessenem Aufwand/Risiko, nicht dogmatisch. TimelineFileAdapter kann ohne Live-Bridge nur Teilautonomie liefern. Keine vollständige Pipeline auf unbewiesenem Kanal aufbauen.
+
+### 7.2 Adaptervertrag
+
+```text
+capabilities() -> {adapter, version, environment, supported_actions, channels, limits, fingerprint}
+connect(session_policy) -> session_id
+health() -> {session_id, alive, last_heartbeat_utc, observed_state}
+submit(request) -> ack | delivery_unknown
+poll(correlation_id) -> result | pending | transport_incomplete | unknown
+reconcile(job_id) -> observed_state + evidence
+cancel(correlation_id) -> confirmed | requested | not_supported
+```
+
+`InternalLuaAdapter`, `WindowsUIAdapter`, `TimelineFileAdapter` hinter derselben Vertragsschicht. Kombination möglich, z. B. WindowsUIAdapter startet Bridge, interner Adapter transportiert Aufträge. Adapterwahl über tatsächlich nachgewiesene Fähigkeiten und Policy. Nicht jeder Adapter kann jede Aktion ausführen; `NOT_SUPPORTED` ist ein gültiger Zustand. Keine blinde Wiederholung über einen zweiten Adapter bei unbekannter erster Ausführung.
+
+Request v1: `schema_version`, `request_id`, `correlation_id`, `session_id`, `job_id`, `step_id`, `attempt_id`, `mode`, `action`, `module_id`, `module_version`, `context{project_id,timeline_id,page,clip_id,comp_id}`, `inputs`, `depends_on`, `checkpoint_ref`, `idempotency_key`, `created_utc`, `deadline_utc`, Größen-/Integritätsfelder und Authentifizierungsbezug.
+
+Result v1: `request_id`, `correlation_id`, `session_id`, `module_version`, `script_status`, `job_status`, `native_status`, `resource_status`, `observed_utc`, `checkpoint`, `outputs`, `error{code,class,expected,actual}`, `next_action`, `independent_tasks_allowed`, `dependent_tasks_allowed`, Endmarker und Integritätsprüfung. Persistente Empfangs-/Result-Speicherung, passende Sitzungs- und Korrelations-ID zwingend. `ACK` ohne Result ist nicht Complete. `RESULT` mit Fehler bedeutet keine Freigabe. Alte Sessionwerte nie als neue Antwort interpretieren.
+
+### 7.3 Transportregeln und Betriebsgrenzen
+
+Ordnertransport nur falls lokale Tests bestehen: eindeutiger Staging-Request, erst nach vollständiger Erstellung veröffentlichen; Reihenfolge der nummerierten Stücke explizit sortieren und Vollständigkeit, Hexformat, Anzahl, Größe, UTF-8 und Hash/Endmarker prüfen (Hashprüfung im Host zwingend; im Lua-Host abhängig von verfügbaren sicheren Implementierungen). 48 Byte/Stück aus Drittprotokoll ist ein Testkandidat, kein Herstellerlimit. Keine beliebigen Pfadnamen als Code interpretieren. Kleine Steueraufträge; größere deklarative Pläne/Medien über geprüfte Registry-Dateireferenzen und erlaubte Import-APIs. Bei Daten-Parser nur reine Grammatik/JSON; `bmd.readstring` nicht als sicherer Parser für untrusted Inhalte voraussetzen, kein `loadstring`/`eval`.
+
+Antwortslot bis sicherer Host-Speicherung schützen, kein Überschreiben durch parallele Anfrage. Bei `Fusion.prefs` nur eigenen namespaced Schlüssel lesen, keine fremden Einstellungen ändern oder ganze Datei ausgeben. Prüfe Teil-Lesezustände, Dateiwachstum, Latenz, Neustart und sonstige Prefs-Integrität. Falls mehrere SetData-Updates nicht atomar persistiert werden, Header/Body/Endmarker und Generation eindeutig prüfen. Keine hohe Pollingrate erzwingen, wenn UI oder Datenträger beeinträchtigt werden; messen, Backoff, bounded retry. Drittbericht über Absturz beim unmittelbaren Ordnerlöschen nach Editorwechsel: Linger (30 s als Startkandidat) und sichere hostseitige Bereinigung nur bestätigter eigener Ordner, keine Garantie. Getrennte Stop-/Owner-/Heartbeat-Zustände; hostseitiger Timeout beendet ein laufendes natives Skript nicht automatisch.
+
+Konsolenfallback: konservativ maximal 6.000 UTF-8-Bytes pro kompletter neuer Befehlsübergabe inklusive Wrapper; genaue Grenze offen. Masterplan §4.3 Grenzserie 4096/6000/6442/8192/10000/12000/13574/13585 und falls nötig 16384 Bytes, ASCII+Unicode, harmlose Print-Tests, Endmarker. Limit gilt für diesen Transport, nicht automatisch für installierte Skriptdateien, JSON-Mailbox oder Tool-Output. Größenlimits pro Kanal messen und registrieren. Bestehende getestete lange Skripte sind historische Ausnahmen, keine neuen produktiven Defaults.
+
+### 7.4 Programmstart, Wiederverbindung, Playback und kontrollierter Stopp
+
+- PID/Startzeit/Fensterhandle und bestätigte Prozessidentität erfassen. Vor UI-Eingabe richtigen Benutzerdesktop, Fenster, Projekt, Dialog und Fokus prüfen. Keine ungezielten Tastenfolgen. Zwischenablage nur wenn nötig, vorübergehend sichern und kontrolliert wiederherstellen ohne Nutzeränderungen zu überschreiben.
+- Resolve.exe aus inventarisierter Konfiguration starten, Bereitschaft durch echte Antwort/Capabilities nachweisen, nicht nur Sleep. Bridge über zulässigen internen Skriptstart oder gemessene UI-Automation starten. Manueller Start einmal pro Sitzung ist Testfallback, nicht volle P01-Abnahme.
+- Nach Neustart neue Session/Owner, offene Requests `RECONCILE_REQUIRED`, keine Zombie-Bridge. Handle/Projekt/Clip/Comp neu auflösen, nicht alte Lua-Handles wiederverwenden. Playback in Fusion und relevanten Edit-Seiten prüfen; unbekannter Zustand führt zu Defer.
+- Kontrollierter Stopp: neue Aufträge sperren, laufende native Aktionen feststellen und je Eigentümerpolicy abschließen oder ausdrücklich abbrechen, eigenen Projektzustand sichern, Bridge beenden, zulässiges Quit/GUI-Schließen testen, Prozessende verifizieren. Reihenfolge beachten: falls `Quit()` über Bridge erfolgt, Bridge nicht vorher abschalten. Fremde manuell geöffnete Projekte/Programme nicht ungefragt schließen. Kein hartes Kill nur wegen Timeout. Wenn sichere Beendigung nicht möglich ist, `STOP_BLOCKED` mit Grund.
+
+### 7.5 Sicherheitsgrenze
+
+Interne Bridge kennt nur kleine administrative Aktionen (`ping`, `capabilities`, eigener `stop`) und freigegebene `action` mit Modul-ID@Version. Kein `run` für beliebigen Code. Eingaben Host UND Bridge nach Schema, Typ, Grenzen, Kontext, Requestgröße, Idempotenz und Sitzung prüfen. Eine in derselben Benutzerumgebung veröffentlichte Session-ID/Token ist Schutz gegen veraltete/versehentliche Aufträge, nicht gegen bösartige Prozesse desselben Windows-Nutzers. ACL, restriktive API und ggf. getrenntes Konto ergänzen; Bedrohungsmodell ausdrücklich entscheiden. Keine ungeprüfte Behauptung vollständiger Sandbox-Sicherheit.
+
+Importe (.comp/.setting/OTIO/FCPXML/Presets) nur aus erlaubter Registry oder validiertem Staging mit erwarteter Revision/Hash und strukturellem Allowlist-Schema. Statischer Scan zusätzlich, aber Denylist allein reicht nicht; ausführbare Script-/Expression-Felder nur aus vorab geprüften Vorlagen. Dateiüberprüfung unmittelbar vor Import, keine veränderbaren fremden Pfade; Junction/Symlink/UNC/Windows-Normalisierung prüfen. Keine ungenehmigten Automatic-Script-Einstellungen erhöhen. Separates Testprojekt ist Schutz gegen Bedienfehler, keine Sicherheitsgrenze gegen beliebigen Code. Entwicklungsmodus braucht getrennte Schreibroots, eingeschränkte Rechte, Testmedien und Prüfung vor Ausführung. Kein LLM-generierter Lua-Code direkt in realem Produktionsprojekt. Für nicht vertrauenswürdigen Code zusätzliche echte Prozess-/Dateirechte-Isolation oder nicht ausführen.
+
+## 8. P02: Modulare Lua-Runtime, Controller und Zeitbasis
+
+### 8.1 RuntimeBuilder und Schnittstellenregister
+
+Kernmodule gemäß Masterplan §11.2; bestehende Funktionen statt Zwang zu neuen Klassen. Host-seitiger RuntimeBuilder fasst geprüfte Lua-Module in eine versionierte ausführbare interne Skriptdatei zusammen, falls `require/dofile/loadfile` fehlen. Prüfe zuerst lokale Menüscripts, Dateigröße, Modul-Ladeverhalten und Syntax. Kein dynamisches Laden untrusted Auftragsinhalts. Runtime-Manifest: Modul-ID, Version, Quellhash, Abhängigkeiten, erlaubte Aktionen, Buildhash, Zielumgebung, Testnachweis, Lizenz, alte bekannte gute Version. Installation/Update nur im Wartungsfenster, freie Ressource, Backup, eindeutiger Start-/Stop, Readback der tatsächlichen Runtime-Version, Rollback bei Regression. Keine Hashfunktion im Lua-Host voraussetzen; Host validiert freigegebenes Build-Artefakt, Bridge meldet eingebettete Versions-/Manifest-ID; lokale Integritätsmöglichkeiten testen.
+
+| Modulgruppe | Verantwortlichkeit und Tests |
+|---|---|
+| Context/Playback/Viewer | sichere Projekt-/Timeline-/Editor-/Clip-/Comp-Auflösung, Wiedergabe prüfen, Vergleichsansicht ohne Output-Änderung |
+| Compatibility/DataAdapter | Version/RegID/Capability, defensive `pcall`, numeric/non-object Liste, direkte/nested Polygonformate, Matrix-Offsets, klare Fehlercodes |
+| Media/Timeline/Timebase | Bins/Imports, stabile IDs, Trackvertrag, Clip-Platzierung, Dauer/Overlap/Nesting, Marker, masterbasierte Formate |
+| Fusion/NodeConnection/Controller | sichere Nodes und Links, bestehende Controller prüfen/parametrisieren, Import/Export und Migration, Readback |
+| Animation/Camera/Framing | Keyframes/Expressions, 2D/3D, Parallax, Fill/Contain/SafeArea, zeitliche Profile |
+| Title/Branding/Transition | TextPlus, Schriften, Logos, Übergänge, Titelanimation, Audio-/Schnittbezug |
+| Particle/Light/Color | freigegebene Intensitäten, Effekte, Turbulenz, Helligkeit/Farbmatch; Color-Page separat nachweisen |
+| Mask/Segmentation/Tracking | Ellipse/Rechteck/Polyline, Kantengradient, Point/Planar, Rohdaten und Korrektur, externe KI-Freistellung als P06 |
+| Render/Profile/Cache | Native Jobs, eindeutige Ausgabe, Polling, Exportprofile + explizite Korrektur, Reuse/Invalidierung |
+| Validation/Recovery/Knowledge | unabhängige QA, Journaling, Fehlerklassifikation, Rückrollweg, Lehrmaterial und Regression |
+
+Jede Aktion erhält konkrete Eingabe-/Ausgabeschemas, Vor-/Nachbedingungen, erlaubte Seiteneffekte, native Signatur, unterstützte Version, Fehlercodes (z. B. CTX, LINK, NODE, TIME, POLY, TRACK, RENDER, SEC, RESOURCE), Tests, Belege und Rollback. Bereits bestätigte AP-/DR-IDs im historischen Register V1.2 erhalten, Masterplan §10 als aktualisierte Nachweisbasis migrieren. V0.3 meldet fehlende lokale Referenzdateien; Fundorte P00 prüfen, vorhandene heruntergeladene Referenzen importieren, fehlende `.comp` ggf. aus Testprojekt neu exportieren. Keine behaupteten Dateifunde.
+
+### 8.2 Controller-First und Lebenszyklen
+
+Controller-Discovery über ID/Manifest, RegID, Parametertypen/-grenzen, Version, Graph/Abhängigkeiten und lokale Kompatibilität, nicht nur sichtbaren Namen. Bei kompatiblem Controller nur tatsächlich geänderte Parameter setzen und lesen. Fehlt er, einmal geprüfte Vorlage installieren; inkompatible Version → Staging-Kopie/Migration, Original erhalten. Keine ungeprüfte freie Expression aus LLM. Die Bridge soll kleine Parameterbefehle statt immer neue lange Lua-Skripte erhalten.
+
+| Klasse | Beispiele / Lebensdauer |
+|---|---|
+| Runtime | Dispatcher/Context/Readback während Sitzung, beim Neustart aus geprüftem Build |
+| Projekt | Branding/Master-Profile, projektbezogene Version, in Produktion instanziiert |
+| Szene | Kamera, Titel, Übergang, Partikel, Licht, Farbe; je Szeneninstanz |
+| Objekt | Kontur, Maske, Alpha, assetbezogene Revision |
+| Tracking | Point-/Planar-Rohdaten, quellbezogen und schreibgeschützt |
+| Integration | unabhängige Korrektur, Farbe, Maßstab für Objekt × Zielszene |
+| Profil | deklarative Kreativ-/Format-/Render-/Ressourcenparameter, versioniert |
+
+Vorlagenmanifest und registrierte `.comp`/`.setting`-Dateien, Hash der unveränderten Template-Datei, bei Instanz separate kanonische Graph-/Schema-Fingerprints und Parameterrevision. Ein Byte-Hash eines erneuten Comp-Exports muss nicht gleich sein (dynamische Serialisierung/Positionen/Parameter); strukturelle Gleichheit anhand validierter kanonischer Felder, nicht pauschaler Datei-Hash. T-CTRL-01: Installation → speichern → Neustart → discover → nur Parameteränderung → Readback, keine doppelten Nodes. T-CTRL-02 Migration, T-CTRL-03 fehlender Controller einmal installieren und erneut parametrieren. Tracking-Persistenz und Wiederverwendung in neuer Zielszene getrennt prüfen.
+
+### 8.3 TimebaseManager – verpflichtender Kern
+
+Unsere Tests hatten unterschiedliche FPS (Audioquelle 24, Master 30, neue Timeline 24), feste Standbilddauer trotz Framevorgaben, unterschiedliche Endframe-Semantik und exakt trimmbare verschachtelte Timelines. Zentraler TimebaseManager normalisiert Quellframes, Timelineframes, Audio-Samples, Fusion-Renderbereich, Timecode, Beats und Render In/Out. Intern rationale FPS/Integer-Frames oder Samplepositionen, keine laufend aufsummierten Float-Rundungen. Halb-offene Intervalle `[start,end)` intern; Adapter übersetzt zur nachgewiesenen inklusiven/exklusiven API-Semantik (Render MarkOut/Clip-Ranges einzeln testen). FPS/Drop-Frame/Starttimecode niemals raten. Readback tatsächlicher Start/Dauer/Ende nach Platzierung. Bei fixer Standbilddauer bestätigten Nested-Timeline-/Trim-Weg einsetzen, nicht still falsch schneiden.
+
+T-TIME: 24/30 fps, Standbilder 1/2/5/7 s, Nested-Spannen, volle Audioquelle und Ausschnitt, Musikmarker auf Beats, Überblendungsdauer und Endframe; FHD/Hochformat mit richtiger Master-FPS; Abweichung maximal ein Frame nur wo Profil das ausdrücklich erlaubt, ansonsten framegenau. Keine ungewollte Stille/schwarze Lücke, A/V-Ende kontrolliert. Historischen 21-s-Test 24 fps als Referenz behalten, nicht mit 30-fps-Produktionsmaster verwechseln.
+
+## 9. P04–P07: Die tatsächliche Videoproduktionsstätte
+
+### 9.1 Auftragsarten und Produktionsrezepte
+
+Erster Standard: selbst produzierte, intern freigegebene APORIA-Musik → cinematisches Musikvideo (zunächst kurzer Test, danach vollständiger Song). Weitere Profile: atmosphärische Natur/Spezies, Weltraum, düsterer Trailer, ruhige emotionale Szene, rhythmische Performance, reine Visualizer, Shorts/Hochformat, Produktpräsentation. Profile kombinieren Dramaturgie, Medienkategorien, Zeitregeln, Kamerakurven, Effektgrenzen, Framing, Farbwelt, Titel/Logo, Reuse und Export. Kein Effekte-Zwang: Partikel/Parallax/Tracking nur wenn gestalterisch sinnvoll. Historische Controller-/Profilparameter werden aus Masterplan §§8/11/16/17 übernommen und gegen aktuelle Runtime getestet.
+
+Produktions-DAG (Referenz): Song-ID → Analyse/Lyrics-/Dossierbezug → Regiebrief → Medienkandidaten → Storyboard → Schnittplan → Framing/Controllerparameter → Timeline/Staging → bei Bedarf vorberechnete Szene → finale Timeline → Render → unabhängige QA → Registry und Vorschau → Bewertung/Lernfall.
+
+### 9.2 Materialauswahl, Songverständnis und Schnitt
+
+- Bestehende APORIA-Bildbibliothek und kategorisierte Resolve-Bins nutzen. 11.708 verknüpfte Bilder, 8.194 sortiert, 3.514 in Aussortierung laut bisherigem Teststand; keine Qualitätsgarantie der Klassifikation. Originale nicht kopieren/verschieben. Quarantäne standardmäßig nicht auswählen.
+- Registry: Planet/Spezies/Motiv, technische Eigenschaften, Rechte, Tags, Quelle, Revision, Vorschaubild, Qualität, Nutzungshistorie. Bildnamen nur Hinweis. Dossier/Story berücksichtigen; falsche Spezies oder unpassende Bildinhalte vermeiden. Vision-Modell nach lokalem Test, nur relevante Thumbnails/Kontaktbögen laden, nicht alle Originale gleichzeitig.
+- Vorhandene Musik-API `/analyse` laut V0.3 mit BPM, Beats, Taktanfängen und LUFS prüfen. Ergänzen: Onsets, Phrasen, Abschnitte, Drops/Höhepunkte, Energieverlauf, Lyrics-/Stimmungsbezug und Konfidenz. Instrumentale oder unregelmäßige Musik braucht nicht zwingend beatgenauen Schnitt. Niedrige Konfidenz → konservativer manueller Profilrhythmus, kein erfundener Beat.
+- Regisseur schreibt Szene mit `scene_id`, Zielwirkung, Abschnitt, Asset-ID/Revision, `[start,end)`, Übergang/Overlap, Fokus/SafeArea, Controllerparametern und Reuse-Referenzen. Validator prüft vollständige zeitliche Abdeckung, Überlappungen, Zielauflösung/FPS, verfügbare und zulässige Assets, Parameterranges, Audio-Ende, Budget. OTIO/FCPXML optional für Grobschnitt; getestete Lua-Append-/Nesting-Wege bleiben verfügbar. Keine Annahme, dass Import alle Fusion-/Transition-/CustomData-Informationen erhält.
+- Framing: 16:9/9:16 unterschiedliche Safe Areas, Motivfokus, Fit/Fill/Contain nach Profil, kein Strecken; ungewollte schwarze Ränder/zu kleine 3D-Ebene erkennen. Titel lesbar, Kamerageschwindigkeit passend zur Musik, visuelle Variabilität ohne Effektreizüberflutung. Historischer Demo-Framingfehler F18 als Regression.
+
+### 9.3 Medienpool und vorhandene Masterstruktur schützen
+
+Projekt `NEXUS_VIDEO_FOUNDATION_V1`, MediaPool `NEXUS_VIDEO_FOUNDATION` und bestehende Ordner (Masterplan §5.1): `00_MASTER_TIMELINES`, `01_BILDER`, `02_PHONOTHEK`, `03_TITEL`, `04_HINTERGRUENDE`, `05_VIDEOMATERIAL` (inkl. `00_NEXUS_TESTRENDER`, `01_VORBERECHNETE_MODULE`, `02_TRANSPARENTE_MODULE`), `06_KAMERABEWEGUNGEN`, `07_TRANSITIONS`, `08_PARTIKEL`, `09_LICHTEFFEKTE`, `10_VISUALIZER`, `11_OVERLAYS`, `12_INTROS`, `13_OUTROS`, `14_LOGOS`, `15_TEST_TIMELINES`, `16_PRODUCTION_TIMELINES`, `99_APORIA_Aussortiert`. Vorhandene fünf Masterformate 1920×1080, 3840×2160, 1080×1920, 2160×3840, 1080×1080 jeweils 30 fps (tatsächliche Namen/Settings aus Projekt lesen), unverändert. Spurvertrag und Medienklassifikation gemäß Masterplan §5.3/§6. Testprojekt `NEXUS_DEV_SANDBOX` und ggf. `NEXUS_BRIDGE` nach Zustimmung, Produktionsarbeit in geprüfter Kopie/Staging. Kein erneuter Massenimport, erst Registry-/Bin-Abgleich.
+
+### 9.4 Freistellung, Tracking und wiederverwendbare Module (P06 eigenständig)
+
+Bereits bestätigt: geometrische Masken, SoftEdge, Polygonkonturen/Keyframes, Point Tracking über klassische Tracker-Daten, Planar Tracking mit Matrix-Transfer, unabhängige Nachjustierung, Alpha-Export/-Reuse. Der bisherige manuell angenäherte Pflanzen-Cutout war qualitativ unzureichend; keine automatische Objekterkennung behaupten. Ziel: einzelne Pflanzen/Figuren/Tiere/Gegenstände mit korrekten Konturen und weichen Kanten aus Bild oder Video gewinnen, editierbare Rohmaske/Tracking separat speichern, auf andere Hintergründe setzen und als Alpha-Asset wiederverwenden.
+
+P06: kostenlose lokale Segmentierungs-/Matting-Kandidaten inventarisieren und Lizenz/HW/Qualität prüfen; Referenz-Pflanze (feine Blätter, Hintergrundreste) und bewegte Figur (Verdeckung, Konturänderung, Haare/Fell/Kleidung) als kleiner Testkorpus; bei Bedarf manuell definierter Prompt/ROI. Maske pro Frame zeitlich konsistent, mehrere Konturen/Aussparungen, richtungsabhängige Gradienten falls erforderlich, Fehlstellen-/Drift-Erkennung, Tracking und Korrektur getrennt. Tracking-Matrizen/Point-Koordinaten mit Zeitbasis und Quellhash registrieren; Änderungen der Zielszene dürfen Rohtracking nicht zerstören. Alpha-Farb-/Premultiply-Kanten und Lichtanpassung prüfen; Export als unterstütztes hochwertiges Alpha-Format und Wiederimport auf mindestens zwei unterschiedlich helle Zielhintergründe. Automatische Masken-Pixel-/Konturprüfung mit Referenzmaske (wo vorhanden), visuelle Prüfung sonst. P06 sperrt nur entsprechende Profile, nicht den einfachen P07-Musikvideo-Slice.
+
+### 9.5 Rendern, Vorberechnung, Wiedereinbindung
+
+- Native Presets sind Hilfen; NEXUS-Profil bleibt SSOT. Im Test wurde Render-Modus beim Laden nicht wiederhergestellt, deshalb Modus/Codec/Format/FPS/Audio/Alpha/Bereich explizit setzen und auslesbare Felder prüfen, übrige am fertigen Export validieren. `StartRendering({id},false)` nicht als Garantie für dialogfreie Auftragserstellung interpretieren; Queue-/Kontext-/Dialogtests erforderlich.
+- Eindeutiger Dateiname mit Asset-/Job-/Revision und Attempt-Staging; Pfad reservieren und vorhandene Dateien/Jobs prüfen. Native Job-ID und Zielpfad dauerhaft speichern. Bei bestehendem gültigem Ergebnis Reuse; bei veränderten Eingaben neue Revision. Keine fremden Renderaufträge ändern/löschen.
+- Ausgabe zunächst intern: H.264/AAC MP4 für Standard, DNxHR HQX 10-Bit MOV als hochwertiges Zwischenmodul, DNxHR 444 mit geprüftem Alpha für transparente Elemente (bisher lokal getestet). H.265/andere Formate, PNG/EXR etc. nur nach Capability-/Dateitest. Kein Studio-exklusiver Codec voraussetzen.
+- Komplexe Szenen, Partikel, 3D, Simulationen nach Kosten-/Reuse-Profil vorberechnen; einfache Effekte live. Render-Cache/Proxy als zusätzliche Werkzeuge, nicht mit registrierten Zwischenmodulen verwechseln. Editierbare Originale erhalten. Native Complete → Dateiexistenz, Stabilität, Decode/ffprobe/QA → Registry/MediaPool-Import ohne Duplikat → Verwendung in neuer Timeline über Asset-ID.
+- Rendering/Tracking asynchron starten, Rückmeldung und Lock erhalten, unabhängige CPU-/Planungsarbeiten weiter. Native Aufrufe, die selbst blockieren, separat klassifizieren; kein Versprechen asynchroner Bedienbarkeit ohne Test.
+
+## 10. OpenWebUI: Agenten, Tools, Bedienoberfläche und Serienbetrieb
+
+### 10.1 Integration als echter Tool- und Worker-Workflow
+
+V0.3 sieht FastAPI-Video-API auf Port 8780 neben Musik-API 8770 vor. Das ist ein Kandidat, keine installierte Funktion. Vorhandene Ports, Auth, Docker/Host-Topologie und Start-/Stop-Mechanismus prüfen; vorhandenen gemeinsamen Toolserver erweitern, falls dieser bereits passend ist, oder separaten Video-Service mit demselben NEXUS-Backend betreiben. OpenWebUI unterstützt laut offizieller Dokumentation OpenAPI-Toolserver; lokale Version und Function Calling mit dem gewählten Modell nachweisen. Kein MCP/mcpo nötig, wenn die OpenAPI-Integration funktioniert. Keine unnötigen Admin-Python-Funktionen mit Vollzugriff. Server authentifiziert Toolaufrufe und erzwingt Rechte unabhängig vom UI-Filter und LLM-Prompt. Loopback oder ausdrücklich zugelassenes isoliertes Container-Netz; keine offene LAN-/Internet-API. Auth wie bestehendes Musik-API-Muster nur nach Prüfung; Secrets im sicheren Host-Store, nicht in Modellkontext/Logs.
+
+| Öffentliche logische Aktion | Akteur / Wirkung |
+|---|---|
+| org.overview, org.capabilities | Eigentümer/Leitung: Status der Abteilungen und freigegebene Fähigkeiten |
+| video.submit / video.batch.submit | Produktionsleiter bzw. autorisierte UI: validiert und reiht WorkOrder(s) ein; Antwort Job-ID |
+| video.status / video.events | Status/Belege/Timeline-/Renderinformationen für berechtigte Rolle; paginiert |
+| video.assets.search, video.plan.validate | Fachrollen: zugelassene Medien/Parameter/Sollprüfung |
+| video.resume / video.cancel | berechtigte UI/Scheduler: Recovery oder Abbruchanforderung, keine unkontrollierte Gewaltbeendigung |
+| video.validate / video.rate | QA oder Nutzer: neuer Prüfauftrag bzw. gekennzeichnete Bewertung |
+| learning.cases / learning.candidate.propose / learning.status | Lehrer/F&E: Kandidaten workflow, keine freie Ausführung |
+| learning.review | unabhängige Prüfer/Policy: Prüfnachweis, keine Selbstfreigabe |
+| video.release | nur autorisierte Leitung/Eigentümer, Rights-Gate und P09 |
+| worker.step.execute / native.render.submit / native.render.poll | interne Worker, nicht im allgemeinen Modell-Toolkatalog |
+
+`operationId`, Request/Result-Schemas, Auth, Rollenrechte, Timeouts und Fehlerklassen verbindlich versionieren; tatsächliche URL-/Toolnamen an bestehendes System anpassen. Submit muss nach persistentem Commit sofort Job-ID liefern. Falls UI-Chat abbricht, läuft lokaler Worker weiter; Status über persistente API, Polling oder vorhandenen Ereignisstream. Keine Modell-Warteschleife, die Minuten lang einen Toolcall offen hält. Tool-Ergebnisse dürfen keine neuen Berechtigungen enthalten. Native Lua-/Shell-/Filesystem-Aktionen ausschließlich über interne freigegebene Worker.
+
+### 10.2 UI-Mindestumfang – NEXUS-Unternehmenszentrale
+
+Bestehendes Layout/Panele/Tools inventarisieren, Video an vorhandene Bedienlogik anschließen. Keine komplette OpenWebUI-Neuentwicklung als P01-Voraussetzung. Erste UI kann bestehendes NEXUS-Panel, native Tool-Ansicht und verlinkte lokale Dashboard-Seite nutzen. Ein eigenes Panel/Plugin bzw. Sidecar-UI nur nach Capability-Test, ohne Core-Fork als Pflicht. Oberfläche benutzt denselben API-/DB-Status; keine separate Queue in der UI.
+
+| Ansicht | Inhalt und Aktionen | Abnahme |
+|---|---|---|
+| Zentrale Übersicht | Abteilungen, aktive Jobs, nächste Aufgaben, blockierte Entscheidungen, Ressourcen | Ist-Daten, keine erfundenen Agentenaktivitäten |
+| Video-Auftrag | Song/Serie/Filter, Kreativ-/Export-/Formatprofil, Test/Produktion, Reuse, gewünschte Stückzahl, Policy | ein normaler Chat-/Panelauftrag erzeugt persistenten Job |
+| Live-Produktion | DAG, Rolle/Agent, Fortschritt, Native Job-ID, Statusalter, Checkpoint, Fehler, nächster Step | Chat schließen und wieder öffnen; korrekter Zustand bleibt |
+| Medienbibliothek | Suchfilter, Vorschaubild, Planet/Spezies, Alpha/Module, Version/Rechte/Bewertung, Herkunft | referenzierte statt duplizierte Medien, sichere Preview |
+| Qualitätsprüfung | Video-/Kontaktbogen-Vorschau, technischer Bericht, kreative Mängel, Rechte, Vergleich, Bewertung | technischer und kreativer Status separat sichtbar; Nutzerfeedback persistent |
+| Agenten & Akademie | Rollen, Fähigkeiten, Kompetenzstufe, Skills, Lehrer, aktuelle Aufgaben, Prüfstatus | echte Kompetenz-/Ausführungsbelege statt dekorative Liste |
+| Lernen/F&E | Fehlerbuch, Lernfall, Kandidaten, Vergleich/Baseline, Testergebnis, Freigabestatus, Rollback | Kandidat und aktive Version unterscheidbar |
+| Ressourcen/Betrieb | GPU/VRAM/RAM/CPU/Disk, Modelle, Lock, Queue, Defer-Gründe, kontrollierter Pause/Stop | keine falsche Freigabe bei Render, sichere Statusalter-Anzeige |
+| Portfolio/Berichte | fertige Videos/Songs, Abteilung, Durchlaufzeit, Reuse, Fehler-/Qualitätsstatistik | aus Registry/Journal berechnet, keine neuen Schattenstatistiken |
+
+Minimum P07: Auftragsdialog, persistente Queue/Live-Status, Ergebnisvorschau, Qualitätsbericht, Bewertung, kontrollierter Stop/Resume und klare Blocker. P08/G03: Organisation, Lern-/Akademieansicht, Seriensteuerung und aussagekräftige Statistiken. UI-Abnahme zusätzlich zur reinen OpenAPI-Toolverbindung. Der Eigentümer soll Produktionsprofile und Ziele festlegen können, ohne Lua-Parameter zu lernen.
+
+### 10.3 Autonomer Serienbetrieb (P08)
+
+Einmal freigegebene Serienpolicy definiert Songfilter, Stückzahl/Zeitraum, Formate, Stilprofile, erlaubte Ressourcen, Reuse, Qualitätsgrenzen und interne Ausgabe. Scheduler übernimmt nächste geeignete Songrevision selbstständig, kein Bestätigungsdialog nach jedem Lied. Job-Duplikate vermeiden; manuelle Stop-/Pause- und Ausnahmeliste. Bei blockiertem Job andere unabhängige Jobs fortführen. Dauerhafte Queue/Worker müssen bei Neustart wieder aufnehmen. Keine automatische Serienproduktion ohne klare Grenzen (Stückzahl, Speicherquota, Ressourcen-/Kostenbudget), keine unkontrollierte unendliche Schleife. Keine Veröffentlichung als Nebenwirkung der Produktion.
+
+## 11. Ressourcen, Speicher und Cache – gemeinsame Konzern-Dienste
+
+### 11.1 Ressourcenmanager und Betriebsprofile (P03)
+
+Ein Scheduler für Musik, Video und spätere Abteilungen. Die bekannte Zielhardware RTX 4090 und 32 GB RAM ist beim Inventar zu bestätigen, einschließlich Treiber, tatsächlicher VRAM-/RAM-Kapazität, Windows-Auslagerungsdatei, Datenträgertypen und freier Kapazität. Aufträge haben geschätzten und tatsächlich gemessenen Ressourcenbedarf. Acht logische parallele Aufträge bleiben ein Ziel; ein großer GPU-Job kann mehrere Kapazitätseinheiten belegen. Keine künstliche Parallelisierung eines gemeinsam genutzten Resolve-UI-Kontexts.
+
+| Profil (logische Namen) | Verwendung |
+|---|---|
+| `cpu_light` / `background` | Metadaten, Planung, Journal, kleine Registry-Arbeiten |
+| `cpu_heavy` | umfangreiche Analyse/CPU-Verarbeitung, begrenzt |
+| `gpu_light` / `gpu_heavy` | Vision, lokale Modelle, KI-Bild/Audio, nach gemessenem Speicherbedarf |
+| `gpu_exclusive` | besonders große Jobs; bestehendes `gpu_exklusiv`-Profil als Ausgangspunkt |
+| `resolve_read` / `resolve_write` | geprüfte Statusabfragen bzw. exklusive UI-/Projektmutation |
+| `resolve_render` / `resolve_tracking` | native Berechnung, Instanz und Gerätebudget reservieren |
+| `disk_heavy` | große Intermediate-/Cache-Dateien und Exporte |
+
+Die geplanten Profile sind Kombinationen von Ressourcenanforderungen, keine zweite Queue. Erfasse CPU/RAM, GPU/VRAM (z. B. vorhandene NVIDIA-Tools), I/O, freien Speicher pro physischem Datenträger, Prozess-/Modellzustände, Resolve-Cache und temporäre Daten, Pagefile-Wachstum. Warnung bei zunehmender Speicherkonkurrenz, keine Löschung der Auslagerungsdatei oder Systemcaches als automatische Maßnahme. Messwerte mit Zeitstempel und Qualität der Messung. Unbekannte Kapazität nicht als frei behandeln. Prioritäten, Aging und Fairness zwischen Musik/Video, keine dauerhafte Verdrängung kleiner Jobs. Messung von Last und reservierter Kapazität trennen; Belegung durch manuelle Prozesse mitberücksichtigen.
+
+Speicherprognose: für komprimierten Export ungefähr `bitrate_bits_s * duration_s / 8` plus Audio/Overhead, Sicherheitsfaktor (Startkandidat 1,2), Zwischenmodule, vorhandene Reservationen und erwarteter Cache. Für DNxHR/Sequenzen anhand Auflösung/FPS/Codec und realer Testgröße statt H.264-Schätzung rechnen. Mindestreserve und Cache-Quota pro physischem Datenträger konfigurieren; bei mehreren Roots auf F: Kapazität gemeinsam bilanzieren. Vorschlag 50 GB Reserve für große Video-Work-Volumes, 6 GB RAM/1 GB VRAM als Kandidaten aus V0.3 nur nach Baseline und Nutzerpolicy anpassen, keine starren nachweislosen Grenzwerte. Datenträgertyp und Leseschreibprofil zuerst feststellen; begrenzter Test in genehmigtem Work-Ordner (z. B. bis 256 MB), nicht dauernd Benchmarks während Produktion.
+
+### 11.2 Vorläufige physische Zuordnung – Entscheidung in P00
+
+V0.3 meldet folgende Pfade/Freikapazitäten aus dem lokalen Inventar von Claude Code. Sie wurden bei Erstellung dieses Dokuments nicht auf dem Windows-Rechner unabhängig geprüft. Erneut read-only verifizieren.
+
+| Zweck | Pfad / Vorschlag | Regel |
+|---|---|---|
+| APORIA-Quellbilder | `D:\Aporia_BauListe\Github\Aporia\Aporia\assets\bilder` | nur lesen, MediaPool-Verweise |
+| Musik-Master | `E:\Musik_master` | nur lesen, Lizenz je Asset |
+| Alte Testexporte | `D:\Aporia_BauListe` | Referenzen/Relink prüfen, keine automatische Verschiebung |
+| NEXUS-Kern | `E:\AI Programms\VERwaltungs_Zentrale\KI_Daten\NEXUS` | vorhandene DB/Module wiederverwenden |
+| Musikpipeline | `E:\AI Programms\Musik_Pipeline` | vorhandene Integration erhalten |
+| Video-Integrationscode | `E:\AI Programms\Davinci_resolve_pipeline` | Kandidat; vorhandene gleichwertige Struktur bevorzugen |
+| `VIDEO_MASTER_ROOT` | `F:\Video_master` | Vorschlag, F: laut V0.3 ca. 758 GB frei; Typ/Speed prüfen |
+| `WORK_ROOT` | `F:\NEXUS_Video_Work` | Vorschlag; eigener Arbeitsbereich je Job/Attempt |
+| P01-Sandbox | `F:\NEXUS_SANDBOX_P01` | Vorschlag, Zustimmung vor Anlegen |
+| Resolve Utility-Skripte | `%APPDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Scripts\Utility` | tatsächlichen Pfad prüfen; nur eigene geprüfte Skripte versioniert installieren |
+| Bridge-Mailbox | eigener restriktiver Runtime-/Work-Unterordner je Instanz/Sitzung | unabhängig vom Job; nur Host und autorisierte Bridge |
+
+Keine endgültige Laufwerkswahl nur aufgrund eines freien GB-Werts. C:/D:/E:/F:/G: können physisch anders zugeordnet sein. Resolve-eigene Cache-Clips-Location und Projektbibliothek vor Änderungen feststellen. Keine bestehenden System-/Medienpfade ohne Migrations- und Relink-Plan verändern. Physische Medienroots durch Eigentümer bestätigen, Konfiguration zentral speichern, keine hardcodierten Pfade in Skills oder Produktionsprofilen.
+
+### 11.3 Logische Ordnerstruktur und Datenspeicherung
+
+Masterplan §§12.2–12.6 maßgeblich; folgende Struktur zeigt die Umsetzung. Bestehende Ordner gleichwertig übernehmen, keine zweite Bibliothek neben dem Master.
+
+```text
+VIDEO_MASTER_ROOT/
+├── 00_Test_Renderings/
+├── 01_Fertige_Videos/
+├── 02_Vorberechnete_Szenen/
+├── 03_Kamerabewegungen/
+├── 04_Hintergruende/
+├── 05_Partikel/
+├── 06_Lichteffekte/
+├── 07_Uebergaenge/
+├── 08_Overlays/
+├── 09_Intros/
+├── 10_Outros/
+├── 11_Visualizer/
+├── 12_Titelanimationen/
+├── 13_Logoanimationen/
+├── 14_Transparente_Videos/
+├── 15_Zwischenrenderings/
+├── 16_Proxy_Medien/
+├── 17_Render_Cache/         # nur nach bestätigter Cache-Location / Policy
+├── 18_Render_Protokolle/
+└── 99_Quarantaene/
+
+WORK_ROOT/<job_id>/<attempt_id>/
+├── input.json
+├── analysis.json
+├── scene_plan.json
+├── checkpoints/
+├── logs/
+├── render_stage/
+├── validation.json
+└── result.json
+
+INTEGRATION_ROOT/
+├── docs/ contracts/ registry/ adapters/
+├── lua/{runtime,core,modules,tests}/
+├── controllers/ profiles/{production,render,creative,resources}/
+├── skills/ validation/ migrations/ journal/
+└── releases/               # geprüfte Runtime- und Modulversionen
+```
+
+Organisations-, Lern-, Rollen- und Policy-Daten logisch im vorhandenen NEXUS-Kern verwalten; falls entsprechende Verzeichnisse fehlen, nach P00 eine zentrale Ablage für `org`, `learning`, `policies`, `evidence` und `tests` bestimmen. Nicht unter jeder Produktionsstätte eine unabhängige Schule, DB und Queue anlegen. Registry und DB sind maßgeblich, JSON/Markdown dienen Schema, Manifest, Wissenspaket, Austausch und prüfbarem Export. Große Medien/Cache nicht in Git; keine Secrets, unbereinigten Fremdpfade oder personenbezogenen Debugdaten in veröffentlichte Repos.
+
+### 11.4 AssetRegistry, Versionen und Lebenszyklus
+
+Jedes Original bekommt stabile Asset-ID und Revision; jedes erzeugte Artefakt neue ID/Revision mit Herkunft, SHA-256, canonical path, Typ, technischen Eigenschaften, Zeitbasis, Rechte-, Qualitätsstatus, Quell-IDs/Hashes, Modulen, Profilen, Generatorversion, Native IDs (wo verfügbar), Parent-Job, Verwendung und Retention. Logische Kategorien/Tags statt physischer Kopien für jede Kategorie. Pfad oder sichtbarer Name allein ist keine Asset-ID. Originalhash bei Aufnahme/Änderungsverdacht verifizieren; für wichtige Reuse-/Releaseentscheidungen Inhaltsintegrität prüfen. Staging-Datei vollständig prüfen, dann atomar auf demselben Volume veröffentlichen (volumeübergreifend sichere Copy-Verify-Commit-Strategie), erst danach Registry-Status aktiv setzen; fehlende DB-/Dateiänderungen über Recovery abgleichen. Partial-Dateien nie freigeben. Versionsnamensschema gemäß Masterplan §12.5; keine ungewollte Überschreibung oder unregistrierte Medienverschiebung.
+
+Lebenszyklus: `STAGED` → `TECH_VALIDATED` → `REVIEW_PENDING` → `RELEASED_FOR_INTERNAL_REUSE` (falls zugelassen) bzw. separates Rechte-/öffentliches Release-Gate. `STALE`, `QUARANTINED`, `MISSING`, `REJECTED` bleiben differenziert. Freigegebene Bibliotheksmodule, Originale, aktive Job-Artefakte, referenzierte Zwischenmodule und Belege nie automatisch löschen. Cache-Quoten nur eigene regenerierbare, unreferenzierte Cache-Dateien nach überprüfter Ablauf-/Retention-Policy bereinigen; kein beliebiger `rm -r` und keine fremden Resolve-Caches. Erst Vorschau/Journal und bei genehmigter Policy tatsächliche Bereinigung. Verwaiste Dateien melden; sichere Reconcile- und Relink-Tests.
+
+### 11.5 Abhängigkeiten, Fingerprints und gezielte Invalidierung
+
+Gerichtete Artefakt-/Parameterabhängigkeiten in vorhandener DB: Quellmedium → Analyse/Segmentierung/Rohtracking → Szenenplan/Controller-Instanz → Integration/Zwischenmodul → Timeline → Render → technische QA → kreative/rechtliche QA. Nicht jeder Knoten hat alle Vorgänger; explizite Kanten gemäß tatsächlicher Nutzung. Fingerprint je Schritt aus Modul-/Schema-/Controller-/Profilversion, kanonischen Parametern, Eingangsrevisionen/Hashes, relevanter Laufzeit-/Resolve-/Modellrevision, Seed, Fonts/LUTs/anderen tatsächlichen Abhängigkeiten. Keine pauschale Aufnahme irrelevanter Versionsstände, die alles invalidieren. Reuse nur bei gleichem Fingerprint, existierendem gültigem Artefakt, kompatiblem Kontext und aktueller erforderlicher Freigabe. Unterschied zwischen veraltetem Artefakt und historischen korrekt erzeugten Versionen: alte Version behalten, neue Jobs verwenden neue Revision.
+
+| Test | Änderung | Neu | Reuse |
+|---|---|---|---|
+| T-DAG-01 | identischer Job | nichts, ggf. Integritätsprüfung | alle gültigen Schritte |
+| T-DAG-02 | Kamera-/Controllerparameter Szene 3 | nur betroffene Szene und Nachfolger | andere Szenen, Rohtracking |
+| T-DAG-03 | Quellbild geändert | abhängige Segmentierung/Rohtracking/Szene und Nachfolger | unabhängige Assets |
+| T-DAG-04 | neuer Song | Analyse, Zeitplan, zeitabhängige Szenen, Timeline, Export/QA | zeitunabhängige Module |
+| T-DAG-05 | nur Exportcodec/-bitrate | Export/QA | Timeline, Szenen |
+| T-DAG-06 | Datei fehlt/korrupt | gezielte Regeneration nach Reconcile | nicht betroffene Schritte |
+| T-DAG-07 | Trackingparameter geändert | Rohtracking und Nachfolger | unabhängige Segmentierung/Quellen |
+| T-DAG-08 | nur Tracking-Korrektur | Korrektur/Integration und Nachfolger | Rohtracking |
+| T-DAG-09 | QA-Regel/-Modul verbessert | relevante QA erneut | unveränderte Renderdatei |
+| T-DAG-10 | Bewertung geändert | zukünftige Auswahlrevision | abgeschlossene Produktion |
+| T-DAG-11 | Font/LUT/Seed/Modell geändert | nur tatsächliche abhängige Generierungs-/Gestaltungsschritte | unabhängige Stufen |
+| T-DAG-12 | Zielauflösung/FPS geändert | Timebase/Framing und abhängige Module/Export | formatunabhängige Quellen/Rohdaten |
+
+Performance-Abnahme T-PERF: gleiche repräsentative Szene (z. B. 3D+Parallax oder Partikel), gleiche Ausgabeparameter; Live, Render-Cache und hochwertig vorberechnetes Modul getrennt messen. Warm-/Cold-Cache, mindestens mehrere vergleichbare Läufe, Peak RAM/VRAM, Render-/Walltime, Diskverbrauch, Reuse-Zeit und technische/visuelle Gleichwertigkeit. Keine pauschale Behauptung bestimmter FPS-Ersparnis. Entscheidung anhand Anzahl erwarteter Wiederverwendungen und Qualitätsanforderung, nicht Cache pauschal aktivieren. Vorberechnung kann bei einmaliger Nutzung teurer sein.
+
+## 12. Qualitätsmanagement, Veröffentlichungsgrenze und Reporting
+
+### 12.1 Unabhängige technische QA (P04)
+
+Vorhandenes `qualitaet.video_pruefen` und QV01–07 laut V0.3 prüfen und erweitern; keine doppelte Validator-Pipeline. Masterplan §18.1 verbindlich. Technische Abnahme nutzt ffprobe/FFmpeg oder bereits bewährte Werkzeuge, ohne Native Complete als Dateiprüfung zu verwechseln.
+
+| Prüfgruppe | Soll-Nachweis |
+|---|---|
+| Identität/Datei | erwarteter reservierter Pfad, Existenz, stabil/komplett, Dateihash, keine Verwechslung |
+| Struktur | Container, Video-/Audiostreams, Codec, Auflösung, FPS/Timebase, erwartete Dauer/Framezahl |
+| Decode | vollständiger Decode ohne unerwartete Fehler/fehlende Frames, keine ungewollten schwarzen Bereiche |
+| Audio | gewünschter Stream, Dauer, Lautheit/True Peak gemäß Profil, keine unerwünschte Stille/Clipping, A/V-Synchronität |
+| Alpha | echte Transparenz einschließlich Testüberlagerung/Alpha-Pixelprüfung, keine schwarzen Farbsäume; nur bei Alpha-Profil |
+| Schnitt/Framing | keine unerwünschten Lücken, Streckung, falscher Ausschnitt oder kleine 3D-Fläche, erwartete Text-Safe-Area |
+| Wiederverwendung | Datei/Graph/Profil kompatibel, editierbare Ursprungsdaten erhalten, Registry/Media-ID und Import ohne Duplikat |
+
+Blackdetect, Silence- und Loudness-Schwellen pro Profil; beabsichtigte Fade-Bereiche nicht automatisch als Fehler werten. Codec-/Pixelprüfung allein ersetzt keine visuelle Prüfung. Fehlerhafte Datei als `QUARANTINED`/Mangel registrieren, ggf. nur den betroffenen Schritt reparieren. QA-Status nicht als Jobstatus der nativen Berechnung missbrauchen.
+
+### 12.2 Kreative und semantische Prüfung
+
+Kreativprüfer erhält Auftrag, Songabschnitte, Storyboard, Asset-/Dossierbezug, Kontaktbogen/Videoausschnitte und Timingdaten. Bewertet dramaturgische Entwicklung, Motivtreue, abwechslungsreiche Bildwahl, Musikbezug, Bildqualität, Lesbarkeit, Schnittfluss, Farb-/Lichtkonsistenz, gezielte statt willkürlicher Effekte. Prüfer sieht auch problematische Frames, nicht nur schöne ausgewählte Vorschaubilder. Bei Unsicherheit oder unzureichendem Vision-Modell `HUMAN_REVIEW_REQUIRED`; kein automatischer kreativer Erfolg ohne passende Belege. Reparaturplan mit exaktem Scene-ID/Timecode/Mangel/empfohlener Änderung, maximal begrenzte Iterationen. Der ausführende Regisseur/Operator kann seine eigene Arbeit nicht als endgültig freigegeben markieren.
+
+### 12.3 Rechte, Veröffentlichung und wirtschaftliche Verwertung (P09)
+
+Song-, Bild-, Dossier-, Schrift-, Stock- und Effekt-Lizenz/Quelle separat erfassen. Historischer Song aus Musik-Master war nur technischer Test, nicht automatisch zur Veröffentlichung berechtigt. Eigenproduktion ebenfalls auf verwendete Samples, Stimmen, Modell-/Asset-Lizenzen prüfen. Stufen `TECH_VALIDATED`, `CREATIVE_APPROVED`, `RIGHTS_CLEARED`, `RELEASE_APPROVED` unabhängig. Rechte-/Sicherheitsgate hart, niemals mit Rating verrechnen. Veröffentlichung erst nach expliziter Freigabe oder später separat genehmigter Release-Policy; unbekannte Rechte → gesperrt. Kein ungefragtes Hochladen auf YouTube/Website, keine Käufe, keine künstliche Reichweiten-/Streaming-Manipulation. P09 liefert fertiges Veröffentlichungspaket (Video/Audio, Metadaten, Titel/Beschreibung, Cover-/Vorschau, Rechtebericht, Profil), nicht automatisch einen veröffentlichten Beitrag.
+
+### 12.4 Konzernkennzahlen und Verbesserungsberichte
+
+Aus bestehenden Registry/Job-/Lernjournalen ableiten: Durchlaufzeit je Job/Abteilung, Queue-Wartezeit, technische Erstabnahme, kreative Bewertung, Retry-/Fehlerrate je Modulversion, Reuse-/Cache-Treffer, Peakressourcen und Diskverbrauch, Lernkandidaten (angenommen/abgelehnt/revertiert), Kompetenznachweise, freigegebene vs. blockierte Artefakte. Keine rein quantitätsbasierte Belohnung. Baseline zuerst erfassen, Zielwerte später festlegen. Wochen-/Produktionsberichte sind aus realen Daten zu erzeugen, nicht aus Agenten-Selbstauskünften. Wirtschaftliches Controlling zunächst intern (Produktionszeit, Aufwand, tatsächlich freigegebene Ausgaben); externe Vermarktung P09 separat.
+
+## 13. Sicherheit und Wiederanlauf der gesamten Organisation
+
+- Produktions-, Entwicklungs- und Testmodus werden serverseitig getrennt; projekt-/datei-/toolgebundene Rechte und getrennte Write-Roots. Ein Resolve-Sandbox-Projekt ist keine echte OS-Sandbox. Keine beliebige Codeausführung auf Produktionshost unter dem Vorwand des Lernens.
+- Tool-Scope nach authentifizierter Rolle und Job; Agenten erhalten nur benötigte Daten. Rollen-/Kompetenzänderungen sind auditierbar, keine Selbstbeförderung. Prompt Injection durch Medien-/Dokumentinhalte und fremde Skilltexte testen.
+- Backups vor Schema-/Runtime-/Konfigurationsänderungen; Restore in Testumgebung tatsächlich durchführen. Versions-/Manifest-Hashes, signierte oder vertrauenswürdig verwaltete Releases je bestehender Infrastruktur; keine produktive Mutation durch Kandidatenagenten.
+- Programm-/Worker-Lifecycle in zentralem Service-Manager (vorhandenen Autostart/Autostopp prüfen); kein eigener unkoordinierter Dienst pro Rolle. Nach Ausfall offene Jobs, Artefakte und Locks reconciliieren. Bei nicht erreichbarer Anwendung `BLOCKED/DEFERRED`, nicht Erfolg simulieren.
+- Kontrollierter Pause/Stop auf drei Ebenen: neuer Job gesperrt, laufende Schritte abgeschlossen/gezielt abgebrochen, Dienst/Anwendung nur bei sicherem Zustand beenden. Musikpipeline und manuelle Nutzerprogramme nicht ungefragt stoppen.
+- API nur autorisiert lokal/isoliert, Secrets nicht in Chat/Logs, minimale Logs und Retention. Kein externer Zugriff oder Cloud-Transfer ohne entsprechende Policy. Regelverletzungen als echte Sicherheits-/Qualitätsfälle behandeln, nicht durch hohen Nutzen wegwägen.
+- Sicherer Betriebsmodus als Fallback: nur read-only Status und unabhängig planbare Steps; manuelle Bridge klar als Teilautonomie anzeigen. Bei Upgrade von Resolve/OpenWebUI/Python/FFmpeg/Modell/Treiber die betroffenen Capability-/Regressionstests wiederholen; bis dahin alte Freigabe nicht ungeprüft übertragen.
+
+## 14. Verbindlicher Test- und Abnahmekatalog
+
+Historische Einzeltests bleiben in Masterplan V2.0 §10 und Register V1.2. Nicht alle manuell wiederholen. Überführe sie in Regression-Fixtures; fehlende Einzelbelege kennzeichnen. Jeder neue Test: ID, Umgebung/Version, Mode, Eingaben, erwartetes Ergebnis, tatsächlicher Wert, Zeit, Beleg, Nebenwirkung, Cleanup/Rollback, Status, unabhängiger Prüfer. Keine produktiven Daten in P01-Tests. Kritische Fehler blockieren das zugehörige Gate; andere unabhängige Aufgaben weiter.
+
+### 14.1 P00/G00 Inventar und Schutz
+
+| Test-ID | Abnahme |
+|---|---|
+| T-INV-01 | Inventar vorhandener NEXUS-Dateien/DB-Schemata/Tools/Rollen/Schule/Skills/Scheduler/UI und Resolve-/FFmpeg-/Python-/Ollama-Versionen; Git/Backup/Start-/Stop-Pfade; keine Mutation |
+| T-INV-02 | fünf Master-Timelines, Settings, Spur-/Binvertrag und 11.708 Medienstand read-only erfassen; historische Artefakte/Fundorte und Abweichungen dokumentieren |
+| T-INV-03 | Quell-/Work-/Master-/Cache-Roots, Datenträgertypen und realer freier Speicher; Eigentümerentscheidung; keine neue redundante Bibliothek |
+| T-INV-04 | DB-/Runtime-/Musikpipeline-Backup und Restore-Konzept; Migration nur auf Kopie verifizieren |
+| T-ORG-01 | alle bestehenden Rollen/Abteilungen/Services auf SSOT mappen, keine doppelten Agentenidentitäten |
+
+### 14.2 P01-A: Kanal-Machbarkeit (zuerst minimal, anschließend Belastung)
+
+| Test-ID | Abnahme |
+|---|---|
+| T-CAP-01 | Utility-Skript startet in Sandbox und liefert sichtbaren eindeutigen Beleg, z. B. Testmarker/-bin |
+| T-CAP-02 | Globals/BMD/Fusion-Funktionsinventar Menü-Host vs. Konsole; Unterschiede dokumentieren |
+| T-CAP-03 | Verfügbarkeit/Persistenz `SetPrefs`, `SavePrefs`, `SetData`, `loadfile` getrennt; Fremdberichte lokal bestätigen/widerlegen |
+| T-CAP-04 | kurzer Polling-/Lifecycle-Test (bis 60 s); UI bedienbar, Stop zuverlässig, Latenz/Last messbar |
+| T-IN-01 | geordnete Ordnerstücke 100 B, 2 KB, bis zur gemessenen Kanalgrenze inkl. UTF-8/Umlauten; bytegenau, fehlende/doppelte/falsche Stücke abgelehnt |
+| T-IN-02 | sichere verzögerte Bereinigung eigener Auftragsordner; Editorwechsel/Reconcile ohne Absturz (bekannten Absturz nicht absichtlich auf Produktivprojekt provozieren) |
+| T-SD-01 | `fu:SetData` Menü-Host/Konsole; Live-Antwort während Resolve läuft, 20 Wiederholungen ohne Verlust; tatsächliche Latenz protokolliert |
+| T-SD-02 | Rückgabepayloads 1/16/64 KB hex bzw. schrittweise sichere Größenserie; Grenzen und Prefs-Integrität prüfen; bei Fehler abbrechen und Limit reduzieren |
+| T-SD-03 | Teil-Lesezustand, Integritäts-/Endmarker-/ID-Prüfung, Wiederholung; nach erfolgreichem Kleinsttest längerer 300-Roundtrip-Soak ohne hängende Anfragen als vorgeschlagener Abnahmewert |
+| T-SD-04 | sauberer Neustart, alte Session-/Antwortwerte ignoriert |
+| T-CH-SIG | Signalflag wird erkannt, gemessene Polling-/CPU-/Disk-Last akzeptabel |
+| T-CH-IN-1/2/3 | nur bei Bedarf: Comp-, Schnittdatei-, UI-/Paste-Kandidaten; valide Daten/Unicode, tatsächlicher Input und Nebenwirkungen |
+| T-CH-OUT-1/2/3 | nur bei Bedarf: Comp-/Metadaten-/Timeline-Export; Datei entsteht live, vollständige Antwort |
+| T-UIA-01..04 | Fenster/PID korrekt; Menüstart; Konsole und Endmarker lesen; falscher Fokus/Modal/DPI/verschobenes Fenster/Clipboard sicher behandeln |
+| T-CONSOLE-LIMIT | Byte-Serie aus §7.3, keine Mutation; tatsächliche Obergrenze des verwendeten Transportwegs dokumentieren |
+
+Praktische Stop-Regel: erst kleiner harmloser Test, dann Wiederholungen und Lasttests. Keine komplette Bridge programmieren, wenn die kleinste Rückmeldung schon nicht zuverlässig funktioniert. Bei lokalem Fehlschlag Alternativen testen, Ergebnis BLOCKED_LOCAL oder Teilautonomie mit Beleg. Externe Berichte nicht als bestandene Tests zählen.
+
+### 14.3 P01-B: Roundtrip, Autonomie und Negativtests (hartes Gate)
+
+| Test-ID | Erwartung |
+|---|---|
+| T-RT-01 | ping mit korrekter Sitzungs-/Korrelations-ID und Endmarker |
+| T-RT-02 | Version/Projekt/Seite als Readback, tatsächlicher Editorwechsel verifiziert |
+| T-RT-03 | isolierten Marker einmal setzen und unabhängig zurücklesen |
+| T-RT-04 | falsches Projekt/Timeline/Clip → CTX-Fehler, keine Mutation |
+| T-RT-05 | falsche ID/fehlende Endmarke → TRANSPORT_INCOMPLETE, keine blinde Wiederholung |
+| T-RT-06 | gleicher Idempotenzschlüssel → kein doppelter Marker |
+| T-RT-07 | Render/Tracking/Playback busy → DEFERRED; sicherer Status; fremde Aktion bleibt unangetastet |
+| T-RT-08 | unerwarteter Modal-Dialog → sichere Erkennung, Timeout und Reconcile, kein blindes Klicken |
+| T-RT-09 | verlorenes ACK und verlorenes Result bei eigener Testmutation → DELIVERY_UNKNOWN/Reconcile, keine Duplikate |
+| T-RT-10 | zwei konkurrierende Hosts/Anfragen → Transportlock schützt Antwortzuordnung |
+| T-START-01 | Resolve vom Host starten; Bereitschaft durch echte Antwort |
+| T-START-02 | kontrollierter Neustart mit offenem Testjob; neue Session, Recovery, keine Duplikate |
+| T-START-03 | Bridge nach Neustart ohne manuellen Klick starten; zweiter Start keine Zombie-Sitzung |
+| T-START-04 | hängender Test-Worker/Lease abgelaufen → Ressource UNKNOWN bis geprüft; kein unkontrolliertes Kill |
+| T-START-05 | kontrolliert speichern/stoppen/schließen; tatsächliches Prozessende, fremde Anwendung bleibt unangetastet |
+| T-PLAY-01 | laufende/gestoppte Vorschau in Fusion und relevantem Edit-Kontext unterscheiden oder sichere zulässige Alternative nachweisen |
+| T-SEC-01 | Aktion außerhalb Allowlist/Modulversion unbekannt → abgelehnt |
+| T-SEC-02 | Liedtitel mit `]]`, Quotes, Script-Text → ausschließlich Daten |
+| T-SEC-03 | Pfadtraversal, Junction/UNC außerhalb Root, überschreibbarer Import → abgelehnt |
+| T-SEC-04 | Entwicklungsaktion im Produktionsmodus → CTX_MODE_MISMATCH |
+| T-SEC-05 | nicht freigegebene Comp mit Script/Expression oder unzulässiger Graph-Struktur → abgelehnt |
+| T-SEC-06 | alte Session, falsches Token/Deadline, fremder API-Client → abgelehnt |
+
+**P01 vollständig bestanden:** zulässiger interner/UI-Transport, Roundtrip-T-RT-01..10 dreimal hintereinander als vorgeschlagene Mindestabnahme, T-START-01..05, relevante Playback-/Kontext- und Sicherheitstests, kein Copy/Paste und kein manueller Bridge-Neustart. Kanalgrenzen/Fehlerzustände belegt. Ein erfolgreicher Menü-Klick oder Ping allein ist nur P01-A-Teilerfolg. P01-B darf im Sandbox-Adapter eine minimale persistente Intent-/Result-Schicht für Tests verwenden; produktiver gemeinsamer Job-Scheduler folgt P03. Sicherheitsbasis vor Roundtrip-Mutation implementieren, nicht erst nach dem Gate.
+
+### 14.4 P02–P06: Runtime, Scheduler, Bibliothek, Zeitbasis und Gestaltung
+
+| Test-ID | Erwartung |
+|---|---|
+| REG-ALL / REG-FUS / REG-TRK / REG-REN / REG-MED | Masterplan §10 und F01–F18 als automatisierte Regression; relevante historische Parameter und Fehler reproduzieren; keine pauschale Freigabe |
+| T-RUNTIME-01 | installierte geprüfte Runtime meldet richtige Build-ID, vollständige Modulaktion, Größe/Reload-Grenze; nach Update Rollback der alten Version nachweisbar |
+| T-CTRL-01..03 | Controller bleibt nach Neustart, Migration sicher, fehlendes Modul einmal installiert, zweiter Lauf nur Parameter |
+| T-TIME-01..06 | Zeitbasisfälle gemäß §8.3, präzise FPS-/Spannen-/Audio-/Overlap-/Master-Abnahme |
+| T-JOB-01 | zwei unabhängige Jobs, korrekte Zuständigkeit/Queue |
+| T-JOB-02 | Render läuft und unabhängige Analyse läuft weiter |
+| T-JOB-03 | verlorene Antwort nach AddRenderJob → Reconcile, kein Doppeljob |
+| T-JOB-04 | Neustart mitten im DAG → nur fehlender Step erneut; Lease nicht blind freigeben |
+| T-JOB-05 | belegter Writer → DEFERRED, kein unkontrollierter Zugriff |
+| T-RES-01..07 | plausible CPU/RAM, GPU/VRAM, Disk, Prognose/Reserve, Cache-Quota, Schutz registrierter Assets, verwaiste Dateien |
+| T-DAG-01..12 / T-PERF | Invalidierung und Reuse gemäß §11.5; tatsächlicher Leistungsvergleich |
+| T-QA-01 | 10-s-A/V, HQX, Alpha, falsche Dauer/Codec/fehlendes Audio/korruptes Artefakt; korrekte Annahme bzw. Ablehnung |
+| T-QA-02 | wiederimportiertes Modul in neuer Timeline, Alpha auf anderem Hintergrund, keine doppelte Registry-Referenz |
+| T-QA-03 | technische Prüfung erfolgreich, aber absichtlich schlechte Bildkomposition → kreative Freigabe verweigert |
+| T-MUS-01 | echte Musik-API-Analyse und Phrasen-/Beat-Marker, Konfidenz/Fallback, mindestens drei nachvollziehbar passende Schnitte bei geeignetem Song |
+| T-KREA-01/02 | horizontales FHD und vertikales FHD, 30 fps Master, gute Bildfüllung und lesbare Titel; unabhängige Bewertung |
+| T-SEG-01/02 | Pflanze + bewegte Figur: konturgenauer Alpha-Cutout, Matting, mehrere Masken, Tracking/Correction separat, zwei Zielhintergründe |
+| T-SEG-03 | Rohtracking nach Neustart wiederverwenden; Änderung der Korrektur/Integration verändert Rohdaten nicht |
+
+### 14.5 P07: autonomer Vertical Slice (nicht nur Lua-Demo)
+
+Masterplan §20.2 Referenz: 21-sekündiges cinematisches APORIA-Video über Orvaya, vier passende unterschiedliche Bilder, fünf Szenen, eigener eindeutig intern zulässiger Song/Ausschnitt, Kamerafahrten, Titel, Übergänge, vorhandenes hochwertiges 3D-Modul und transparentes Overlay. Effekte nur wenn sinnvoll. Anschließend vollständiger Song als zusätzlicher Praxistest; 16:9/9:16-Profilfälle aus P05. Die frühere manuell gestartete 24-fps-Demo ist Referenz, keine autonome Abnahme.
+
+| ID | Abnahme |
+|---|---|
+| T-VS-01 | normaler Auftrag im OpenWebUI-Chat oder Panel → persistenter Job, Planer/Fachrollen, kein Nutzer-Copy/Paste |
+| T-VS-02 | Material und Analyse korrekt, Song-/Asset-Revisionen und Regie-/Schnittplan gespeichert |
+| T-VS-03 | Staging-Timeline korrekt, Masters/Quellen unverändert, passende Dauer, Controller/Reuse statt Neuaufbau |
+| T-VS-04 | eindeutiger Native Renderjob, Outputpfad, unabhängige Arbeit läuft; kein unerwarteter Bestätigungsstopp |
+| T-VS-05 | vollständiger Decode, Zeitbasis, A/V, visuelle Qualität, Rechte-Teststatus, Asset-ID/Hash und Vorschau |
+| T-VS-06 | identischer Wiederholauftrag nutzt gültige Ergebnisse, keine Duplikate; gezielt geänderte Szene wird neu berechnet |
+| T-VS-07 | kontrollierter Fehler z. B. ungültiger Renderparameter → eindeutiger Fehler, nur betroffener Schritt repariert |
+| T-VS-08 | Chat schließen/OpenWebUI neu verbinden → Jobstatus/Ergebnis korrekt, kein verlorener Auftrag |
+| T-VS-09 | Nutzer kann Vorschau bewerten, Fehler sehen, pausieren/fortsetzen; keine Veröffentlichung als Nebenwirkung |
+
+P07 erst freigeben, wenn P01–P05 für Basisscope bestanden sind, keine kritische Sicherheits-/Integritätslücke offen ist und alle neun VS-Nachweise vorliegen. P06 bleibt Voraussetzung für entsprechende Freistellungsprofile, kein Blocker für einfache Musikvideos.
+
+### 14.6 G01/G02/G03 und P08: Organisations- und Lern-Vertical-Slice
+
+| ID | Erwartung |
+|---|---|
+| T-ORG-02 | Unternehmensauftrag wird der richtigen Abteilung und erlaubten Rolle zugeteilt; inaktive Abteilung/fehlende Kompetenz sauber blockiert |
+| T-ORG-03 | Disposition/Operator/Prüfer/Lehrer besitzen getrennte Werkzeuge und können eigene Ausgabe nicht selbst freigeben |
+| T-ORG-04 | zwei Abteilungen nutzen denselben Scheduler/Registry; keine zweite DB/Queue, reproduzierbarer Abteilungsbericht |
+| T-EVENT-01 | validiertes Musik-Ready-Ereignis → genau ein autorisierter Videoauftrag; doppelte Eventzustellung kein Duplikat |
+| T-EVENT-02 | Musikdatei unvollständig, falsche Revision oder fehlende Rechte → kein unzulässiger Video-/Releasejob |
+| T-EVENT-03 | Neustart zwischen Songfreigabe und Videoenqueue → Outbox/Reconcile liefert genau einen fachlichen Auftrag |
+| T-SER-01 | mindestens drei geeignete Songs in begrenzter Serie, davon ein kontrollierter Fehler; übrige Jobs laufen ohne Einzelbestätigung weiter |
+| T-SER-02 | Pause/Stop/Resume, Speicher-/Ressourcenlimit und Musik-GPU-Konflikt korrekt behandelt |
+| T-SER-03 | Kapazitätsziel von acht logischen Jobs im kontrollierten Test prüfen; native Resolve-Writes bleiben serialisiert, kein OOM oder falscher Erfolg |
+| L01–L07 | Lernabnahme nach §6.6; realer Folgejob nutzt geprüfte Verbesserung und keine Regression |
+| T-UI-ORG | zentrale Übersicht, tatsächliche Rollen/Jobs, Akademie/Lernfälle, Vorschauen/Rating und Ressourcen aus persistenter Quelle |
+
+Erste konkrete Lernabnahme: Nutzer bewertet das Orvaya-Video und benennt z. B. zu kleine Bildfläche oder zu hektischen Schnitt. Lehrer erstellt passenden Kandidaten, unabhängiger Prüfer vergleicht Baseline/Kandidat auf Referenz- und Holdout-Fall. Freigegebene Änderung wird nur bei betroffenen Folgeproduktionen angewandt. Zweiter Auftrag zeigt nachvollziehbar bessere Zielkennzahl und protokollierte Skill-/Profilversion. Kein Wiederholen aller Szenen, wenn nur Framing betroffen. Das ist der Nachweis eines selbstlernenden Systems, nicht nur das Vorhandensein einer Bewertungsfunktion.
+
+## 15. Konsolidierte Roadmap – technische Gates und Konzern-Aufbau
+
+Die P00–P09-Nummerierung des Masterplans bleibt. Neue G-Gates sind Organisationslieferungen, keine Ersatz-Gates. Abhängigkeiten bestimmen Umsetzung; P02-Basis wird vor produktivem P03 benötigt, nicht erst danach. Sichere minimale Test-Dispatcher/Journal-Funktionen gehören zu P01, ohne schon einen zweiten Scheduler zu bauen.
+
+| Reihenfolge | Gate / Arbeitspaket | Lieferung | Abhängigkeit / Abnahme | Rückrollweg |
+|---|---|---|---|---|
+| 1 | P00 + G00 | Inventar, Delta, Root-/Policy-Entscheidungen, Register-/Belegmapping, Organisationsübersicht | read-only; T-INV, T-ORG-01 | keine Mutation |
+| 2A | P01-A | minimaler Hin-/Rückkanal, Capability-/Startprüfung, Sicherheitsbasis | P00 freigegebene Sandbox; kleinster Roundtrip zuerst | eigenes Testskript entfernen/archivieren, Sandbox/Testdaten isoliert |
+| 2B | G01/G02 Vorbereitung | Organisations-, Rollen-, Lern-/Event-Schemas, bestehende Komponenten mappen, Testfixtures | P00; nur unabhängig/isoliert, keine Produktivmigration vor Gates | Testkopie/Schema-Kandidat zurück |
+| 3 | P01-B | austauschbarer Adapter, sicherer Roundtrip, Auto-Start/Stop/Reconnect, Negativtests | P01-A; T-RT, T-START, T-PLAY, T-SEC | Adapter-/Bridge-Version zurück, sichere Teilautonomie |
+| 4 | P02-Basis | RuntimeBuilder, Core Context/Timebase/Media/Timeline/Fusion/Controller/Render, Registernachweise | P01-B; relevante Regression und Controller-Neustart | vorige Runtime/Module, Staging |
+| 5 | P03 + G01 | vorhandene DB/Scheduler erweitern, Job/DAG/Locks/Recovery, Organisations-/Policy-Register | P02-Basis, getestete DB-Migration; T-JOB/T-RES/T-ORG | konsistentes Backup/Downmigration, Journal erhalten |
+| 6 | P02 erweitert / P04 | übrige geprüfte Module, AssetRegistry, unabhängige QA, Cache-Invalidierung | P02/P03; REG, T-DAG/T-QA/T-PERF | Modulversion zurück, Artefakte nicht freigeben |
+| 7 | OpenWebUI-Pilot | authentifizierte Video-API, Rollenprofile, Chat → Job → Status, erstes Panel | P01–P03-Basis; Tool-/Rollen-/Restart-Test | Tool-Eintrag deaktivieren, Musik unverändert |
+| 8 | P05 | echte Musikanalyse, Szenenplanung, Framing, Zeitbasis, Formate | P02/P04; T-MUS/T-TIME/T-KREA | Profilversion/Plan zurück |
+| 9 parallel | P06 | Objekt-/Videofreistellung, Matting, Tracking, Alpha-Reuse | P02/P04; T-SEG; keine Blockade von Basisscope P07 | Profil/Asset sperren, Rohdaten erhalten |
+| 10 | P07 | autonomer Musikvideo-Vertical-Slice, UI-Mindestumfang, technische/kreative/rights Review | P01–05, T-VS-01..09 | Job/Staging behalten, nicht freigeben |
+| 11 | G02 abschließen / P08 / G03 | abteilungsübergreifende Ereignisse, begrenzte Serie, Akademie und echter Lernzyklus | P07; T-EVENT/T-SER/L01..07/T-UI-ORG | Event-Policy pausieren, Kandidat zurück, Musik unverändert |
+| 12 | P09 | Veröffentlichungspaket, Freigabe und kontrollierte wirtschaftliche Verwertung | P07/P08, profilabhängige Rechte/Qualitätsgates | Release sperren; keine automatische Veröffentlichung |
+
+**Engpassregel:** Bei P01-Blockade nur zulässige Alternativen und isolierte Organisations-/Wissens-/Planungsarbeiten weiterführen. Nicht einfach so tun, als sei die Video-API einsatzbereit. Die Organisations-Foundation soll auch mit einer manuell gestarteten Test-Bridge vorbereitet werden können, doch vollständige Autonomie bleibt gesperrt. Keine großen neuen Abteilungen implementieren, bevor Musik und Video als erster Verbund tatsächlich funktionieren.
+
+## 16. Abgleich und Traceability gegenüber Masterplan V2.0
+
+Die folgende Matrix ordnet alle Hauptkapitel und die bisher benannten AP-Gruppen des Masterplans zu. Sie ist eine **Planabdeckungsprüfung**, kein Nachweis bereits installierter Funktionen. Die feinere maschinenlesbare Matrix wird aus dem bestehenden Register migriert; jede historische Einzel-ID bleibt erhalten. Bei Implementierung muss jede Zeile tatsächlichen Modul-/Testnachweis, Beleg, Umgebung, Status und Rollback erhalten. Bisher nicht getestete Anforderungen werden nicht durch Gruppierung als erledigt markiert.
+
+| Masterplan V2.0 | V0.4 Abschnitt / Gate | Nachweis/Erweiterung |
+|---|---|---|
+| §1 Auftrag/Ziele, §2 Redline | §§0–1, 13–17 | unverändert, operative Entscheidungsrechte, Budget-/Originalschutz |
+| §3 Organisation / ORG01–02 | §§2–3, 6, 14.6; G00–G03 | jetzt ausführbarer Organisationsstart, Rollen-/Serviceverträge, Lern- und Abteilungs-Gates |
+| §4 Foundation/Kanal/Konsolengrenze | §§7–8; P00/P01 | separate Kanal- und Runtime-Tests, keine pauschale 6-KB-Dateigrenze |
+| §5 Projekt/Master/Spuren / AP01–02 | §9.3; T-INV-02, REG-MED, T-TIME | alle fünf Master geschützt, tatsächlicher Spurvertrag aus Original |
+| §6 Medien / AP03.01–04 | §§9.2, 11.4; P04 | verknüpfte Bilder, Registry, Kategorien/Quarantäne, Rechte/Hash/Reimport |
+| §7 Musik/Verwertung / MUS01–02, VER01–02 | §§4.2, 9.2, 10.3, 12; P05/P08/P09 | echte Musik→Video-Übergabe, Serie, kein ungeprüfter Release |
+| §8 prozedurale Module / AP04–08, AP12–14 | §§8–9; P02, REG | alle Modulgruppen erhalten, Controller-First, nicht jede Variante Pflicht für P07 |
+| §9 Aufträge/Schnitt | §§3–5, 9–10; P03/P05 | WorkOrder/DAG, Native Status, Planvalidierung, persistenter Runner |
+| §10.2 Projekt/Timeline / AP03.05.01–11 und AP03.05b | §§8.1/8.3, 9.3; REG, T-TIME | Readback, Standbilddauer/FPS/Audio/Nesting, IDs/Marker |
+| §10.3 Fusion/Controller / AP03.05.12–27 | §8; P02, REG-FUS, T-CTRL | Controller-Lifecycle, RuntimeBuilder, Editor-Kontext, Effekte und Parameter |
+| §10.4 Render / AP03.05.28–28.3 | §§5, 9.5, 12; T-JOB-03, REG-REN | Preset-Falle, Queue-Dialog, nicht blockierender Start, Wiederimport, Recovery |
+| §10.4 Cache/Alpha / AP03.05.29–29.2a | §§9.5, 11; P03/P04 | HQX, Alpha, Registrierung, Reuse, getrennte Cache-/Assetverwaltung |
+| §10.5 Tracking/Freistellung / AP03.05.29.2b–2h.2a | §§8.1, 9.4; P02/P06, REG-TRK | Point/Planar, Matrix/Korrektur, Viewer, Masken-/Konturtests |
+| offene AP03.05.29.2h.3, .2i–m, .2k | §9.4; P06/T-SEG | komplexe Konturen, Matting, KI-Segmentierung, Alpha-Integration, Farbe/Licht; noch offen |
+| AP03.05.29.3 Invalidierung | §11.5; T-DAG-01..12 | konkreter Abhängigkeitsgraph, QA separat |
+| AP03.05.30 Ressourcen | §§5, 11; T-RES, T-PERF | zentrale Ressourcen mit Locks/Lease-Recovery und Quoten |
+| §10.6 / AP03.05.31–31.4 / AP03.06 Transport | §7, §14.2–3; P01 | Auto-Start/Bridge/Console/Readback/Stop, Alternative, harter Roundtrip |
+| AP03.05.32 QA | §12; T-QA | technische, kreative, Rechte, persistente unabhängige Prüfer |
+| AP03.05.33 Audioanalyse | §9.2; T-MUS | echter Songbezug, Konfidenz, Phrasen und Timing |
+| AP03.05.34 Recovery | §§4–5, 13; T-JOB | unbekannter Zustandsabgleich, persistente ACK/Result, keine Doppelrender |
+| AP03.05.35–36 Modulbibliothek/Profile | §8; T-RUNTIME/T-CTRL | versionierte geprüfte Runtime/Controller/Profiles, Neustart |
+| AP03.05.37, AP15–16 / §10.7 VS | §§10, 14.5; P07 | manuelle Demo wird echter OpenWebUI-Auftrag inkl. QA/Registry/UI |
+| §10.8 Fehler F01–F18 | §§7–9, 14.4; REG-ALL | alle historischen Fehler erhalten; neue Transport-/Recovery-Fälle ergänzen |
+| §11 Zielarchitektur | §§2–8 | Verantwortlichkeiten bleiben, neue zentrale Verträge; keine unnötigen Managerklassen |
+| §12 Pfade/IDs/Versionen | §11 | Vorschlag F:, Entscheidung offen; Dateilebenszyklus, Registry-SSOT |
+| §13 Auftragsmanager | §§4–5 | Zustände/ACK/Locks/Reconcile korrigiert, Eventübergaben hinzugefügt |
+| §14 Free-Adapter | §7 | Kandidaten aus V0.3, Transportgrenzen und sichere Fallbacks |
+| §15 Lua/Skills/Schulung | §§6, 8 | bisheriger Lernpfad + Organisation/Bridge/Controller/Recovery; überprüfte Kompetenz |
+| §16 Rendering/Cache/Ressourcen | §§5, 9.5, 11 | profilbasierter Export, Prognose, Benchmark, Invalidierung |
+| §17 kreative Produktion / AP09–11 | §9, §6.4 | Songverständnis, visuelle Qualität, Framing, gewichtete Auswahl, Segmentierung |
+| §18 unabhängige QA | §12 | Prüferrechte und getrennte Gates, Review in UI |
+| §19 OpenWebUI | §10 | echte Agenten-/Workerintegration, zentrale Bedienoberfläche, keine Chat-Blockade |
+| §20 Roadmap/Abnahme | §§14–15 | P00–P09 erhalten, G-Gates/Lern-VS ergänzt, klare Teilautonomie |
+| §21 Übergabe, §22 Nachweise | §17 und Quellen | konkreter Ausführungsauftrag, Delta-/Belegpflicht, Originalpläne archiviert |
+
+V0.3 → V0.4 Korrekturdelta: (1) fehlendes ACK = DELIVERY_UNKNOWN; (2) Transport-, Writer- und Compute-Locks getrennt; (3) Lease-Ablauf nicht gleich Freigabe; (4) Sandbox-Projekt keine echte Sicherheitsgrenze; (5) vollständiges P01 inkl. Auto-Start/Stop/Reconnect; (6) RuntimeBuilder statt Annahme `require`; (7) differenzierte Invalidierung/Benchmark; (8) TimebaseManager; (9) einheitliche Nachweisstatus; (10) korrigierte Stop-Reihenfolge und kein unbewiesener Comp-Hash-/RenderJob-CustomData-Readback; (11) konkrete Konzern-/Agenten-, Event- und Lernabnahme; (12) OpenWebUI-Bedienung und Serienproduktion. Alte Entwürfe bleiben als Historie, nicht als parallel gültige Implementierungsanweisungen.
+
+## 17. Startauftrag an Claude Code / NEXUS-Implementierungsagenten
+
+**Arbeite auf Basis dieser V0.4 und des Masterplans V2.0. Keine weitere allgemeine Konzeptphase.** Führe erst vorhandene Komponenten zusammen, statt ein neues NEXUS neben dem alten zu entwickeln. Die folgenden ersten Arbeitsschritte sind zur Freigabe als zusammenhängender Auftrag vorgeschlagen; vor schreibenden Maßnahmen gelten die bestehenden Eigentümer- und Sicherheitsfreigaben.
+
+### 17.1 Erste Ausführung (P00/G00) – direkt beginnen
+
+1. Lies den Masterplan V2.0, historisches Register V1.2, frühere Lua-Testskripte, V0.3 sowie diese V0.4. Pinne Quellen und unterscheide lokale Nachweise von Drittberichten.
+2. Inventarisiere read-only bestehende NEXUS-Module, Agenten/Rollen, Skills/Schule/Lernfälle, Validatoren, Scheduler/DB/Locks, Musik-API, OpenWebUI-Tools/Panele/Version, lokale Modelle, Startmechanismen, Hardware/Datenträger und vorhandene Resolve-Dateien. Keine unnötigen Vollscans großer Medien; Registry/Pfade gezielt nutzen.
+3. Erstelle `inventory.json`, `implementation_delta.md` und die erste Traceability-Matrix mit Zuständigkeiten, wiederverwendeten Funktionen, fehlenden Bausteinen, Belegen, Test-/Rückrollplan. Keine neue produktive DB/Queue. Relevante bestehende Arbeitspakete erhalten.
+4. G00: mappe die vorhandenen Rollen und Dienste auf die Konzernstruktur in §2. Schlage minimalen aktiven Rollensatz und geplante Abteilungen vor. Dokumentiere welche Agenten bereits arbeiten, welche lediglich konfiguriert/geplant sind. Keine Attrappen als aktive Agenten melden.
+5. P01-Testprofil erstellen: sichere Sandbox, kleinster Test für `GetSubFolderList`/`SetData` oder zulässigen Fallback, UI-/Menü-Host getrennt, genaue Endmarke/ID und sichere Belege. Keine ungeprüfte fremde Bridge installieren oder freie Codeausführung freigeben.
+6. Bündele die wenigen tatsächlich notwendigen Eigentümerentscheidungen (siehe §17.2). Nutze für read-only und bereits genehmigte isolierte Arbeiten die bestehende Freigabe, ohne für jeden kleinen Parameter erneut zu fragen.
+
+### 17.2 Eigentümerentscheidungen (vor schreibenden Schritten bündeln)
+
+| Entscheidung | Vorschlag, nicht bereits bestätigt |
+|---|---|
+| Video-Master, Work und Testroot | F: sofern Laufwerkstyp/Speed/Freiraum passend; siehe §11.2 |
+| Sandbox-Projekt und Bridge-Ablage | `NEXUS_DEV_SANDBOX`, separates Bridge-Projekt nur falls tatsächlich nötig, genehmigter Testordner |
+| Fehlende historische Dateien | Download-/Projektpfade gezielt ermitteln, Kamera-Comp ggf. aus Resolve-Testprojekt exportieren |
+| Bedrohungsmodell | mindestens Schutz vor Fehlbedienung und untrusted Daten; nicht automatisch alle Prozesse desselben Windows-Nutzers als vertrauenswürdig erklären |
+| Organisationsstart | G00 read-only; G01/G02 zunächst testweise vorbereiten; Produktion und Rechte nach Gates aktivieren |
+| Serien-/Lernpolicy | interne Outputs, keine Veröffentlichung; Anzahl/Ressourcenlimits; anfangs getrennte Kandidatenfreigabe, spätere risikoarme Automatik ausdrücklich genehmigen |
+
+### 17.3 Nach P00: ausführen statt nur planen
+
+Führe P01-A und P01-B bausteinweise mit echten Messungen aus. Bei einem blockierten Kanal nicht wochenlang dieselbe Methode umbauen; begrenzt nachbessern, geeigneten Fallback testen und Ergebnis eindeutig dokumentieren. Parallel darf G01/G02 in isolierter Form vorbereitet werden, ohne P01 zu umgehen oder produktive Kernkomponenten zu ändern. Nach P01 Gate-Review anhand Belegen, dann P02-Basis/P03 und die weiteren Schritte in §15. Der erste OpenWebUI-Agententest soll früh ein echtes Ping-/Status-Roundtrip nachweisen, der spätere P07 eine vollständige Produktion. P08/G03 beweisen tatsächliches Lernen und abteilungsübergreifende Serienarbeit, nicht nur ein Organigramm.
+
+### 17.4 Abschlussbericht jedes Bausteins (Redline)
+
+```text
+BAUSTEIN / GATE:
+AUSGANGSZUSTAND + VERSIONEN:
+VERWENDETE BESTEHENDE KOMPONENTEN:
+DATEIEN / SCHEMA- / VERHALTENSDELTA:
+TESTS: ID, SOLL, IST, STATUS, BELEG:
+UNABHÄNGIGE PRÜFUNG:
+NEBENWIRKUNGEN / SICHERHEIT / RESSOURCEN:
+OFFENE PROBLEME / BLOCKER / DEFERRED:
+ROLLBACK / RESTORE-NACHWEIS:
+GATE: PASS / PARTIAL / BLOCKED / OPEN:
+NÄCHSTER ZULÄSSIGER SCHRITT:
+EIGENTÜMERENTSCHEIDUNG (nur wenn tatsächlich erforderlich):
+```
+
+Kein erfundener Test, keine Erfolgsmeldung ohne Beleg, kein Überspringen harter Gates, keine unkontrollierte Datenänderung. Nach erfolgreicher Abnahme innerhalb freigegebenen Umfangs selbstständig weiterarbeiten; bei Blocker unabhängige Aufgaben fortführen. Die Arbeit ist erst abgeschlossen, wenn NEXUS selbst aus OpenWebUI Aufträge bearbeiten kann, Ergebnisse prüfbar liefert und ein kontrollierter Lernzyklus mit Folgeauftrag nachgewiesen ist. Eine funktionierende Bridge oder ein einzelnes gerendertes Testvideo allein ist nicht das Endziel.
+
+## Anhang A – Arbeitsgrundlagen und externe Referenzen
+
+Lokal im Gespräch vorhandene Referenzartefakte (nicht gleichbedeutend mit physischem Fundort auf Windows):
+
+- `NEXUS_Masterplan_Videoproduktion_und_Organisation_V2_0.md` – verbindliche Anforderungen, Nachweiskatalog, Fehlerregister, Controller-/Skill-/Profil- und AP-Details.
+- `NEXUS_DaVinci_Schnittstellenregister_V1_2.json` – historische Schnittstellenbasis, kontrolliert mit Masterplan §10 abgleichen.
+- `NEXUS_Vertical_Slice_Test.lua`, `NEXUS_Vertical_Slice_Test_lesbar.lua` – historische manuelle Integration; Render-Fortsetzung und Framingmangel berücksichtigen.
+- `NEXUS_Bildordner_erstellen.lua`, APORIA-Import-/Nachsortierungsdateien und Screenshotbelege gemäß Masterplan §22.
+- Claude-Code-Entwurf V0.3 (`Eingefügter Text(1).txt` im Gespräch), einschließlich externer Recherche- und lokaler Inventarberichte; V0.2 und Korrekturen bleiben historische Quellen.
+
+Öffentliche Referenzen, am 17.12.2026 für diese Planungsrunde abgeglichen (Dokumentationsnachweis, keine lokale Installation):
+
+- OpenWebUI: https://docs.openwebui.com/features/tools/openapi-servers/ – externe OpenAPI-Toolserver als Kandidat für vorhandene NEXUS-Integration.
+- OpenWebUI: https://docs.openwebui.com/features/tools/ und https://docs.openwebui.com/features/functions/ – Tool-/Erweiterungsmodell und Sicherheitsgrenzen; tatsächliche installierte Version prüfen.
+- https://github.com/datacg/davinci-resolve-mcp-plus und https://github.com/datacg/davinci-resolve-mcp-plus/blob/main/docs/PROTOCOL.md – Drittanbieterbeschreibung des Ordnernamen-/SetData-Transports und allgemeiner Run-Funktion; kein Freigabenachweis. Vor Übernahme Quellcommit/Release und MIT-Lizenztext lokal prüfen und pinnen.
+- https://github.com/datacg/davinci-resolve-mcp-plus/blob/main/WINDOWS.md – berichtete Windows-Einschränkungen, als Testkandidaten behandeln.
+- `saadk408/davinci-resolve-lua-mcp` Issues #18/#21/#29/#41: Berichte aus V0.3; lokale Reproduktion offen, nicht als universeller Blockadenachweis verwenden.
+- Lokale Blackmagic Resolve-/Fusion-Scripting-Dokumentation laut V0.3; genaue Installationsversion und Signaturen in P00 prüfen.
+
+## Anhang B – Schlussprüfung und offene Entscheidungen
+
+Diese Fassung wurde gegen die tatsächliche Markdown-Datei des Masterplans V2.0, den V0.3-Entwurf und die im Gespräch dokumentierten Test-/Korrekturergebnisse strukturell abgeglichen. Der Masterplan und die historischen Skripte wurden nicht verändert. Neue Schwellen, IDs, Organisationseinheiten, WorkOrder-/Event-Schemas und Speicherorte sind Implementierungsvorschläge. Die Windows-Installation, aktuelle NEXUS-DB, tatsächlichen Agentenkompetenzen, Bridge-Kanäle, Autostart/-stopp und realen Performancewerte konnten in dieser Planungsrunde nicht ausgeführt oder lokal verifiziert werden. Keine der neuen Gates wird als bestanden behauptet.
+
+Nächster Schritt: P00/G00 read-only beginnen, P01-Sandbox-Freigaben gebündelt klären und den minimalen Kommunikationsnachweis ausführen. Gleichzeitig die logische Konzernstruktur auf die vorhandenen NEXUS-Komponenten mappen. Danach keine weitere allgemeine Planungsrunde, sondern Nachweis → Delta → kontrollierte Umsetzung.
+
+
+---
+
+# TEIL III – R1.1 V2.2: REPARATUR- UND PLANNER-PLAN (Open WebUI 0.14.1)
+
+*Quelle: `Master_Plan_BAUen/01_Teilplaene/R1_1_Reparatur_Planner/NEXUS_R1_1_Konsolidierter_Reparatur_und_Planner_Masterplan_V2_2_OpenWebUI_0_14_1.md` · SHA-256 `1b4a9d0b0ef9f2b81271778fdaf952749664e509233fd6653294a6d5fe3830ce` · unverändert übernommen*
 
 ---
 
@@ -4248,7 +5242,7 @@ B00-U-Matrix stützt sich auf Q1/Q2. Dokumentationsseiten können neuere Änderu
 
 ---
 
-# TEIL III – R1 V3.2: GENERISCHER PRODUKTIONSKERN + MUSIKREPARATUR
+# TEIL IV – R1 V3.2: GENERISCHER PRODUKTIONSKERN + MUSIKREPARATUR
 
 *Quelle: `Master_Plan_BAUen/SONGEDITOR/R1_V32_Reparatur_2026-12-17/NEXUS_R1_V32_REPARATUR_GENERISCHER_KERN.md` · SHA-256 `2a7a6f3c58e01e6216636f44084f9f7402f4d281e624806a809046796cbf13b7` · unverändert übernommen*
 
@@ -4453,6 +5447,6625 @@ Tests laufen mit `KI_Daten\OpenWebUI\app\.venv\Scripts\python.exe`, Fehlerinjekt
 - Generalität: Probe-Abteilung durchläuft Einreihen→Worker→Übernahme→Recovery ohne Kernänderung; Importregel-Test grün.
 - Real: Steuerung neu laden, `/api/version`, „Alle Fehler reparieren“ reiht ein, Ring/Banner zeigen echten Stand, kein Konsolenfenster.
 - Rückrollweg: Wiederherstellung aus `.vorR1V32.bak` + DB-Sicherung einmal auf Testkopie geprüft.
+
+
+---
+
+# TEIL V – MASTERPLAN LMMS-STEUERUNG 2.0
+
+*Quelle: `Master_Plan_BAUen/01_Teilplaene/LMMS_Steuerung/LMMS_Steuerung_Bauplan.md` · SHA-256 `9a3ede92d9f963945f3faea92fc125c9cb75040fb28098cb4ce0be54cf9fe66d` · unverändert übernommen*
+
+---
+
+
+# NEXUS – MASTERPLAN LMMS-STEUERUNG 2.0
+
+Stand: 07.12.2026
+Projekt: OPENWEBUI TRAINING
+System: NEXUS Music Studio
+Status: Erweiterter Planungsentwurf
+Bauphasen: 8
+Arbeitspakete: 40
+
+==================================================
+01. PROJEKTZIEL
+==================================================
+
+NEXUS soll das vollständige technisch erschließbare
+Potenzial von LMMS über OpenWebUI nutzbar machen.
+
+Die bisherige Steuerung ermöglicht lediglich einen
+begrenzten Teil der musikalischen Möglichkeiten.
+
+Das System wird deshalb zu einer vollständigen
+Musikproduktions- und Klangdesign-Oberfläche erweitert.
+
+OpenWebUI bildet die zentrale Benutzeroberfläche.
+LMMS arbeitet im Hintergrund als Musik-, Synthese-,
+Arrangement-, Effekt- und Mixing-Engine.
+
+Der Benutzer soll Musik erstellen können, ohne
+umfangreiche Kenntnisse in Musiktheorie oder der
+direkten Bedienung von LMMS besitzen zu müssen.
+
+Die Steuerung erfolgt über:
+
+- Deutsche Prompts
+- Englische Prompts
+- Interaktive Einstellungsfenster
+- Schieberegler
+- Drehregler
+- Auswahlfelder
+- Tickfelder
+- Musikalische Vorschläge
+- Grafische Editoren
+- Audiovorschauen
+- Kontextbezogene Folgeanweisungen
+
+Alle Bedienungsmöglichkeiten greifen auf denselben
+Projektzustand zu.
+
+Prompts und manuelle Einstellungen dürfen sich nicht
+gegenseitig überschreiben oder widersprechen.
+
+Langfristig soll NEXUS vollständige Musikstücke,
+eigene Instrumente, Soundeffekte und dynamische
+Spielmusik erstellen können.
+
+
+==================================================
+02. BESTEHENDE TECHNISCHE GRUNDLAGE
+==================================================
+
+Die bereits vorhandenen Komponenten werden erweitert
+und nicht ohne nachgewiesenen Grund ersetzt.
+
+Bekannter Ausgangsstand:
+
+- Musik-API auf Port 8770
+- OpenWebUI-Musiksteuerung
+- Studio-Steuerung
+- Kompositionsplanung
+- MIDI-Erstellung
+- MIDI-Import in LMMS
+- SoundFont-Integration
+- GeneralUser GS SoundFont
+- Projektleser
+- Projektwriter
+- LMMS-Renderer
+- Instrumentrollen
+- Grundlegende Mischfunktionen
+- Vorhandene Python-Audiowerkzeuge
+
+Bekannter Installationspfad:
+
+E:\Musik_master\LMMS MUSIK PRODUCTION\LMMS\lmms.exe
+
+Musik-Pipeline:
+
+E:\AI Programms\Musik_Pipeline
+
+Vorhandene Werkzeugumgebung:
+
+E:\AI Programms\Musik_Pipeline\
+03_Umgebungen\werkzeuge\Scripts\python.exe
+
+Bereits vorhandene Audiowerkzeuge umfassen unter
+anderem:
+
+- NumPy
+- librosa
+- soundfile
+- pretty_midi
+- mido
+- sounddevice
+- pedalboard
+- audio-separator
+- FastAPI
+- uvicorn
+
+Der tatsächliche aktuelle Installationszustand
+und Funktionsumfang werden in F01 überprüft.
+
+Es dürfen keine parallelen, unnötig redundanten
+Musik-Pipelines entstehen.
+
+
+==================================================
+03. ZENTRALE ENTWICKLUNGSREGELN
+==================================================
+
+01. Bestehende funktionierende Technik erhalten.
+02. Keine unnötigen Neuimplementierungen.
+03. Kostenlose und lokal nutzbare Lösungen bevorzugen.
+04. Deutsch als primäre Bedienungssprache.
+05. Englische Fachbegriffe ebenfalls unterstützen.
+06. Alle wichtigen Funktionen per Prompt steuerbar.
+07. Komplexe Einstellungen zusätzlich grafisch.
+08. Keine erfundenen Plugin-Parameter verwenden.
+09. Jede technische Funktion tatsächlich prüfen.
+10. Änderungen nachvollziehbar protokollieren.
+11. Projekte nicht ungefragt überschreiben.
+12. Änderungen rückgängig machen können.
+13. Hörbare Ergebnisse statt bloßer Erfolgsmeldungen.
+14. Plugin-Unterstützung modular erweitern.
+15. Keine unnötigen zusätzlichen Programme starten.
+16. Automatische Prozessverwaltung über NEXUS.
+17. Nutzerfreigaben bei destruktiven Änderungen.
+18. Wiederverwendbare Klangbibliothek aufbauen.
+19. APORIA-Spieleentwicklung berücksichtigen.
+20. Nach jedem Arbeitspaket einen Abschlussbericht
+    und technische Prüfnachweise erstellen.
+
+
+==================================================
+04. NEXUS MUSIC STUDIO – BENUTZEROBERFLÄCHE
+==================================================
+
+Innerhalb von OpenWebUI entsteht eine zentrale
+Musikproduktionsoberfläche.
+
+Diese besteht aus mehreren kompakten, separat
+aufrufbaren Bedienungsfenstern.
+
+Geplante Fenster:
+
+UI01 – Projektübersicht
+UI02 – Beat-Editor
+UI03 – Piano-Roll
+UI04 – Instrumentenauswahl
+UI05 – Klangdesigner
+UI06 – Synthesizer-Editor
+UI07 – Sample-Editor
+UI08 – Kompositionsassistent
+UI09 – Song-Editor
+UI10 – Automations-Editor
+UI11 – Mixer
+UI12 – Effekt-Editor
+UI13 – Klangbibliothek
+UI14 – Musikalischer Ideengeber
+UI15 – Audioplayer
+UI16 – Audioanalyse
+UI17 – Aufnahme und Audioimport
+UI18 – Exportverwaltung
+UI19 – Versionsverwaltung
+UI20 – Erweiterte Einstellungen
+
+--------------------------------------------------
+04.1 Allgemeine Bedienungsregeln
+--------------------------------------------------
+
+Die Fenster sollen:
+
+- Direkt über OpenWebUI aufrufbar sein
+- Über deutsche Prompts geöffnet werden können
+- Möglichst wenig Platz im Chat beanspruchen
+- Einklappbar sein
+- Eigene Scrollbereiche besitzen
+- Dynamisch auf den Projektzustand reagieren
+- Werteänderungen zuverlässig übertragen
+- Eine Vorschaufunktion enthalten
+- Änderungen übernehmen oder verwerfen können
+- Auf kleinen und großen Bildschirmen funktionieren
+- Keine unnötigen externen Fenster öffnen
+
+Die technische Integration erfolgt über die
+tatsächlich verfügbaren und geprüften
+Erweiterungsmöglichkeiten der OpenWebUI-Version.
+
+Falls native Chat-Komponenten nicht ausreichen,
+wird eine lokal bereitgestellte, sicher eingebettete
+Studio-Oberfläche verwendet.
+
+Es dürfen keine Browser-Sicherheitsmechanismen
+pauschal deaktiviert werden.
+
+--------------------------------------------------
+04.2 Schnellansicht und Expertenansicht
+--------------------------------------------------
+
+Jedes größere Einstellungsfenster besitzt zwei
+Bedienungsebenen.
+
+SCHNELLANSICHT:
+
+- Wichtigste Einstellungen
+- Verständliche deutsche Bezeichnungen
+- Musikalische Schnellregler
+- Presets
+- Vorschläge
+- Direkte Hörprobe
+
+EXPERTENANSICHT:
+
+- Sämtliche geprüften Plugin-Parameter
+- Konkrete Werte und Einheiten
+- Modulationszuweisungen
+- Automationsparameter
+- Erweiterte Signalverarbeitung
+- Technische Details
+- Routing
+- Export und Speicherung
+
+Ein Schnellregler darf mehrere technische Parameter
+gleichzeitig verändern, sofern die Zuordnung
+dokumentiert und überprüft ist.
+
+Beispiele:
+
+- Härter
+- Weicher
+- Dunkler
+- Heller
+- Wärmer
+- Aggressiver
+- Bedrohlicher
+- Räumlicher
+- Metallischer
+- Verzerrter
+- Organischer
+- Elektronischer
+- Bewegter
+- Ruhiger
+- Kürzer
+- Länger
+
+Die tatsächlichen Parameteränderungen müssen in der
+Expertenansicht sichtbar sein.
+
+
+==================================================
+05. PROJEKTÜBERSICHT
+==================================================
+
+Die Projektübersicht zeigt:
+
+- Aktuellen Projektnamen
+- Projektpfad
+- Projektversion
+- LMMS-Version
+- Aktuellen Bearbeitungszustand
+- Songlänge
+- Anzahl der Takte
+- Tempo
+- Taktart
+- Tonart, sofern bekannt
+- Verwendete Instrumente
+- Instrumentenspuren
+- Pattern
+- Audiospuren
+- Mixerkanäle
+- Effektketten
+- Automationen
+- Verwendete Samples
+- Verwendete Presets
+- Fehlende Dateien
+- Nicht unterstützte Plugins
+- Letzte Änderungen
+- Letzte Vorschau
+- Offene Aufträge
+
+Funktionen:
+
+- Neues Projekt
+- Projekt öffnen
+- Projekt analysieren
+- Projekt speichern
+- Projekt duplizieren
+- Projektversion erstellen
+- Projekt schließen
+- Letzte Version wiederherstellen
+
+Spuren, Pattern, Instrumente und Automationen
+erhalten stabile interne NEXUS-Identitäten.
+
+Gleichnamige Spuren müssen eindeutig unterschieden
+werden können.
+
+
+==================================================
+06. BEAT-EDITOR / STEP-SEQUENZER
+==================================================
+
+Der Beat-Editor bildet eine der wichtigsten
+Funktionen der ersten Ausbaustufe.
+
+Er ermöglicht das direkte Setzen und Entfernen
+musikalischer Schläge über Tickfelder.
+
+Beispiel für ein 16-Step-Pattern:
+
+            1---2---3---4---
+Kick        X...X...X...X...
+Snare       ....X.......X...
+Hi-Hat      X.X.X.X.X.X.X.X.
+Open Hat    ......X.......X.
+Percussion  ...X.......X....
+Bass        X.......X.......
+Impact      ...............X
+
+X = Aktiver Step
+. = Inaktiver Step
+
+--------------------------------------------------
+06.1 Grundfunktionen
+--------------------------------------------------
+
+- Einzelne Steps aktivieren
+- Einzelne Steps deaktivieren
+- Mehrere Steps auswählen
+- Steps verschieben
+- Steps kopieren
+- Steps duplizieren
+- Steps löschen
+- Pattern erstellen
+- Pattern kopieren
+- Pattern kombinieren
+- Pattern benennen
+- Pattern speichern
+- Pattern aus Bibliothek laden
+- Pattern verlängern
+- Pattern verkürzen
+- Pattern wiederholen
+
+--------------------------------------------------
+06.2 Rhythmische Einstellungen
+--------------------------------------------------
+
+- BPM
+- Taktart
+- Anzahl der Takte
+- Rasterauflösung
+- 8 Steps
+- 16 Steps
+- 32 Steps
+- 64 Steps
+- Erweiterbare Step-Anzahl
+- Triolen
+- Swing
+- Humanisierung
+- Anschlagstärke
+- Mikrotiming
+- Notenlänge
+- Wiederholungen
+- Akzente
+- Pausen
+- Rolls
+- Beat-Fills
+- Kontrollierte Zufallsvariationen
+- Unterschiedliche rhythmische Zyklen
+
+Rhythmische Eigenschaften ohne direkten LMMS-Regler
+werden durch NEXUS in konkrete Notenpositionen,
+Notenlängen und Anschlagstärken übersetzt.
+
+Wahrscheinlichkeitsbasierte Steps werden, sofern
+nicht nativ unterstützt, beim Erzeugen einer
+Pattern-Variante ausgewertet.
+
+Der verwendete Zufallsseed wird gespeichert.
+
+--------------------------------------------------
+06.3 Instrumentenspuren
+--------------------------------------------------
+
+Standardmäßig verfügbare Rollen:
+
+- Kick
+- Snare
+- Clap
+- Closed Hi-Hat
+- Open Hi-Hat
+- Cymbal
+- Ride
+- Crash
+- Tom
+- Percussion
+- Shaker
+- Tambourine
+- Bass
+- Synthesizer
+- Impact
+- Special FX
+
+Eigene Instrumente können jederzeit ergänzt werden.
+
+Pro Instrument:
+
+- Instrument auswählen
+- Sample auswählen
+- Eigenen Klang erstellen
+- Lautstärke
+- Panorama
+- Tonhöhe
+- Anschlagstärke
+- Mixerkanal
+- Effekte
+- Solo
+- Mute
+
+--------------------------------------------------
+06.4 Beat-Vorschläge
+--------------------------------------------------
+
+NEXUS soll musikalische Beat-Vorschläge erzeugen.
+
+Beispiele:
+
+- Cinematic
+- Industrial
+- Ambient
+- Techno
+- House
+- Drum and Bass
+- Breakbeat
+- Hip-Hop
+- Trap
+- Orchestral
+- Tribal
+- Horror
+- Science-Fiction
+- Experimental
+- Battle Music
+- Boss Music
+
+NEXUS kann mehrere Beat-Varianten erstellen und
+diese mit identischem Tempo vergleichen.
+
+--------------------------------------------------
+06.5 Beispielprompts
+--------------------------------------------------
+
+"Erstelle einen langsamen, bedrohlichen Beat."
+
+"Setze die Kick auf Step 1, 5, 9 und 13."
+
+"Entferne die Hi-Hat auf dem letzten Schlag."
+
+"Füge alle vier Takte einen metallischen Fill ein."
+
+"Mach den Beat unregelmäßiger."
+
+"Erstelle drei Variationen dieses Beats."
+
+"Verwende denselben Rhythmus mit anderen
+Instrumenten."
+
+--------------------------------------------------
+06.6 Abnahme
+--------------------------------------------------
+
+Der Benutzer kann:
+
+- Einen Beat per Prompt erstellen
+- Das Tickfenster öffnen
+- Einzelne Schläge verändern
+- Ein anderes Instrument auswählen
+- Eine Hörprobe erzeugen
+- Das Pattern speichern
+- Den Beat im LMMS-Projekt öffnen
+
+Manuelle Änderungen und Promptänderungen müssen
+denselben Pattern-Zustand verwenden.
+
+
+==================================================
+07. PIANO-ROLL UND NOTENBEARBEITUNG
+==================================================
+
+NEXUS erhält einen vollständigen grafischen
+Noteneditor.
+
+Dieser dient der Erstellung und Bearbeitung von:
+
+- Melodien
+- Basslines
+- Akkorden
+- Ostinatos
+- Arpeggios
+- Begleitstimmen
+- Leitmotiven
+- Harmonien
+- Orchestralen Motiven
+
+--------------------------------------------------
+07.1 Notenfunktionen
+--------------------------------------------------
+
+- Noten setzen
+- Noten entfernen
+- Noten verschieben
+- Noten verlängern
+- Noten verkürzen
+- Noten kopieren
+- Noten duplizieren
+- Mehrfachauswahl
+- Transponieren
+- Oktaven verändern
+- Anschlagstärke bearbeiten
+- Quantisierung
+- Timing korrigieren
+- Mikrotiming
+- Noten humanisieren
+- Melodien umkehren
+- Melodien rückwärts anordnen
+- Rhythmische Variationen
+- Harmonische Variationen
+- Tonhöhenverläufe, soweit unterstützt
+
+--------------------------------------------------
+07.2 Musiktheoretische Einstellungen
+--------------------------------------------------
+
+- Grundton
+- Tonart
+- Dur
+- Moll
+- Harmonisch Moll
+- Melodisch Moll
+- Pentatonik
+- Chromatik
+- Kirchentonarten
+- Ganztonskalen
+- Benutzerdefinierte Skalen
+
+Optionale Hervorhebung:
+
+- Tonleiterzugehörige Noten
+- Akkordtöne
+- Grundton
+- Harmonische Spannung
+- Noten außerhalb der gewählten Skala
+
+Noten außerhalb der Tonart werden nicht grundsätzlich
+als Fehler behandelt.
+
+--------------------------------------------------
+07.3 Akkord-Generator
+--------------------------------------------------
+
+Unterstützung für:
+
+- Dur-Akkorde
+- Moll-Akkorde
+- Verminderte Akkorde
+- Übermäßige Akkorde
+- Sus2
+- Sus4
+- Septakkorde
+- Nonakkorde
+- Erweiterte Akkorde
+- Akkordumkehrungen
+- Akkordprogressionen
+- Voice Leading
+
+--------------------------------------------------
+07.4 Ostinato-Generator
+--------------------------------------------------
+
+Einstellbar:
+
+- Instrument
+- Grundton
+- Tonart
+- Motivlänge
+- Rhythmus
+- Notenanzahl
+- Oktavbereich
+- Wiederholungsanzahl
+- Akzentmuster
+- Variationsstärke
+- Harmonische Spannung
+- Dynamik
+- Artikulation
+- Komplexitätsentwicklung
+
+Beispiele:
+
+"Erstelle ein tiefes Streicher-Ostinato."
+
+"Mach das Motiv zunehmend bedrohlicher."
+
+"Erzeuge ein Ostinato, das sich über acht
+Takte immer weiter entwickelt."
+
+--------------------------------------------------
+07.5 Arpeggiator
+--------------------------------------------------
+
+- Aufsteigend
+- Absteigend
+- Auf- und absteigend
+- Zufällig
+- Benutzerdefinierte Reihenfolge
+- Oktaverweiterung
+- Notenlänge
+- Gate
+- Rhythmus
+- Geschwindigkeit
+- Anschlagstärke
+- Variationsstärke
+
+NEXUS kann Arpeggios entweder über native
+Instrumentfunktionen oder als direkt editierbare
+Notenfolge erzeugen.
+
+--------------------------------------------------
+07.6 MIDI-Verarbeitung
+--------------------------------------------------
+
+- MIDI importieren
+- MIDI exportieren
+- Instrumente zuweisen
+- MIDI-Spuren trennen
+- MIDI-Spuren zusammenführen
+- Noten und Tempo übernehmen
+- MIDI-Controller auswerten
+- Unterstützte Controller übertragen
+- Nicht unterstützte Inhalte melden
+
+--------------------------------------------------
+07.7 Abnahme
+--------------------------------------------------
+
+Eine mehrstimmige Melodie, eine Bassline,
+eine Akkordfolge und ein Ostinato können erstellt,
+bearbeitet, gespeichert und gerendert werden.
+
+
+==================================================
+08. INSTRUMENTENAUSWAHL
+==================================================
+
+Der Benutzer soll Instrumente auswählen können,
+ohne deren technische Plugin-Namen kennen zu müssen.
+
+Die Instrumentenbibliothek unterscheidet:
+
+- Akustische Instrumente
+- Orchestrale Instrumente
+- Elektronische Instrumente
+- Synthetische Instrumente
+- Sample-Instrumente
+- Eigene Instrumente
+- Effekt-Instrumente
+
+--------------------------------------------------
+08.1 Instrumentenkategorien
+--------------------------------------------------
+
+TASTENINSTRUMENTE:
+
+- Klavier
+- E-Piano
+- Orgel
+- Cembalo
+- Celesta
+
+STREICHINSTRUMENTE:
+
+- Violine
+- Viola
+- Cello
+- Kontrabass
+- Streicherensemble
+- Synthetische Streicher
+
+BLASINSTRUMENTE:
+
+- Flöte
+- Klarinette
+- Oboe
+- Fagott
+- Trompete
+- Posaune
+- Horn
+- Tuba
+
+SAITENINSTRUMENTE:
+
+- Akustische Gitarre
+- Elektrische Gitarre
+- Bassgitarre
+- Harfe
+- Zupfinstrumente
+
+SCHLAGINSTRUMENTE:
+
+- Schlagzeug
+- Pauken
+- Trommeln
+- Glocken
+- Xylophon
+- Marimba
+- Vibraphon
+- Metallische Percussion
+
+ELEKTRONISCHE INSTRUMENTE:
+
+- Synth Bass
+- Subbass
+- Lead
+- Pad
+- Pluck
+- Arp
+- FM-Synth
+- Acid Bass
+- Chiptune
+- Noise
+- Drone
+
+Die tatsächlich verfügbaren Instrumente hängen
+von den vorhandenen Plugins, SoundFonts und
+Samples ab.
+
+--------------------------------------------------
+08.2 Instrumentenbrowser
+--------------------------------------------------
+
+Jeder Instrumenteneintrag enthält:
+
+- Name
+- Kategorie
+- Beschreibung
+- Klangcharakter
+- Verwendetes Plugin
+- Preset
+- Verfügbare Artikulationen
+- Geeignete Einsatzbereiche
+- Hörprobe
+- Lizenzinformationen
+- Technischen Unterstützungsstatus
+
+Filter:
+
+- Dunkel
+- Hell
+- Aggressiv
+- Sanft
+- Organisch
+- Elektronisch
+- Orchestral
+- Cinematic
+- Horror
+- Science-Fiction
+- Fantasy
+- Experimentell
+
+--------------------------------------------------
+08.3 Instrumentenvorschläge
+--------------------------------------------------
+
+NEXUS analysiert den aktuellen musikalischen
+Kontext und schlägt passende Instrumente vor.
+
+Beispiel:
+
+Benutzer:
+
+"Welches Instrument würde hier noch passen?"
+
+NEXUS berücksichtigt:
+
+- Bereits vorhandene Instrumente
+- Tonart
+- Tempo
+- Rhythmus
+- Stimmung
+- Frequenzverteilung
+- Musikalische Funktion
+- Verfügbare Instrumente
+
+NEXUS bietet mehrere Alternativen mit kurzen
+Erklärungen und optionalen Hörproben an.
+
+
+==================================================
+09. KLANGDESIGNER
+==================================================
+
+Der Klangdesigner ermöglicht die Erstellung
+vollständig neuer Klänge.
+
+Es sollen nicht nur bestehende Presets und
+Samples verwendet werden.
+
+NEXUS muss eigene Synthesizer-Konfigurationen,
+Notenfolgen, Modulationen und Effektketten
+entwickeln können.
+
+--------------------------------------------------
+09.1 Musikalische Klangtypen
+--------------------------------------------------
+
+- Riser
+- Downlifter
+- Sweep
+- Whoosh
+- Impact
+- Braam
+- Trailer-Hit
+- Drone
+- Dark Pad
+- Ambient Pad
+- Pluck
+- Lead
+- Subbass
+- Reese Bass
+- 808 Bass
+- Acid Bass
+- Pulsierender Bass
+- Stinger
+- Fanfare
+- Chiptune
+- Glitch
+- Noise Texture
+- Dissonante Klangfläche
+
+--------------------------------------------------
+09.2 Schlagzeugklänge
+--------------------------------------------------
+
+- Kick
+- Snare
+- Clap
+- Closed Hi-Hat
+- Open Hi-Hat
+- Tom
+- Cymbal
+- Crash
+- Elektronische Percussion
+- Metallische Percussion
+- Tieffrequenter Impuls
+- Industrieller Schlag
+
+--------------------------------------------------
+09.3 Spiel-Soundeffekte
+--------------------------------------------------
+
+SCIENCE-FICTION:
+
+- Laser
+- Energiesignale
+- Raumschiffgeräusche
+- Elektronische Scanner
+- Robotergeräusche
+- Maschinen
+- Energiemotoren
+- Energieentladungen
+- Technologische Interfaces
+
+FANTASY:
+
+- Zauber
+- Magische Impulse
+- Portale
+- Beschwörungen
+- Magische Atmosphären
+- Energiefelder
+
+HORROR:
+
+- Unheimliche Drones
+- Dissonante Klänge
+- Verzerrte Texturen
+- Herzschlag
+- Spannungsklänge
+- Bedrohliche Übergänge
+
+NATUR:
+
+- Wind
+- Regen
+- Donner
+- Wasser
+- Blätterrauschen
+- Feuer
+- Atmosphärische Naturklänge
+
+INDUSTRIE:
+
+- Motoren
+- Metall
+- Maschinen
+- Hydraulik
+- Mechanische Impulse
+- Produktionsanlagen
+
+Natürliche Geräusche werden in LMMS zunächst
+synthetisch angenähert oder über vorhandene
+Samples erzeugt.
+
+Für realistische Tierlaute, Stimmen oder komplexe
+Naturaufnahmen darf NEXUS spezialisierte vorhandene
+Werkzeuge der Musik-Pipeline verwenden.
+
+--------------------------------------------------
+09.4 Schnellparameter
+--------------------------------------------------
+
+- Klangtyp
+- Dauer
+- Grundton
+- Tonhöhenbereich
+- Klangfarbe
+- Härte
+- Helligkeit
+- Wärme
+- Bedrohlichkeit
+- Aggressivität
+- Dichte
+- Bewegung
+- Räumlichkeit
+- Verzerrung
+- Dynamik
+- Anschlag
+- Ausklang
+- Lautstärke
+- Stereo-Breite
+
+Die Schnellparameter werden über dokumentierte
+Klangrezepte auf reale Synthesizer- und
+Effektparameter abgebildet.
+
+--------------------------------------------------
+09.5 Riser-Generator
+--------------------------------------------------
+
+Einstellbar:
+
+- Dauer in Sekunden oder Takten
+- Grundton
+- Starttonhöhe
+- Zieltonhöhe
+- Tonhöhenentwicklung
+- Rauschanteil
+- Lautstärkeentwicklung
+- Filteröffnung
+- Resonanz
+- Modulation
+- Intensität
+- Stereobreite
+- Hall
+- Verzerrung
+- Übergang zum Impact
+- Ausklang
+
+Beispiel:
+
+"Erstelle einen düsteren Riser über acht Takte,
+der langsam beginnt und am Ende extrem bedrohlich
+und metallisch klingt."
+
+NEXUS erstellt:
+
+- Geeignetes Instrument
+- Synthesizer-Konfiguration
+- Noten oder Klangquellen
+- Automationskurven
+- Effektkette
+- Hörprobe
+- Bearbeitbares Preset beziehungsweise Klangprojekt
+
+--------------------------------------------------
+09.6 Impact-Generator
+--------------------------------------------------
+
+- Anschlag
+- Tieffrequenter Anteil
+- Mittelfrequenter Anteil
+- Hochfrequenter Anteil
+- Metallischer Anteil
+- Rauschanteil
+- Verzerrung
+- Nachhall
+- Ausklang
+- Klangschichten
+- Intensität
+
+--------------------------------------------------
+09.7 Drone- und Pad-Generator
+--------------------------------------------------
+
+- Grundton
+- Harmonische Schichten
+- Dissonanz
+- Bewegung
+- Modulation
+- Klangdichte
+- Dauer
+- Stereo-Breite
+- Textur
+- Filterentwicklung
+- Hall
+- Loop-Fähigkeit
+
+--------------------------------------------------
+09.8 Klangvariationen
+--------------------------------------------------
+
+NEXUS kann zu einem vorhandenen Klang Varianten
+erstellen, beispielsweise:
+
+- Dunklere Variante
+- Hellere Variante
+- Härtere Variante
+- Weichere Variante
+- Längere Variante
+- Kürzere Variante
+- Aggressivere Variante
+- Räumlichere Variante
+
+Die Originalversion bleibt erhalten.
+
+--------------------------------------------------
+09.9 Abnahme
+--------------------------------------------------
+
+Mindestens folgende Klänge müssen ohne Rückgriff
+auf ausschließlich fertige Audio-Samples selbst
+synthetisiert werden können:
+
+- Bass
+- Kick
+- Lead
+- Riser
+- Impact
+- Drone
+- Atmosphärischer Pad-Klang
+
+Jeder Klang muss gespeichert, erneut geladen,
+bearbeitet und gerendert werden können.
+
+
+==================================================
+10. SYNTHESIZER-STEUERUNG
+==================================================
+
+Die Synthesizer-Steuerung wird modular aufgebaut.
+
+Jedes Instrument besitzt eine eigene geprüfte
+Parameterdefinition.
+
+--------------------------------------------------
+10.1 Oszillatoren
+--------------------------------------------------
+
+Unterstützte Eigenschaften, soweit pluginabhängig
+verfügbar:
+
+- Anzahl der Oszillatoren
+- Sinus
+- Dreieck
+- Sägezahn
+- Rechteck
+- Puls
+- Rauschen
+- Eigene Wellenformen
+- Oktave
+- Halbton
+- Feinverstimmung
+- Phase
+- Pulsbreite
+- Lautstärke
+- Mischung
+- Synchronisation
+- Ringmodulation
+- Frequenzmodulation
+- Amplitudenmodulation
+- Weitere pluginspezifische Modulationsarten
+
+--------------------------------------------------
+10.2 Hüllkurven
+--------------------------------------------------
+
+- Delay
+- Attack
+- Hold
+- Decay
+- Sustain
+- Release
+- Hüllkurvenintensität
+- Hüllkurvenziel
+- Lautstärke-Hüllkurve
+- Filter-Hüllkurve
+- Resonanz-Hüllkurve
+- Tonhöhen-Hüllkurve, soweit unterstützt
+
+Die Hüllkurve wird grafisch dargestellt.
+
+--------------------------------------------------
+10.3 Filter
+--------------------------------------------------
+
+- Tiefpass
+- Hochpass
+- Bandpass
+- Bandsperre
+- Weitere verfügbare Filtertypen
+- Cutoff
+- Resonanz
+- Filtersteilheit, soweit unterstützt
+- Filtermodulation
+- Filter-Hüllkurve
+
+--------------------------------------------------
+10.4 LFO
+--------------------------------------------------
+
+- Geschwindigkeit
+- Intensität
+- Wellenform
+- Phase
+- Verzögerung
+- Synchronisation
+- Modulationsziel
+- Mehrere LFOs, soweit unterstützt
+
+--------------------------------------------------
+10.5 Tonhöhe und Stimmen
+--------------------------------------------------
+
+- Pitch
+- Pitch-Bend
+- Portamento
+- Glide
+- Monophonie
+- Polyphonie
+- Unisono
+- Stimmenanzahl
+- Verstimmung
+- Artikulation
+- Anschlagsabhängigkeit
+
+--------------------------------------------------
+10.6 Instrumentenschichten
+--------------------------------------------------
+
+NEXUS kann komplexere Instrumente aus mehreren
+einzelnen Klangerzeugern zusammensetzen.
+
+Beispiele:
+
+- Subbass und verzerrter Bass
+- Streicher und synthetischer Pad
+- Kick und metallischer Anschlag
+- Rauschen und steigender Synthesizer
+- Drone und dissonante Obertöne
+
+Falls LMMS keine gemeinsame Instrumentenschicht
+für den gewählten Anwendungsfall bereitstellt,
+wird das Klanginstrument über synchronisierte
+Einzelspuren umgesetzt.
+
+Alle zugehörigen Spuren bleiben als logische
+Instrumentengruppe in NEXUS adressierbar.
+
+
+==================================================
+11. PLUGIN-INTEGRATION
+==================================================
+
+Die vorhandenen LMMS-Instrumente werden vollständig
+erfasst und schrittweise integriert.
+
+--------------------------------------------------
+11.1 Priorisierte Instrumente
+--------------------------------------------------
+
+PRIORITÄT 1:
+
+- Triple Oscillator
+- Kicker
+- AudioFileProcessor
+- Sf2Player
+
+PRIORITÄT 2:
+
+- Monstro
+- ZynAddSubFx
+
+PRIORITÄT 3:
+
+- BitInvader
+- FreeBoy
+- NEScaline
+- SID
+- Organic
+- Mallets
+- LB302
+- OpulenZ
+- Watsyn
+- Vibed
+
+PRIORITÄT 4:
+
+- VeSTige
+- Kompatible externe VST-Instrumente
+- Weitere lokal installierte Instrumente
+
+Diese Liste beschreibt den vorgesehenen Umfang.
+
+Welche Instrumente tatsächlich installiert,
+kompatibel und vollständig steuerbar sind,
+wird in der Bestandsaufnahme festgestellt.
+
+--------------------------------------------------
+11.2 Triple Oscillator
+--------------------------------------------------
+
+Verwendung:
+
+- Bass
+- Lead
+- Riser
+- Sweep
+- Drone
+- Elektronische Geräusche
+- Synthesizer-Grundklänge
+
+Der Triple Oscillator dient als erster vollständiger
+Referenzadapter für die Synthese-Engine.
+
+--------------------------------------------------
+11.3 Monstro
+--------------------------------------------------
+
+Verwendung:
+
+- Komplexere Modulation
+- Experimentelle Klänge
+- Aggressive Synthesizer
+- Mehrschichtige elektronische Sounds
+
+--------------------------------------------------
+11.4 ZynAddSubFx
+--------------------------------------------------
+
+Verwendung:
+
+- Atmosphärische Pads
+- Orchestrale Klangflächen
+- Komplexe Synthese
+- Vielschichtige Instrumente
+
+Zunächst werden vorhandene Presets unterstützt.
+
+Eine tiefere Parametersteuerung erfolgt erst,
+nachdem das interne Speicherformat zuverlässig
+gelesen und geschrieben werden kann.
+
+--------------------------------------------------
+11.5 Sf2Player
+--------------------------------------------------
+
+Verwendung:
+
+- Klavier
+- Orchester
+- Streicher
+- Gitarren
+- Blasinstrumente
+- Schlagzeug
+- Weitere SoundFont-Instrumente
+
+Funktionen:
+
+- SoundFont-Datei auswählen
+- Bank auswählen
+- Programm auswählen
+- Instrument auswählen
+- Lautstärke
+- Panorama
+- Tonhöhe
+- Pluginabhängige Einstellungen
+- Hörproben
+
+--------------------------------------------------
+11.6 Kicker
+--------------------------------------------------
+
+Verwendung:
+
+- Elektronische Bassdrums
+- Percussion
+- Tieffrequente Impulse
+
+--------------------------------------------------
+11.7 AudioFileProcessor
+--------------------------------------------------
+
+Verwendung:
+
+- Samples
+- Drum-Samples
+- Eigene Aufnahmen
+- Soundeffekte
+- Tonal spielbare Audiodateien
+
+
+==================================================
+12. SAMPLE-EDITOR
+==================================================
+
+Der Sample-Editor verwaltet und bearbeitet
+vorhandene Audiodateien.
+
+Funktionen:
+
+- Sample importieren
+- Wellenform anzeigen
+- Sample anhören
+- Startpunkt setzen
+- Endpunkt setzen
+- Sample trimmen
+- Loop-Bereich festlegen
+- Lautstärke verändern
+- Fade-in
+- Fade-out
+- Rückwärtswiedergabe
+- Tonhöhe verändern
+- Normalisierung
+- Stille entfernen
+- Sample schneiden
+- Sample duplizieren
+- Sample kategorisieren
+- Sample ersetzen
+- Mono/Stereo-Konvertierung
+
+Soweit Funktionen nicht direkt über LMMS
+bereitgestellt werden, übernimmt die vorhandene
+Python-Audio-Pipeline die Verarbeitung.
+
+Das bearbeitete Sample wird anschließend in
+LMMS eingebunden.
+
+Originalaufnahmen bleiben unverändert erhalten.
+
+
+==================================================
+13. MUSIKALISCHER KOMPONIST
+==================================================
+
+NEXUS erhält eine eigenständige Kompositionsschicht.
+
+Diese übersetzt musikalische Absichten in:
+
+- Noten
+- Akkorde
+- Instrumente
+- Rhythmus
+- Dynamik
+- Arrangement
+- Modulation
+- Effekte
+
+--------------------------------------------------
+13.1 Musikalische Grundparameter
+--------------------------------------------------
+
+- Stilrichtung
+- Genre
+- Stimmung
+- Tempo
+- Tonart
+- Taktart
+- Dauer
+- Komplexität
+- Instrumentierung
+- Rhythmusdichte
+- Harmonische Spannung
+- Dynamik
+- Melodische Entwicklung
+
+--------------------------------------------------
+13.2 Stimmungen
+--------------------------------------------------
+
+- Fröhlich
+- Traurig
+- Episch
+- Bedrohlich
+- Unheimlich
+- Melancholisch
+- Mystisch
+- Ruhig
+- Aggressiv
+- Spannend
+- Hoffnungsvoll
+- Dystopisch
+- Fremdartig
+- Erhaben
+- Romantisch
+- Abenteuerlich
+
+--------------------------------------------------
+13.3 Musikalische Elemente
+--------------------------------------------------
+
+- Melodie
+- Gegenmelodie
+- Bassline
+- Akkordfolge
+- Ostinato
+- Arpeggio
+- Drone
+- Pad
+- Leitmotiv
+- Intro
+- Übergang
+- Crescendo
+- Decrescendo
+- Riser
+- Impact
+- Stinger
+- Rhythmus
+- Percussion
+- Fill
+- Outro
+
+--------------------------------------------------
+13.4 Kompositionsvarianten
+--------------------------------------------------
+
+NEXUS kann:
+
+- Ein bestehendes Motiv weiterentwickeln
+- Neue Begleitstimmen erstellen
+- Harmonien ergänzen
+- Rhythmus variieren
+- Instrumentierung verändern
+- Musikalische Spannung steigern
+- Komplexität erhöhen oder reduzieren
+- Einen Abschnitt verlängern
+- Einen Abschnitt verkürzen
+- Ein Motiv in anderer Stimmung neu interpretieren
+
+Die KI erzeugt strukturierte musikalische Daten.
+
+Deterministische Werkzeuge übernehmen die
+eigentliche Noten- und Projektbearbeitung.
+
+
+==================================================
+14. MUSIKALISCHER IDEENGEBER
+==================================================
+
+NEXUS soll aktiv musikalische Möglichkeiten
+anbieten können.
+
+Der Ideengeber wird als eigenständiges Fenster
+in OpenWebUI verfügbar.
+
+--------------------------------------------------
+14.1 Kontextanalyse
+--------------------------------------------------
+
+NEXUS untersucht:
+
+- Vorhandene Instrumente
+- Vorhandene Melodien
+- Rhythmus
+- Tonart
+- Tempo
+- Arrangement
+- Stimmungen
+- Frequenzbereiche
+- Musikalische Dynamik
+- Vorhandene Effekte
+- Fehlende musikalische Funktionen
+- Wiederholungen
+- Spannungsentwicklung
+
+--------------------------------------------------
+14.2 Vorschlagskategorien
+--------------------------------------------------
+
+- Passende Instrumente
+- Ergänzende Melodien
+- Gegenmelodien
+- Ostinatos
+- Arpeggios
+- Harmonien
+- Übergänge
+- Riser
+- Downlifter
+- Impacts
+- Rhythmusvariationen
+- Atmosphären
+- Soundeffekte
+- Mixerverbesserungen
+- Klangverbesserungen
+- Dynamikverbesserungen
+
+--------------------------------------------------
+14.3 Vorschlagsfenster
+--------------------------------------------------
+
+Beispiel:
+
+[ ] Tiefes Streicher-Ostinato
+[ ] Subbass-Drone
+[ ] Metallische Percussion
+[ ] Dissonante Klangfläche
+[ ] Langsamer Riser
+[ ] Entfernter Herzschlag
+[ ] Orchestraler Impact
+[ ] Rückwärts abgespielter Hall
+
+Jeder Vorschlag enthält:
+
+- Beschreibung
+- Musikalische Wirkung
+- Geeignetes Instrument
+- Vorgeschlagene Position
+- Geschätzte Dauer
+- Hörprobe, sofern erzeugt
+- Auswahlfeld
+
+Mehrere Vorschläge können gleichzeitig ausgewählt
+und als gemeinsamer Auftrag vorbereitet werden.
+
+--------------------------------------------------
+14.4 Bedienungsregeln
+--------------------------------------------------
+
+Vorschläge werden nicht ungefragt dauerhaft in
+das Projekt übernommen.
+
+Der Benutzer kann:
+
+- Vorschlag auswählen
+- Vorschlag ablehnen
+- Vorschlag anhören
+- Andere Variante verlangen
+- Parameter verändern
+- Mehrere Vorschläge kombinieren
+
+
+==================================================
+15. SONG-EDITOR UND ARRANGEMENT
+==================================================
+
+NEXUS erhält eine grafische Songübersicht mit
+Spuren, Takten und musikalischen Abschnitten.
+
+--------------------------------------------------
+15.1 Songabschnitte
+--------------------------------------------------
+
+- Intro
+- Strophe
+- Refrain
+- Bridge
+- Break
+- Aufbau
+- Höhepunkt
+- Drop
+- Übergang
+- Outro
+- Benutzerdefinierte Abschnitte
+
+--------------------------------------------------
+15.2 Spurenverwaltung
+--------------------------------------------------
+
+- Spur erstellen
+- Spur entfernen
+- Spur duplizieren
+- Spur umbenennen
+- Spur verschieben
+- Spur gruppieren
+- Spur stummschalten
+- Spur solo abspielen
+- Instrument wechseln
+- Mixerkanal zuweisen
+- Spuren logisch organisieren
+
+--------------------------------------------------
+15.3 Pattern- und Clip-Verwaltung
+--------------------------------------------------
+
+- Pattern platzieren
+- Pattern verschieben
+- Pattern kopieren
+- Pattern wiederholen
+- Pattern verlängern
+- Pattern kürzen
+- Pattern aufteilen
+- Clips importieren
+- Clips positionieren
+- Übergänge erstellen
+- Musikalische Abschnitte wiederverwenden
+
+--------------------------------------------------
+15.4 Zeitsteuerung
+--------------------------------------------------
+
+- Taktposition
+- Beatposition
+- Step-Position
+- Sekunden
+- Millisekunden
+- Loop-Bereich
+- Marker
+- Tempoverläufe
+- Taktartänderungen, soweit unterstützt
+- Zeitliche Ausrichtung
+- Automatische Synchronisierung
+
+--------------------------------------------------
+15.5 Kontextbezogene Bearbeitung
+--------------------------------------------------
+
+Beispielprompt:
+
+"Füge nach jedem vierten Takt ein Wolfsgeheul
+ein, ohne den vorhandenen Beat zu verändern."
+
+NEXUS muss:
+
+1. Vorhandenes Arrangement analysieren.
+2. Betroffene Taktpositionen bestimmen.
+3. Geeigneten Klang erzeugen oder auswählen.
+4. Eine separate Effektspur anlegen.
+5. Klang an den richtigen Positionen einfügen.
+6. Das bestehende Arrangement erhalten.
+7. Eine Hörprobe erstellen.
+8. Die Änderungen anzeigen.
+
+--------------------------------------------------
+15.6 Abnahme
+--------------------------------------------------
+
+Ein mindestens 32-taktiges Musikstück mit mehreren
+Spuren, Pattern, Übergängen, Effekten und
+Automationen kann vollständig erstellt und
+bearbeitet werden.
+
+
+==================================================
+16. AUTOMATIONS-EDITOR
+==================================================
+
+Der Automations-Editor ermöglicht zeitliche
+Veränderungen musikalischer Parameter.
+
+--------------------------------------------------
+16.1 Automationsziele
+--------------------------------------------------
+
+- Lautstärke
+- Panorama
+- Tonhöhe
+- Filterfrequenz
+- Resonanz
+- Effektanteil
+- Hall
+- Delay
+- Verzerrung
+- LFO-Geschwindigkeit
+- LFO-Intensität
+- Oszillator-Lautstärke
+- Tempo
+- Mixerparameter
+- Weitere geprüfte Plugin-Parameter
+
+--------------------------------------------------
+16.2 Kurventypen
+--------------------------------------------------
+
+- Linear
+- Exponentiell
+- Logarithmisch
+- Sinusförmig
+- Stufenförmig
+- Pulsierend
+- Dreieck
+- Sägezahn
+- Kontrollierter Zufall
+- Benutzerdefiniert
+
+Nicht direkt unterstützte Kurven werden durch
+geeignete Automationspunkte angenähert.
+
+--------------------------------------------------
+16.3 Grafischer Kurveneditor
+--------------------------------------------------
+
+Funktionen:
+
+- Automationsziel auswählen
+- Startwert setzen
+- Endwert setzen
+- Kontrollpunkte hinzufügen
+- Kontrollpunkte entfernen
+- Kontrollpunkte verschieben
+- Zeitbereich auswählen
+- Kurve invertieren
+- Kurve wiederholen
+- Kurve skalieren
+- Kurve kopieren
+- Kurve speichern
+- Kurve aus Bibliothek laden
+- Automationsintensität verändern
+
+--------------------------------------------------
+16.4 Beispielprompts
+--------------------------------------------------
+
+"Öffne den Tiefpass langsam über acht Takte."
+
+"Lass den Bass während des Refrains pulsieren."
+
+"Erhöhe die Tonhöhe bis zum Impact."
+
+"Lass den Hall am Ende immer stärker werden."
+
+"Bewege den Klang langsam von links nach rechts."
+
+--------------------------------------------------
+16.5 Abnahme
+--------------------------------------------------
+
+Eine Automationskurve kann per Prompt und
+anschließend grafisch bearbeitet werden.
+
+Die Automation muss nach dem Öffnen des Projekts
+in LMMS erhalten bleiben und beim Rendering
+hörbar wirksam sein.
+
+
+==================================================
+17. MIXER UND SIGNALROUTING
+==================================================
+
+NEXUS erhält einen vollständigen Mixer-Editor
+für die technisch unterstützten LMMS-Funktionen.
+
+--------------------------------------------------
+17.1 Kanalverwaltung
+--------------------------------------------------
+
+- Mixerkanal erstellen
+- Mixerkanal entfernen
+- Mixerkanal umbenennen
+- Instrument zuweisen
+- Lautstärke
+- Panorama
+- Mute
+- Solo
+- Signalpegel
+- Kanalgruppen
+- Signalrouting
+- Send-Effekte
+- Effektketten
+- Masterkanal
+
+Gruppen und Send-Funktionen werden entsprechend
+der tatsächlich vorhandenen Routing-Möglichkeiten
+von LMMS umgesetzt.
+
+--------------------------------------------------
+17.2 Grafische Mixeransicht
+--------------------------------------------------
+
+Jeder Kanal zeigt:
+
+- Kanalname
+- Instrumente
+- Lautstärkeregler
+- Panorama
+- Mute
+- Solo
+- Effektliste
+- Routing
+- Pegelanzeige
+
+Echtzeitpegel werden nur angezeigt, wenn dafür
+eine echte Live-Audio-Anbindung besteht.
+
+Andernfalls wird der Pegel aus der letzten
+gerenderten Vorschau dargestellt und entsprechend
+gekennzeichnet.
+
+--------------------------------------------------
+17.3 Mischvorschläge
+--------------------------------------------------
+
+NEXUS kann:
+
+- Zu laute Spuren erkennen
+- Frequenzüberschneidungen untersuchen
+- Bass und Kick aufeinander abstimmen
+- Lautstärkeverhältnisse vorschlagen
+- Räumliche Verteilung vorschlagen
+- Dynamikprobleme erkennen
+- Übersteuerungen erkennen
+
+Vorschläge werden zunächst als Änderungen
+vorbereitet und nicht ungefragt übernommen.
+
+
+==================================================
+18. EFFEKT-EDITOR
+==================================================
+
+Die Effektsteuerung umfasst sämtliche lokal
+verfügbaren und geprüften Effekt-Plugins.
+
+--------------------------------------------------
+18.1 Effektkategorien
+--------------------------------------------------
+
+- Equalizer
+- Tiefpassfilter
+- Hochpassfilter
+- Bandpassfilter
+- Kompressor
+- Limiter
+- Noise Gate
+- Reverb
+- Delay
+- Chorus
+- Flanger
+- Phaser
+- Distortion
+- Saturation
+- Bitcrusher
+- Stereo Enhancer
+- Transient Shaper
+- Sidechain-Kompression
+- Weitere kompatible Effekte
+
+Nicht verfügbare Effekte werden nicht als
+funktionierende Regler angeboten.
+
+Externe Audioverarbeitung darf verwendet werden,
+muss aber eindeutig als solche gekennzeichnet sein.
+
+--------------------------------------------------
+18.2 Equalizer
+--------------------------------------------------
+
+- Frequenz
+- Gain
+- Q-Faktor
+- Filtertyp
+- Low Cut
+- High Cut
+- Low Shelf
+- High Shelf
+- Bell Filter
+- Frequenzband aktivieren
+- Frequenzband deaktivieren
+
+--------------------------------------------------
+18.3 Kompressor
+--------------------------------------------------
+
+- Threshold
+- Ratio
+- Attack
+- Release
+- Makeup Gain
+- Knee, soweit verfügbar
+- Sidechain, soweit verfügbar
+
+--------------------------------------------------
+18.4 Reverb
+--------------------------------------------------
+
+- Raumgröße
+- Decay
+- Pre-Delay
+- Damping
+- Dry
+- Wet
+- Stereo-Breite, soweit verfügbar
+
+--------------------------------------------------
+18.5 Delay
+--------------------------------------------------
+
+- Delay-Zeit
+- Feedback
+- Dry/Wet
+- Tempo-Synchronisation
+- Stereo-Delay
+- Filterung, soweit verfügbar
+
+--------------------------------------------------
+18.6 Effektketten
+--------------------------------------------------
+
+- Effekte hinzufügen
+- Effekte entfernen
+- Reihenfolge verändern
+- Effekt aktivieren
+- Effekt deaktivieren
+- Bypass
+- Parameter verändern
+- Effektketten kopieren
+- Effektketten speichern
+- Effektketten laden
+
+Beispiel:
+
+"Mach den Bass härter, mit kurzer Hüllkurve,
+leichter Sättigung und weniger tiefem Hall."
+
+NEXUS erstellt eine konkrete Änderungsliste mit:
+
+- Zielspur
+- Betroffenem Instrument
+- Alter Konfiguration
+- Neuer Konfiguration
+- Begründung
+- Audiovorschau
+
+
+==================================================
+19. MUSIKALISCHE WISSENSBIBLIOTHEK
+==================================================
+
+NEXUS benötigt eine eigene, erweiterbare
+Wissensgrundlage für Musikproduktion.
+
+--------------------------------------------------
+19.1 Wissensbereiche
+--------------------------------------------------
+
+W01 – Grundlagen der Musiktheorie
+W02 – Rhythmus
+W03 – Taktarten
+W04 – Tonarten
+W05 – Tonleitern
+W06 – Akkorde
+W07 – Harmonien
+W08 – Melodiebildung
+W09 – Basslines
+W10 – Ostinatos
+W11 – Arpeggios
+W12 – Komposition
+W13 – Arrangement
+W14 – Instrumentenkunde
+W15 – Orchestrierung
+W16 – Synthese
+W17 – Oszillatoren
+W18 – Hüllkurven
+W19 – Filter
+W20 – Modulation
+W21 – Klangdesign
+W22 – Riser
+W23 – Impact
+W24 – Drones
+W25 – Atmosphären
+W26 – Soundeffekte
+W27 – Mixing
+W28 – Mastering
+W29 – Audioanalyse
+W30 – Dynamische Spielmusik
+W31 – LMMS-Instrumente
+W32 – LMMS-Effekte
+W33 – LMMS-Projektstruktur
+W34 – Plugin-Parameter
+W35 – Musikalische Fachbegriffe
+W36 – Deutsche Synonyme
+W37 – Genre-Wissen
+W38 – Emotionale Klanggestaltung
+W39 – Sample-Verarbeitung
+W40 – Audioexport
+
+--------------------------------------------------
+19.2 Fachbegriffe
+--------------------------------------------------
+
+Beispiele:
+
+Ostinato:
+Wiederkehrendes musikalisches Motiv.
+
+Arpeggio:
+Nacheinander gespielte Akkordtöne.
+
+Riser:
+Ansteigender Spannungsklang.
+
+Downlifter:
+Abfallender Übergangsklang.
+
+Drone:
+Langanhaltender Grundklang.
+
+Stinger:
+Kurzer musikalischer Akzent.
+
+Braam:
+Gewaltiger, meist tiefer Cinematic-Klang.
+
+Leitmotiv:
+Wiederkehrendes musikalisches Erkennungsthema.
+
+Countermelody:
+Ergänzende Gegenmelodie.
+
+Crescendo:
+Zunehmende Lautstärke.
+
+Glissando:
+Gleitender Tonhöhenwechsel.
+
+Dissonanz:
+Spannungsreiche Tonkombination.
+
+Fill:
+Kurzer rhythmischer Übergang.
+
+--------------------------------------------------
+19.3 Deutsche Klangbeschreibungen
+--------------------------------------------------
+
+NEXUS muss freie deutsche Klangbeschreibungen
+verstehen und in technische Möglichkeiten
+übersetzen können.
+
+Beispiele:
+
+"Dunkler":
+Mögliche Absenkung hoher Frequenzen,
+Tiefpassfilter, dunklere Klangquelle.
+
+"Härter":
+Mögliche stärkere Transienten, kürzere Hüllkurve,
+Verzerrung oder Sättigung.
+
+"Räumlicher":
+Mögliche Hall-, Delay- oder Panoramaänderungen.
+
+"Bedrohlicher":
+Mögliche tiefere Register, Dissonanzen,
+langsame Modulation oder düstere Klangfarben.
+
+Die Zuordnungen sind kontextabhängig.
+
+Es darf keine starre Einheitslösung für alle
+Instrumente verwendet werden.
+
+--------------------------------------------------
+19.4 Wissensaktualisierung
+--------------------------------------------------
+
+Die Wissensbibliothek wird mit dem vorhandenen
+OpenWebUI-Knowledge-System beziehungsweise der
+NEXUS-Wissensverwaltung verbunden.
+
+Neue Erkenntnisse aus technischen Tests können
+als geprüfte Wissenseinträge übernommen werden.
+
+Ungeprüfte KI-Ausgaben gelten nicht automatisch
+als bestätigtes technisches Wissen.
+
+
+==================================================
+20. KLANGBIBLIOTHEK
+==================================================
+
+NEXUS erhält eine zentrale wiederverwendbare
+Bibliothek für musikalische Inhalte.
+
+--------------------------------------------------
+20.1 Kategorien
+--------------------------------------------------
+
+- Drums
+- Percussion
+- Bass
+- Synthesizer
+- Orchester
+- Streicher
+- Blasinstrumente
+- Cinematic
+- Riser
+- Downlifter
+- Impact
+- Braam
+- Ostinato
+- Arpeggio
+- Drone
+- Atmosphäre
+- Science-Fiction
+- Horror
+- Fantasy
+- Natur
+- Maschinen
+- Roboter
+- Eigene Instrumente
+- Eigene Samples
+- Eigene Effektketten
+- Eigene Beat-Patterns
+- Eigene Automationen
+- Vollständige Musikabschnitte
+- Vollständige Musikstücke
+
+--------------------------------------------------
+20.2 Metadaten
+--------------------------------------------------
+
+Jeder Bibliothekseintrag enthält:
+
+- Eindeutige ID
+- Name
+- Kategorie
+- Beschreibung
+- Tags
+- Erstellungsdatum
+- Änderungsdatum
+- Versionsnummer
+- Ursprünglichen Prompt
+- Verwendete Plugins
+- Plugin-Versionen
+- Parameterwerte
+- Noteninformationen
+- BPM, sofern relevant
+- Tonart, sofern relevant
+- Dauer
+- Audioformat
+- Hörprobe
+- Quelldateien
+- Abhängigkeiten
+- Lizenzinformationen
+- Prüfergebnisse
+- Freigabestatus
+
+--------------------------------------------------
+20.3 Inhaltstypen
+--------------------------------------------------
+
+1. Gerenderte Audiodatei
+2. Bearbeitbares Synthesizer-Preset
+3. Instrumentengruppe
+4. MIDI-Pattern
+5. Beat-Pattern
+6. Effektkette
+7. Automationskurve
+8. Musikabschnitt
+9. Vollständiges LMMS-Projekt
+
+Die Inhaltstypen dürfen nicht miteinander
+verwechselt werden.
+
+--------------------------------------------------
+20.4 Suchfunktionen
+--------------------------------------------------
+
+- Name
+- Kategorie
+- Stimmung
+- Instrument
+- Genre
+- Klangcharakter
+- Dauer
+- BPM
+- Tonart
+- Erstellungsdatum
+- Ähnlichkeit
+- Projektzugehörigkeit
+
+Beispielprompt:
+
+"Benutze den Riser, den wir gestern erstellt
+haben, aber mache ihn doppelt so lang."
+
+
+==================================================
+21. AUDIOVORSCHAU UND A/B-VERGLEICH
+==================================================
+
+Jede relevante Änderung soll hörbar überprüft
+werden können.
+
+--------------------------------------------------
+21.1 Audioplayer
+--------------------------------------------------
+
+- Wiedergabe
+- Pause
+- Stopp
+- Lautstärke
+- Zeitposition
+- Fortschrittsanzeige
+- Loop
+- Abschnittsauswahl
+- Wellenform
+- Vergleich mehrerer Varianten
+
+--------------------------------------------------
+21.2 Vorschautypen
+--------------------------------------------------
+
+- Einzelnes Instrument
+- Einzelner Klang
+- Beat
+- Melodie
+- Pattern
+- Taktbereich
+- Einzelne Spur
+- Effektkette
+- Gesamtes Arrangement
+- Mastermix
+
+--------------------------------------------------
+21.3 A/B-Vergleich
+--------------------------------------------------
+
+A = Ausgangsversion
+B = Bearbeitete Version
+
+Beide Varianten verwenden nach Möglichkeit:
+
+- Identische Noten
+- Identisches Tempo
+- Identischen Taktbereich
+- Vergleichbare Lautheit
+- Identische Render-Einstellungen
+
+Originalpegel und lautheitsangepasster Vergleich
+werden getrennt angeboten.
+
+Dadurch soll nicht automatisch die lautere
+Version als bessere Version erscheinen.
+
+--------------------------------------------------
+21.4 Freigabe
+--------------------------------------------------
+
+Nach einer Vorschau kann der Benutzer:
+
+- Übernehmen
+- Verwerfen
+- Weitere Variante erstellen
+- Werte verändern
+- Klang speichern
+- Original wiederherstellen
+
+--------------------------------------------------
+21.5 Technische Vorschau
+--------------------------------------------------
+
+Die Vorschau verwendet zunächst den vorhandenen
+LMMS-Renderer.
+
+Eine echte verzögerungsarme Live-Vorschau ist ein
+erweitertes Ziel.
+
+Falls Rendering erforderlich ist, zeigt NEXUS
+den tatsächlichen Renderstatus.
+
+Eine vorberechnete Hörprobe darf nicht als
+echte Echtzeitsteuerung bezeichnet werden.
+
+
+==================================================
+22. AUDIOANALYSE
+==================================================
+
+NEXUS soll erzeugte Musik und Soundeffekte
+technisch untersuchen können.
+
+Vorhandene Audiowerkzeuge werden wiederverwendet.
+
+--------------------------------------------------
+22.1 Analysefunktionen
+--------------------------------------------------
+
+- Wellenform
+- Frequenzspektrum
+- Spektrogramm
+- Peak-Pegel
+- True Peak, falls messbar
+- RMS
+- LUFS
+- Dynamik
+- Transienten
+- Stereo-Breite
+- Phasenbeziehungen
+- Stille
+- Übersteuerungen
+- Gleichspannungsanteil
+- Dauer
+- Sample-Rate
+- Kanalanzahl
+- Tempoabschätzung
+- Tonartabschätzung
+- Loop-Übergänge
+- Frequenzüberschneidungen
+
+--------------------------------------------------
+22.2 Fehlererkennung
+--------------------------------------------------
+
+NEXUS erkennt beziehungsweise untersucht:
+
+- Stille Renderings
+- Beschädigte Audiodateien
+- Fehlende Audiodateien
+- Fehlende Samples
+- Fehlende Plugins
+- Übersteuerungen
+- Auffällige Pegelsprünge
+- Fehlerhafte Loop-Übergänge
+- Ungewöhnliche Renderabbrüche
+- Fehlerhafte Projektdaten
+
+--------------------------------------------------
+22.3 Verbesserungsvorschläge
+--------------------------------------------------
+
+- Lautstärke anpassen
+- Frequenzkonflikte reduzieren
+- Dynamik verbessern
+- Bass kontrollieren
+- Übersteuerungen reduzieren
+- Räumlichkeit anpassen
+- Übergänge verbessern
+- Loop-Grenzen verbessern
+- Instrumente anders verteilen
+
+Messbare technische Probleme und subjektive
+musikalische Empfehlungen werden getrennt
+dargestellt.
+
+
+==================================================
+23. AUFNAHME UND EXTERNE AUDIOVERARBEITUNG
+==================================================
+
+NEXUS soll vorhandene Aufnahme- und
+Audiobearbeitungsfunktionen nutzen können.
+
+Funktionen:
+
+- Mikrofon auswählen
+- Aufnahme starten
+- Aufnahme stoppen
+- Aufnahme anhören
+- Aufnahme speichern
+- Aufnahme schneiden
+- Aufnahme normalisieren
+- Aufnahme importieren
+- Aufnahme als Sample verwenden
+
+Zusätzliche Programme und Module werden nur bei
+Bedarf eingesetzt.
+
+Beispiele:
+
+- Applio für Voice Conversion
+- Vorhandene TTS-Werkzeuge
+- Audacity für geeignete Audiobearbeitung
+- Python-Audiowerkzeuge
+- Vorhandene Musikgenerierungsmodelle
+
+Die LMMS-Steuerung soll diese Werkzeuge nicht
+unnötig ersetzen.
+
+LMMS bleibt auf Komposition, Synthese,
+Arrangement, Effekte und Mixing spezialisiert.
+
+
+==================================================
+24. TECHNISCHE SYSTEMARCHITEKTUR
+==================================================
+
+Systemübersicht:
+
+OPENWEBUI
+    |
+NEXUS MUSIC STUDIO
+    |
+MUSIKALISCHE AUFTRAGSVERARBEITUNG
+    |
+MUSIK-API – PORT 8770
+    |
+    +-- Project State Manager
+    +-- Beat Engine
+    +-- Composition Engine
+    +-- Instrument Engine
+    +-- Synthesis Engine
+    +-- Plugin Registry
+    +-- Sample Engine
+    +-- Arrangement Engine
+    +-- Automation Engine
+    +-- Mixer Engine
+    +-- Effects Engine
+    +-- Audio Analysis Engine
+    +-- Preview Engine
+    +-- Sound Library Manager
+    +-- Export Engine
+    +-- Version Manager
+    +-- Process Manager
+    |
+LMMS ADAPTER
+    |
+LMMS
+    |
+AUDIORENDERING UND PROJEKTSPEICHERUNG
+
+--------------------------------------------------
+24.1 Verantwortlichkeiten
+--------------------------------------------------
+
+OPENWEBUI:
+
+- Benutzerkommunikation
+- Deutsche Prompts
+- Interaktive Fenster
+- Vorschläge
+- Freigaben
+- Audiovorschau
+
+NEXUS:
+
+- Absichtserkennung
+- Kontextverwaltung
+- Musikwissen
+- Auftragsplanung
+- Werkzeugauswahl
+- Ergebnisdarstellung
+
+MUSIK-API:
+
+- Strukturierte Werkzeugaufrufe
+- Eingabevalidierung
+- Zustandsverwaltung
+- Auftragsverwaltung
+- Sicherheit
+- Protokollierung
+
+LMMS-ADAPTER:
+
+- Projekt lesen
+- Projekt bearbeiten
+- Projekt speichern
+- Instrumente konfigurieren
+- Automationen erstellen
+- Rendering ausführen
+
+AUDIO-PIPELINE:
+
+- Analyse
+- Audioverarbeitung
+- Formatkonvertierung
+- Vorschau
+- Export
+
+
+==================================================
+25. MUSIK-API UND WERKZEUGE
+==================================================
+
+Die folgenden Funktionsnamen sind geplante
+Schnittstellen.
+
+Vorhandene gleichwertige Funktionen werden
+wiederverwendet.
+
+--------------------------------------------------
+25.1 Projektwerkzeuge
+--------------------------------------------------
+
+get_project_state
+create_project
+open_project
+save_project
+duplicate_project
+validate_project
+list_tracks
+get_track
+create_track
+update_track
+delete_track
+duplicate_track
+get_capabilities
+
+--------------------------------------------------
+25.2 Plugin-Werkzeuge
+--------------------------------------------------
+
+list_instruments
+list_effects
+get_plugin_schema
+get_plugin_parameters
+update_plugin_parameters
+list_presets
+load_preset
+save_preset
+validate_plugin
+test_plugin_render
+
+--------------------------------------------------
+25.3 Beat-Werkzeuge
+--------------------------------------------------
+
+create_beat
+update_beat_step
+delete_beat_step
+set_step_velocity
+set_step_timing
+set_step_length
+duplicate_pattern
+generate_beat_variation
+apply_swing
+humanize_pattern
+create_fill
+save_beat_pattern
+
+--------------------------------------------------
+25.4 Kompositionswerkzeuge
+--------------------------------------------------
+
+create_melody
+create_chords
+create_bassline
+create_ostinato
+create_arpeggio
+create_countermelody
+edit_notes
+transpose_notes
+quantize_notes
+humanize_notes
+harmonize_melody
+generate_music_variation
+import_midi
+export_midi
+
+--------------------------------------------------
+25.5 Klangdesign-Werkzeuge
+--------------------------------------------------
+
+create_sound
+create_instrument
+create_riser
+create_downlifter
+create_impact
+create_braam
+create_drone
+create_pad
+create_lead
+create_bass
+create_drum_sound
+create_noise_texture
+generate_sound_variation
+layer_instruments
+
+--------------------------------------------------
+25.6 Sample-Werkzeuge
+--------------------------------------------------
+
+import_sample
+analyze_sample
+trim_sample
+reverse_sample
+normalize_sample
+create_sample_loop
+pitch_sample
+convert_sample
+assign_sample
+
+--------------------------------------------------
+25.7 Arrangement-Werkzeuge
+--------------------------------------------------
+
+arrange_song
+create_song_section
+move_pattern
+place_pattern
+repeat_pattern
+place_audio_clip
+create_transition
+insert_sound_effect
+set_tempo
+set_time_signature
+
+--------------------------------------------------
+25.8 Automations-Werkzeuge
+--------------------------------------------------
+
+create_automation
+update_automation
+delete_automation
+set_automation_points
+generate_automation_curve
+assign_automation_target
+save_automation_preset
+
+--------------------------------------------------
+25.9 Mixer-Werkzeuge
+--------------------------------------------------
+
+create_mixer_channel
+update_mixer_channel
+route_mixer_channel
+set_channel_volume
+set_channel_pan
+set_channel_mute
+set_channel_solo
+add_effect
+update_effect
+remove_effect
+reorder_effects
+bypass_effect
+save_effect_chain
+
+--------------------------------------------------
+25.10 Analyse- und Vorschauwerkzeuge
+--------------------------------------------------
+
+analyze_audio
+analyze_mix
+analyze_spectrum
+detect_clipping
+detect_silence
+analyze_loop
+render_preview
+render_track
+render_pattern
+compare_versions
+suggest_mix_improvements
+suggest_music_elements
+suggest_instruments
+suggest_sound_design
+
+--------------------------------------------------
+25.11 Bibliothekswerkzeuge
+--------------------------------------------------
+
+search_sound_library
+save_sound
+save_instrument
+save_pattern
+save_effect_chain
+save_automation
+load_library_item
+update_library_metadata
+create_library_variation
+
+--------------------------------------------------
+25.12 Verwaltungswerkzeuge
+--------------------------------------------------
+
+create_project_version
+list_project_versions
+restore_project_version
+undo_change
+redo_change
+get_job_status
+cancel_job
+retry_job
+approve_change
+reject_change
+export_project
+export_audio
+export_stems
+
+--------------------------------------------------
+25.13 API-Regeln
+--------------------------------------------------
+
+Alle Werkzeuge erhalten:
+
+- Eindeutigen Namen
+- Dokumentierte Beschreibung
+- Festes Eingabeschema
+- Festes Ausgabeschema
+- Parametervalidierung
+- Fehlercodes
+- Berechtigungsprüfung
+- Zustandsprüfung
+- Protokollierung
+
+Die KI darf keine beliebigen, nicht geprüften
+Systembefehle oder Plugin-Parameter ausführen.
+
+Schreibende Aufträge enthalten mindestens:
+
+- Projekt-ID
+- Erwartete Projektversion
+- Zielobjekt-ID
+- Operation
+- Parameter
+- Auftrags-ID
+
+Doppelte Auftragsübermittlungen dürfen nicht
+unbeabsichtigt doppelte Änderungen verursachen.
+
+
+==================================================
+26. GENERISCHE PLUGIN-REGISTRY
+==================================================
+
+Die Plugin-Registry ist eine zentrale Grundlage
+für die vollständige LMMS-Integration.
+
+Sie verhindert, dass alle Plugins einzeln
+vollständig in die Benutzeroberfläche
+einprogrammiert werden müssen.
+
+--------------------------------------------------
+26.1 Plugin-Metadaten
+--------------------------------------------------
+
+- Plugin-ID
+- Anzeigename
+- Plugin-Typ
+- Version
+- Hersteller
+- Installationspfad
+- Unterstützte Funktionen
+- Unterstützte Presets
+- Dateiformat
+- Abhängigkeiten
+- Prüfergebnisse
+- Kompatibilitätsstatus
+
+--------------------------------------------------
+26.2 Parameter-Metadaten
+--------------------------------------------------
+
+- Eindeutige Parameter-ID
+- Interne Kennung
+- Anzeigename
+- Deutsche Bezeichnung
+- Beschreibung
+- Datentyp
+- Einheit
+- Minimalwert
+- Maximalwert
+- Standardwert
+- Schrittweite
+- Auswahlmöglichkeiten
+- Logarithmische oder lineare Skalierung
+- Speicherformat
+- Automatisierbarkeit
+- Lesbarkeit
+- Schreibbarkeit
+- Renderfähigkeit
+- Deutsche Synonyme
+- Englische Synonyme
+- Abhängigkeiten
+- Validierungsregeln
+- Empfohlenes UI-Element
+
+--------------------------------------------------
+26.3 UI-Generierung
+--------------------------------------------------
+
+Aus der Plugin-Registry werden automatisch
+geeignete Bedienelemente erzeugt:
+
+- Slider
+- Drehregler
+- Zahlenfelder
+- Checkboxen
+- Auswahlmenüs
+- Wellenformauswahl
+- Hüllkurven
+- Automationskurven
+- Presetauswahl
+
+--------------------------------------------------
+26.4 Unterstützungsstatus
+--------------------------------------------------
+
+STUFE 0 – UNBEKANNT
+
+Plugin wurde erkannt, aber noch nicht untersucht.
+
+STUFE 1 – LESBAR
+
+Plugin-Zustand kann zuverlässig gelesen werden.
+
+STUFE 2 – SCHREIBBAR
+
+Geprüfte Parameter können verändert werden.
+
+STUFE 3 – RENDERFÄHIG
+
+Geänderte Konfiguration erzeugt gültiges Audio.
+
+STUFE 4 – AUTOMATISIERBAR
+
+Geprüfte Parameter können automatisiert werden.
+
+STUFE 5 – VOLLSTÄNDIG INTEGRIERT
+
+Alle für den Adapter definierten und technisch
+erschließbaren Funktionen sind geprüft.
+
+Nicht getestete Parameter bleiben gesperrt.
+
+--------------------------------------------------
+26.5 Plugin-Prüfverfahren
+--------------------------------------------------
+
+1. Referenzprojekt erzeugen.
+2. Plugin mit Standardwerten speichern.
+3. Einzelnen Parameter manuell verändern.
+4. Projektdateien vergleichen.
+5. Interne Kennung feststellen.
+6. Datentyp feststellen.
+7. Wertebereich untersuchen.
+8. Testweise schreiben.
+9. Projekt erneut öffnen.
+10. Gespeicherten Wert kontrollieren.
+11. Audio rendern.
+12. Hörbare beziehungsweise messbare Änderung prüfen.
+13. Grenzen und Fehlerfälle testen.
+14. Ergebnisse dokumentieren.
+15. Registry aktualisieren.
+
+
+==================================================
+27. TECHNISCHE STEUERUNGSEBENEN
+==================================================
+
+Da nicht vorausgesetzt werden kann, dass LMMS
+eine vollständige externe Echtzeit-API besitzt,
+wird die Integration in drei Ebenen aufgebaut.
+
+--------------------------------------------------
+27.1 Ebene 1 – Projektbasierte Steuerung
+--------------------------------------------------
+
+- MMP-Projekte lesen
+- MMP-Projekte schreiben
+- MMPZ-Projekte verarbeiten
+- Presets lesen
+- Presets schreiben
+- Noten bearbeiten
+- Pattern bearbeiten
+- Automationen bearbeiten
+- Effekte bearbeiten
+- Projekte rendern
+
+Unbekannte Inhalte müssen bei einer Bearbeitung
+erhalten bleiben.
+
+--------------------------------------------------
+27.2 Ebene 2 – Spezialisierte Adapter
+--------------------------------------------------
+
+Spezialisierte Adapter für:
+
+- Komplexe Synthesizer
+- SoundFonts
+- Sample-Instrumente
+- Externe Plugins
+- Effektzustände
+- Nicht generisch speicherbare Parameter
+
+--------------------------------------------------
+27.3 Ebene 3 – Erweiterte LMMS-Bridge
+--------------------------------------------------
+
+Langfristige mögliche Erweiterung:
+
+- Live-Parametersteuerung
+- Live-Projektzustand
+- Echtzeit-Pegel
+- Transportsteuerung
+- Direkte Wiedergabe
+- Sofortige Parameteränderungen
+- Live-Synchronisation
+- Erweiterter Plugin-Zugriff
+
+Falls erforderlich, wird untersucht, ob dafür
+eine eigene Bridge oder eine Anpassung des
+LMMS-Quellcodes erforderlich ist.
+
+Diese Ebene wird erst implementiert, wenn
+die bisherigen Steuerungsmöglichkeiten
+nachweislich nicht ausreichen.
+
+GUI-Automatisierung ist lediglich eine klar
+gekennzeichnete Ausweichlösung und kein Ersatz
+für zuverlässige strukturierte Schnittstellen.
+
+
+==================================================
+28. PROZESS- UND STARTVERWALTUNG
+==================================================
+
+Die bestehende zentrale NEXUS-Starter-Architektur
+bleibt erhalten.
+
+Der Benutzer soll keine zusätzlichen Programme
+manuell starten müssen.
+
+--------------------------------------------------
+28.1 Startablauf
+--------------------------------------------------
+
+1. Benutzer erteilt Musikauftrag.
+2. NEXUS analysiert benötigte Komponenten.
+3. NEXUS prüft vorhandene Prozesse.
+4. Fehlende benötigte Dienste starten.
+5. Bereits laufende Dienste wiederverwenden.
+6. Erreichbarkeit prüfen.
+7. Plugin- und Projektzustand laden.
+8. Auftrag ausführen.
+9. Hörprobe erzeugen.
+10. Ergebnis in OpenWebUI anzeigen.
+
+--------------------------------------------------
+28.2 Beenden
+--------------------------------------------------
+
+1. Prüfen, ob weitere Aufträge laufen.
+2. Projektzustand sichern.
+3. Zwischenergebnisse sichern.
+4. Renderer geordnet beenden.
+5. Selbst gestartete Prozesse beenden.
+6. Nicht mehr benötigte Ressourcen freigeben.
+7. Abschlussstatus speichern.
+
+Manuell gestartete Programme dürfen nicht
+ungefragt geschlossen werden.
+
+Ungespeicherte Änderungen müssen geschützt werden.
+
+--------------------------------------------------
+28.3 Fehlerbehandlung
+--------------------------------------------------
+
+- Startfehler erkennen
+- Portkonflikte erkennen
+- Fehlende Prozesse erkennen
+- Abstürze erkennen
+- Zeitüberschreitungen behandeln
+- Renderfehler melden
+- Fehlende Plugins melden
+- Fehlende Samples melden
+- Wiederholbare Aufträge erneut ausführen
+- Defekte Aufträge kontrolliert abbrechen
+- Zwischenergebnisse sichern
+
+Keine Erfolgsmeldung ohne überprüftes Ergebnis.
+
+
+==================================================
+29. PROJEKTZUSTAND UND SYNCHRONISATION
+==================================================
+
+NEXUS verwendet einen zentralen, versionierten
+Projektzustand.
+
+Alle Editoren und Prompts greifen auf diesen
+Zustand zu.
+
+--------------------------------------------------
+29.1 Gemeinsames Datenmodell
+--------------------------------------------------
+
+- Projekt
+- Spuren
+- Instrumente
+- Instrumentengruppen
+- Pattern
+- Noten
+- Steps
+- Audio-Clips
+- Mixerkanäle
+- Effekte
+- Automationen
+- Abschnitte
+- Marker
+- Samples
+- Presets
+- Bibliothekseinträge
+- Vorschauen
+- Projektversionen
+
+Jedes relevante Objekt besitzt:
+
+- Eindeutige ID
+- Objekt-Typ
+- Projektzugehörigkeit
+- Änderungsstand
+- Referenzen
+- Validierungsstatus
+
+--------------------------------------------------
+29.2 Prompt- und UI-Synchronisation
+--------------------------------------------------
+
+Beispiel:
+
+1. Benutzer erstellt einen Beat per Prompt.
+2. Beat erscheint im Step-Sequenzer.
+3. Benutzer verändert einzelne Steps.
+4. Änderungen werden an die Musik-API übertragen.
+5. Projektzustand wird aktualisiert.
+6. Benutzer erteilt einen Folgeprompt.
+7. NEXUS verwendet den aktualisierten Zustand.
+8. Der Editor zeigt die neue Version.
+
+--------------------------------------------------
+29.3 Konfliktbehandlung
+--------------------------------------------------
+
+Falls ein Projekt gleichzeitig in LMMS manuell
+bearbeitet oder gespeichert wird:
+
+- Dateistand prüfen
+- Projektversion prüfen
+- Änderungen erkennen
+- Veraltete Schreibvorgänge blockieren
+- Betroffene Objekte erneut einlesen
+- Konflikte anzeigen
+- Sichere Zusammenführung nur bei eindeutig
+  unabhängigen Änderungen erlauben
+
+Ungespeicherte Änderungen im laufenden LMMS
+können nicht allein durch Lesen der Projektdatei
+erkannt werden.
+
+Solange keine Live-Bridge existiert, wird deshalb
+nicht ungefragt in gleichzeitig manuell
+bearbeitete Projektdateien geschrieben.
+
+
+==================================================
+30. VERSIONIERUNG UND SICHERHEIT
+==================================================
+
+--------------------------------------------------
+30.1 Änderungsverlauf
+--------------------------------------------------
+
+Jede Änderung protokolliert:
+
+- Zeitpunkt
+- Auftrags-ID
+- Benutzerauftrag
+- Betroffenes Projekt
+- Betroffene Spur
+- Betroffenes Plugin
+- Ausgangswerte
+- Zielwerte
+- Ausführungsstatus
+- Fehler
+- Vorschau
+- Freigabestatus
+
+--------------------------------------------------
+30.2 Projektversionen
+--------------------------------------------------
+
+- Originalversion
+- Arbeitsversion
+- Vorschauversion
+- Freigegebene Version
+- Archivversion
+
+--------------------------------------------------
+30.3 Schreibverfahren
+--------------------------------------------------
+
+1. Aktuellen Projektzustand prüfen.
+2. Änderungen vorbereiten.
+3. Temporäre Projektversion erstellen.
+4. Änderungen validieren.
+5. Projekt erneut lesen.
+6. Vorschau rendern.
+7. Audioprüfung durchführen.
+8. Ergebnis anzeigen.
+9. Benutzerfreigabe verarbeiten.
+10. Neue Projektversion sicher speichern.
+
+Originaldateien bleiben erhalten.
+
+--------------------------------------------------
+30.4 Wiederherstellung
+--------------------------------------------------
+
+- Undo
+- Redo
+- Autosave
+- Backups
+- Projektversionen
+- Letzten gültigen Zustand wiederherstellen
+- Abgebrochene Aufträge erkennen
+- Fortsetzbare Aufträge speichern
+
+--------------------------------------------------
+30.5 Sicherheitsregeln
+--------------------------------------------------
+
+- Lokale API absichern
+- Authentifizierte Zugriffe
+- Freigegebene Dateipfade
+- Eingaben validieren
+- Unbekannte Plugins kontrolliert testen
+- Externe Dateiformate prüfen
+- Keine ungeprüften Shell-Befehle
+- Keine unkontrollierten Löschvorgänge
+- Keine automatischen kostenpflichtigen Dienste
+- Keine ungefragte Veröffentlichung
+- Keine Übertragung privater Audiodateien an
+  externe Anbieter ohne entsprechende Freigabe
+
+--------------------------------------------------
+30.6 Freigabestufen
+--------------------------------------------------
+
+STUFE A – LESEND
+
+- Analysieren
+- Auflisten
+- Untersuchen
+- Vorschläge erstellen
+
+STUFE B – REVERSIBLE VORSCHAU
+
+- Neue Variante erzeugen
+- Temporäre Projekte bearbeiten
+- Hörproben rendern
+
+STUFE C – DAUERHAFT SPEICHERN
+
+- Projektversion übernehmen
+- Preset speichern
+- Bibliothek erweitern
+
+STUFE D – DESTRUKTIVE ÄNDERUNGEN
+
+- Originaldateien überschreiben
+- Projekte löschen
+- Bibliotheksdateien löschen
+
+Stufe D erfordert eine ausdrückliche Freigabe.
+
+
+==================================================
+31. EXPORT UND SPIELEPRODUKTION
+==================================================
+
+NEXUS unterstützt den Export für Musikproduktion,
+Sounddesign und Spieleentwicklung.
+
+--------------------------------------------------
+31.1 Exportformate
+--------------------------------------------------
+
+- WAV
+- OGG
+- FLAC
+- MP3
+- MIDI
+- MMP
+- MMPZ
+- Presets
+- JSON-Metadaten
+
+Nicht direkt durch LMMS unterstützte Audioformate
+werden über geprüfte vorhandene Audiowerkzeuge
+erzeugt.
+
+--------------------------------------------------
+31.2 Exporttypen
+--------------------------------------------------
+
+- Vollständiges Musikstück
+- Einzelne Spur
+- Einzelnes Instrument
+- Einzelner Klang
+- One-Shot
+- Loop
+- Musikabschnitt
+- Instrumentengruppe
+- Stem
+- Atmosphärischer Klang
+- Soundeffekt
+- Dynamisches Musikpaket
+
+--------------------------------------------------
+31.3 Exportparameter
+--------------------------------------------------
+
+- Dateiformat
+- Sample-Rate
+- Bit-Tiefe
+- Mono
+- Stereo
+- Zielordner
+- Dateiname
+- Lautstärke
+- Normalisierung
+- Loop-Grenzen
+- Nachhall berücksichtigen
+- Zusätzliche Metadaten
+
+--------------------------------------------------
+31.4 Unreal-Engine-Integration
+--------------------------------------------------
+
+Vorbereitung für:
+
+- Sound Waves
+- Sound Cues
+- MetaSounds
+- Audio-Loops
+- Atmosphären
+- Soundeffekte
+- Dynamische Musiksysteme
+- Mehrschichtige Kampfmusik
+
+Die direkte Unreal-Integration erfolgt über
+die vorgesehene NEXUS-Unreal-Schnittstelle.
+
+LMMS bleibt für die musikalische Erstellung
+und Klangproduktion verantwortlich.
+
+--------------------------------------------------
+31.5 Dynamische APORIA-Musik
+--------------------------------------------------
+
+NEXUS soll Musik in verschiedenen Intensitäts-
+und Instrumentenschichten erstellen können.
+
+Beispiel:
+
+LAYER 01 – Atmosphäre
+LAYER 02 – Erkundung
+LAYER 03 – Leichte Bedrohung
+LAYER 04 – Erhöhte Gefahr
+LAYER 05 – Kampf
+LAYER 06 – Schwerer Kampf
+LAYER 07 – Bosskampf
+LAYER 08 – Auflösung
+
+Alle Layer verwenden abgestimmte:
+
+- BPM
+- Tonart
+- Harmonische Struktur
+- Taktlängen
+- Loop-Grenzen
+- Sample-Raten
+- Synchronisationspunkte
+
+Dadurch können Musikschichten später in Unreal
+abhängig von der Spielsituation ein- und
+ausgeblendet werden.
+
+--------------------------------------------------
+31.6 Stem-Export
+--------------------------------------------------
+
+Mögliche Gruppen:
+
+- Drums
+- Percussion
+- Bass
+- Streicher
+- Blasinstrumente
+- Synthesizer
+- Melodie
+- Atmosphäre
+- Riser
+- Impact
+- Soundeffekte
+
+Alle Stems müssen zeitlich synchron exportiert
+werden.
+
+Gemeinsam verwendete dynamische Master-Effekte
+oder Sidechain-Routings können dazu führen,
+dass einzeln exportierte Stems nicht exakt dem
+Summensignal entsprechen.
+
+Solche Abweichungen werden geprüft und
+dokumentiert.
+
+
+==================================================
+32. KONTROLLIERTES LERNEN UND VERBESSERN
+==================================================
+
+NEXUS soll aus der Zusammenarbeit mit dem
+Benutzer lernen können.
+
+--------------------------------------------------
+32.1 Lernbare Präferenzen
+--------------------------------------------------
+
+- Bevorzugte Genres
+- Bevorzugte Instrumente
+- Bevorzugte Stimmungen
+- Bevorzugte Klangfarben
+- Häufig verwendete Presets
+- Bevorzugte Tempi
+- Bevorzugte Effektketten
+- Bevorzugte musikalische Strukturen
+- Wiederkehrende Klangbeschreibungen
+- Projektbezogene Fachbegriffe
+
+--------------------------------------------------
+32.2 Technische Erkenntnisse
+--------------------------------------------------
+
+- Erfolgreiche Plugin-Konfigurationen
+- Erfolgreiche Klangrezepte
+- Fehlerhafte Parameterkombinationen
+- Bekannte Plugin-Grenzen
+- Erfolgreiche Render-Einstellungen
+- Wiederkehrende Fehler
+- Geprüfte Problemlösungen
+
+--------------------------------------------------
+32.3 Kontrollierte Weiterentwicklung
+--------------------------------------------------
+
+NEXUS darf:
+
+- Verbesserungen vorschlagen
+- Neue Klangrezepte vorbereiten
+- Wissenseinträge vorbereiten
+- Fehlende Adapter erkennen
+- Erweiterungsbedarf dokumentieren
+- Tests für neue Funktionen vorschlagen
+
+NEXUS darf nicht ungeprüft:
+
+- Sicherheitsregeln verändern
+- Berechtigungen erweitern
+- Produktionscode überschreiben
+- Unbekannte Plugins installieren
+- Ungeprüfte technische Erkenntnisse als
+  bestätigtes Wissen übernehmen
+
+Neue technische Änderungen durchlaufen
+die vorgesehenen Planungs-, Prüfungs- und
+Freigabestufen.
+
+
+==================================================
+33. BAUPHASEN UND ARBEITSPAKETE
+==================================================
+
+Gesamtumfang:
+
+8 Bauphasen
+40 Arbeitspakete
+
+F01 – Technische Grundlage
+F02 – Beat und Komposition
+F03 – Synthese und Klangdesign
+F04 – Arrangement und Automation
+F05 – Mixer und Audioanalyse
+F06 – OpenWebUI-Bedienoberflächen
+F07 – Musikwissen und Assistenz
+F08 – Integration und Gesamtabnahme
+
+
+==================================================
+F01 – TECHNISCHE GRUNDLAGE
+==================================================
+
+AP01 – Bestandsaufnahme
+
+Aufgaben:
+
+- Bestehende Musik-API untersuchen
+- Vorhandene Werkzeuge erfassen
+- Projektstruktur erfassen
+- Renderer untersuchen
+- Startmechanismen prüfen
+- Funktionsfähige Komponenten identifizieren
+- Fehler und Einschränkungen dokumentieren
+- Vorhandene OpenWebUI-Integration prüfen
+
+Abnahme:
+
+- Vollständiger Ist-Stand vorhanden
+- Keine unnötigen Neuimplementierungen geplant
+- Bestehende Funktionen durch Tests bestätigt
+
+--------------------------------------------------
+
+AP02 – LMMS- und Plugin-Inventar
+
+Aufgaben:
+
+- LMMS-Version feststellen
+- Instrumente erfassen
+- Effekte erfassen
+- Presets erfassen
+- SoundFonts erfassen
+- Samples erfassen
+- Kommandozeilenfunktionen prüfen
+- Plugin-Kompatibilität dokumentieren
+
+Abnahme:
+
+- Maschinenlesbares Plugin-Inventar
+- Reproduzierbare Bestandsaufnahme
+- Unterstützungsstatus pro Plugin
+
+--------------------------------------------------
+
+AP03 – Projektleser und Projektwriter
+
+Aufgaben:
+
+- Projektstruktur untersuchen
+- Spuren lesen
+- Instrumente lesen
+- Pattern lesen
+- Noten lesen
+- Mixer lesen
+- Automationen lesen
+- Unbekannte Daten erhalten
+- Stabile IDs integrieren
+- Schreiboperationen validieren
+
+Abnahme:
+
+- Unverändertes Projekt kann verlustfrei
+  hinsichtlich seiner Funktion erneut gespeichert
+  und geöffnet werden.
+- Gezielte Änderungen betreffen ausschließlich
+  vorgesehene Objekte.
+
+--------------------------------------------------
+
+AP04 – Plugin-Registry
+
+Aufgaben:
+
+- Registry-Datenmodell erstellen
+- Parameter-Metadaten definieren
+- Wertevalidierung implementieren
+- Unterstützungsstufen implementieren
+- Referenzadapter entwickeln
+- Automatische UI-Definitionen vorbereiten
+
+Abnahme:
+
+- Geprüfte Parameter werden korrekt angezeigt.
+- Ungültige Werte werden abgelehnt.
+- Nicht unterstützte Parameter bleiben gesperrt.
+
+--------------------------------------------------
+
+AP05 – Prozessverwaltung und Sicherheit
+
+Aufgaben:
+
+- Automatischer Start
+- Prozessüberwachung
+- Geordnetes Beenden
+- Backups
+- Projektversionen
+- Recovery
+- Dateisperren
+- API-Sicherheit
+
+Abnahme:
+
+- Automatischer Start funktioniert.
+- Manuell gestartete Prozesse bleiben geschützt.
+- Fehlgeschlagene Änderungen beschädigen
+  das Originalprojekt nicht.
+
+--------------------------------------------------
+F01 GESAMTABNAHME
+--------------------------------------------------
+
+Bestehende Projekte können zuverlässig gelesen,
+gezielt bearbeitet, gespeichert und gerendert
+werden.
+
+Eine überprüfte technische Grundlage für die
+weiteren Bauphasen ist vorhanden.
+
+
+==================================================
+F02 – BEAT UND KOMPOSITION
+==================================================
+
+AP06 – Step-Sequenzer
+
+Aufgaben:
+
+- Beat-Datenmodell
+- Tickfelder
+- Pattern-Erstellung
+- Steps bearbeiten
+- Instrumentenzuweisung
+- Tempo und Taktart
+- Erste OpenWebUI-Oberfläche
+
+Abnahme:
+
+- Ein Beat kann per Prompt und Tickfeld erstellt
+  und bearbeitet werden.
+- Das Ergebnis ist in LMMS hörbar.
+
+--------------------------------------------------
+
+AP07 – Erweiterte Rhythmusfunktionen
+
+Aufgaben:
+
+- Swing
+- Humanisierung
+- Mikrotiming
+- Anschlagstärke
+- Rolls
+- Fills
+- Pattern-Variationen
+- Reproduzierbarer Zufall
+
+Abnahme:
+
+- Mehrere hörbar unterschiedliche Beat-Varianten
+  können erzeugt werden.
+
+--------------------------------------------------
+
+AP08 – Piano-Roll
+
+Aufgaben:
+
+- Noten-Datenmodell
+- Grafischer Editor
+- Notenbearbeitung
+- Quantisierung
+- Transponierung
+- MIDI-Verarbeitung
+- Synchronisation mit Prompts
+
+Abnahme:
+
+- Manuelle und promptbasierte Notenänderungen
+  sind konsistent und bleiben nach Speicherung
+  erhalten.
+
+--------------------------------------------------
+
+AP09 – Tonarten, Akkorde und Melodien
+
+Aufgaben:
+
+- Tonleitern
+- Akkordgenerator
+- Melodiegenerator
+- Harmonisierung
+- Akkordprogressionen
+- Voice Leading
+- Musikalische Variationen
+
+Abnahme:
+
+- Mehrstimmige musikalische Motive können
+  erzeugt und gezielt verändert werden.
+
+--------------------------------------------------
+
+AP10 – Musikalische Generatoren
+
+Aufgaben:
+
+- Ostinato-Generator
+- Arpeggio-Generator
+- Bassline-Generator
+- Gegenmelodien
+- Wiederkehrende Motive
+- Rhythmische Entwicklungen
+
+Abnahme:
+
+- Ein Ostinato, eine Bassline und ein Arpeggio
+  können aus deutschen Prompts erzeugt werden.
+
+--------------------------------------------------
+F02 GESAMTABNAHME
+--------------------------------------------------
+
+NEXUS kann Beats, Melodien, Akkorde und
+wiederkehrende musikalische Motive erzeugen
+und grafisch bearbeiten.
+
+
+==================================================
+F03 – SYNTHESE UND KLANGDESIGN
+==================================================
+
+AP11 – Triple-Oscillator-Integration
+
+Aufgaben:
+
+- Oszillatoren
+- Wellenformen
+- Tonhöhe
+- Verstimmung
+- Lautstärke
+- Filter
+- Hüllkurven
+- Modulation
+- Presets
+- Renderprüfung
+
+Abnahme:
+
+- Eigene Synthesizer-Klänge können vollständig
+  anhand der geprüften Parameter erstellt werden.
+
+--------------------------------------------------
+
+AP12 – Weitere native Synthesizer
+
+Aufgaben:
+
+- Kicker
+- Monstro
+- ZynAddSubFx
+- Weitere lokal verfügbare Instrumente
+- Plugin-spezifische Adapter
+- Automatische Parameteroberflächen
+
+Abnahme:
+
+- Priorisierte Instrumente besitzen geprüfte
+  Adapter und dokumentierte Funktionsgrenzen.
+
+--------------------------------------------------
+
+AP13 – SoundFonts und Samples
+
+Aufgaben:
+
+- Instrumentenbrowser
+- SoundFont-Banken
+- SoundFont-Programme
+- AudioFileProcessor
+- Sample-Import
+- Sample-Bearbeitung
+- Loop-Funktionen
+- Hörproben
+
+Abnahme:
+
+- SoundFont- und Sample-Instrumente können
+  ausgewählt, verändert und gespeichert werden.
+
+--------------------------------------------------
+
+AP14 – Klanggeneratoren
+
+Aufgaben:
+
+- Riser
+- Downlifter
+- Impact
+- Braam
+- Drone
+- Pad
+- Bass
+- Lead
+- Drum-Sounds
+- Spiel-Soundeffekte
+
+Abnahme:
+
+- Selbst synthetisierte Klänge können per Prompt
+  erstellt und anschließend verändert werden.
+
+--------------------------------------------------
+
+AP15 – Instrumente und Presets
+
+Aufgaben:
+
+- Eigene Instrumente speichern
+- Instrumentenschichten
+- Preset-Export
+- Preset-Import
+- Klangvariationen
+- Metadaten
+- Wiederverwendung
+
+Abnahme:
+
+- Ein eigener Klang kann in einem anderen
+  Projekt vollständig wiederverwendet werden.
+
+--------------------------------------------------
+F03 GESAMTABNAHME
+--------------------------------------------------
+
+NEXUS kann neue Klänge synthetisieren und
+vorhandene Instrumente gezielt gestalten.
+
+
+==================================================
+F04 – ARRANGEMENT UND AUTOMATION
+==================================================
+
+AP16 – Song-Editor
+
+Aufgaben:
+
+- Zeitachse
+- Songabschnitte
+- Spurenübersicht
+- Taktbereiche
+- Marker
+- Erste grafische Ansicht
+
+Abnahme:
+
+- Vorhandene Musikprojekte können vollständig
+  zeitlich dargestellt werden.
+
+--------------------------------------------------
+
+AP17 – Pattern- und Clip-Verwaltung
+
+Aufgaben:
+
+- Pattern platzieren
+- Pattern verschieben
+- Pattern wiederholen
+- Audio-Clips platzieren
+- Spuren gruppieren
+- Abschnittsbezogene Bearbeitung
+
+Abnahme:
+
+- Ein gezielter Auftrag verändert ausschließlich
+  den gewünschten musikalischen Abschnitt.
+
+--------------------------------------------------
+
+AP18 – Automations-Engine
+
+Aufgaben:
+
+- Automationsziele
+- Automationspunkte
+- Parameterzuweisungen
+- Zeitbereiche
+- Speicherung
+- Renderprüfung
+
+Abnahme:
+
+- Automatisierte Parameteränderungen sind nach
+  dem Rendern hörbar beziehungsweise messbar.
+
+--------------------------------------------------
+
+AP19 – Modulations- und Kurveneditor
+
+Aufgaben:
+
+- Lineare Kurven
+- Exponentielle Kurven
+- Logarithmische Kurven
+- Pulsierende Kurven
+- Benutzerdefinierte Kurven
+- LFO-Integration
+
+Abnahme:
+
+- Automationskurven können grafisch und
+  per Prompt bearbeitet werden.
+
+--------------------------------------------------
+
+AP20 – Übergänge und Songentwicklung
+
+Aufgaben:
+
+- Riser platzieren
+- Impacts platzieren
+- Übergänge erstellen
+- Musikalische Spannung entwickeln
+- Songabschnitte variieren
+- Dynamik aufbauen
+
+Abnahme:
+
+- Ein vollständiges 32-taktiges Musikstück
+  mit mehreren Übergängen kann erzeugt werden.
+
+--------------------------------------------------
+F04 GESAMTABNAHME
+--------------------------------------------------
+
+NEXUS kann vollständige Arrangements erstellen,
+bearbeiten und zeitlich automatisieren.
+
+
+==================================================
+F05 – MIXER UND AUDIOANALYSE
+==================================================
+
+AP21 – Mixer und Routing
+
+Aufgaben:
+
+- Kanäle
+- Lautstärke
+- Panorama
+- Mute
+- Solo
+- Signalrouting
+- Masterkanal
+
+Abnahme:
+
+- Instrumente können gezielt unterschiedlichen
+  Mixerkanälen zugeordnet werden.
+
+--------------------------------------------------
+
+AP22 – Effekt-Registry
+
+Aufgaben:
+
+- Effekte erfassen
+- Parameter prüfen
+- Effektketten erstellen
+- Effekt-Reihenfolge
+- Bypass
+- Presets
+
+Abnahme:
+
+- Geprüfte Effekte können vollständig innerhalb
+  ihres unterstützten Parameterumfangs gesteuert
+  werden.
+
+--------------------------------------------------
+
+AP23 – Erweiterte Klangbearbeitung
+
+Aufgaben:
+
+- Equalizer
+- Kompression
+- Dynamik
+- Hall
+- Delay
+- Verzerrung
+- Räumlichkeit
+- Weitere verfügbare Effekte
+
+Abnahme:
+
+- Ein Instrument kann gezielt klanglich
+  verändert werden, ohne seine Noten zu ändern.
+
+--------------------------------------------------
+
+AP24 – Audioanalyse
+
+Aufgaben:
+
+- Wellenform
+- Frequenzspektrum
+- Pegel
+- Lautheit
+- Dynamik
+- Transienten
+- Stilleerkennung
+- Loop-Prüfung
+
+Abnahme:
+
+- Fehlerhafte und übersteuerte Renderings werden
+  anhand definierter Prüfregeln erkannt.
+
+--------------------------------------------------
+
+AP25 – Vorschau und Vergleich
+
+Aufgaben:
+
+- Abschnittsrendering
+- A/B-Vergleich
+- Lautheitsvergleich
+- Audioplayer
+- Varianten
+- Verbesserungsvorschläge
+
+Abnahme:
+
+- Ausgangs- und Bearbeitungsversion können
+  getrennt angehört und verglichen werden.
+
+--------------------------------------------------
+F05 GESAMTABNAHME
+--------------------------------------------------
+
+NEXUS kann Musik mischen, Effekte anwenden,
+Ergebnisse analysieren und vergleichen.
+
+
+==================================================
+F06 – OPENWEBUI-BEDIENOBERFLÄCHEN
+==================================================
+
+AP26 – NEXUS Music Studio
+
+Aufgaben:
+
+- Zentrale Übersicht
+- Navigation
+- Projektinformationen
+- Schnellansicht
+- Expertenansicht
+- Sichere API-Anbindung
+
+Abnahme:
+
+- Alle vorhandenen Musikfunktionen sind über
+  die zentrale Oberfläche erreichbar.
+
+--------------------------------------------------
+
+AP27 – Beat-Editor und Piano-Roll
+
+Aufgaben:
+
+- Interaktive Tickfelder
+- Notenraster
+- Instrumentenauswahl
+- Mehrfachbearbeitung
+- Synchronisation
+- Vorschau
+- Bedienbarkeit
+
+Abnahme:
+
+- Beat- und Noteneditor können unabhängig
+  vom direkten LMMS-Fenster genutzt werden.
+
+--------------------------------------------------
+
+AP28 – Klangdesigner und Plugin-Regler
+
+Aufgaben:
+
+- Klangkategorien
+- Schnellparameter
+- Expertenparameter
+- Oszillatoransicht
+- Hüllkurvenansicht
+- Dynamische Plugin-Oberfläche
+- Presetauswahl
+
+Abnahme:
+
+- Eigene Klänge können per Prompt erzeugt
+  und anschließend grafisch verändert werden.
+
+--------------------------------------------------
+
+AP29 – Arrangement, Mixer und Automation
+
+Aufgaben:
+
+- Grafische Zeitachse
+- Songabschnitte
+- Mixeransicht
+- Effektketten
+- Kurveneditor
+- Parameteränderungen
+
+Abnahme:
+
+- Die wichtigsten Produktionsfunktionen
+  sind direkt in OpenWebUI bedienbar.
+
+--------------------------------------------------
+
+AP30 – Bibliothek und Vorschau
+
+Aufgaben:
+
+- Klangbibliothek
+- Instrumentenbrowser
+- Audioplayer
+- A/B-Vergleich
+- Versionsverwaltung
+- Freigabefunktionen
+- Exportansicht
+
+Abnahme:
+
+- Klänge können gesucht, angehört, bearbeitet,
+  übernommen und exportiert werden.
+
+--------------------------------------------------
+F06 GESAMTABNAHME
+--------------------------------------------------
+
+OpenWebUI bildet eine gemeinsame Benutzeroberfläche
+für alle geprüften Musikfunktionen.
+
+Die ersten UI-Komponenten werden nicht erst nach
+F05 begonnen, sondern bereits parallel zu den
+zugehörigen Funktionspaketen entwickelt.
+
+
+==================================================
+F07 – MUSIKWISSEN UND ASSISTENZ
+==================================================
+
+AP31 – Musikalische Fachbegriffe
+
+Aufgaben:
+
+- Deutsche Fachbegriffe
+- Englische Fachbegriffe
+- Synonyme
+- Freie Klangbeschreibungen
+- Wissensstruktur
+- Kontextbezogene Interpretation
+
+Abnahme:
+
+- NEXUS versteht musikalische Begriffe und
+  einfache deutsche Beschreibungen.
+
+--------------------------------------------------
+
+AP32 – Instrumenten- und Klangwissen
+
+Aufgaben:
+
+- Instrumentenkunde
+- Synthesewissen
+- Klangrezepte
+- Plugin-Wissen
+- Preset-Wissen
+- Instrumentenzuordnung
+
+Abnahme:
+
+- NEXUS kann geeignete verfügbare Instrumente
+  für einen gewünschten Klang auswählen.
+
+--------------------------------------------------
+
+AP33 – Genre- und Kompositionswissen
+
+Aufgaben:
+
+- Genre-Eigenschaften
+- Musikalische Stimmungen
+- Rhythmus
+- Harmonien
+- Arrangement
+- Spannungsentwicklung
+- Dynamische Spielmusik
+
+Abnahme:
+
+- NEXUS kann musikalisch unterscheidbare
+  stilbezogene Kompositionen vorbereiten.
+
+--------------------------------------------------
+
+AP34 – Kontextabhängige Vorschläge
+
+Aufgaben:
+
+- Projektanalyse
+- Instrumentenvorschläge
+- Musikalische Elemente
+- Klangvorschläge
+- Übergänge
+- Mixerverbesserungen
+
+Abnahme:
+
+- Vorschläge berücksichtigen den aktuellen
+  Projektzustand und vorhandene Instrumente.
+
+--------------------------------------------------
+
+AP35 – Kontrolliertes Lernen
+
+Aufgaben:
+
+- Nutzerpräferenzen
+- Freigegebene Klangrezepte
+- Korrekturen
+- Erfolgreiche Konfigurationen
+- Fehlerwissen
+- Wissensaktualisierung
+
+Abnahme:
+
+- Bestätigte Präferenzen und technische
+  Erkenntnisse können reproduzierbar
+  wiederverwendet werden.
+
+--------------------------------------------------
+F07 GESAMTABNAHME
+--------------------------------------------------
+
+NEXUS versteht musikalische Absichten, kann
+passende Vorschläge anbieten und bestätigtes
+Wissen kontrolliert wiederverwenden.
+
+
+==================================================
+F08 – INTEGRATION UND GESAMTABNAHME
+==================================================
+
+AP36 – Zentraler Starter
+
+Aufgaben:
+
+- NEXUS-Starter integrieren
+- Bedarfsgesteuerter Start
+- Prozessverwaltung
+- Geordnetes Beenden
+- Wiederaufnahme
+- Ressourcenverwaltung
+
+Abnahme:
+
+- Die Musikproduktion benötigt keine manuelle
+  Startprozedur für mehrere Programme.
+
+--------------------------------------------------
+
+AP37 – Export und Spieleintegration
+
+Aufgaben:
+
+- Audioexport
+- MIDI-Export
+- Projekt-Export
+- Stems
+- Loops
+- One-Shots
+- Dynamische Musik-Layer
+- Unreal-Übergabe vorbereiten
+
+Abnahme:
+
+- Musik und Soundeffekte können in den vorgesehenen
+  Formaten für die Spieleproduktion exportiert
+  werden.
+
+--------------------------------------------------
+
+AP38 – Vollständige Bibliotheksintegration
+
+Aufgaben:
+
+- Klangbibliothek
+- Presets
+- Samples
+- Pattern
+- Automationen
+- Metadaten
+- Projektübergreifende Wiederverwendung
+
+Abnahme:
+
+- Freigegebene Inhalte können in neuen Projekten
+  gesucht und wiederverwendet werden.
+
+--------------------------------------------------
+
+AP39 – Langzeit-, Fehler- und Sicherheitstests
+
+Aufgaben:
+
+- Große Projekte
+- Mehrere Aufträge
+- Gleichzeitige Zugriffe
+- Prozessabstürze
+- Renderfehler
+- Fehlende Plugins
+- Fehlende Samples
+- Veraltete Projektstände
+- Neustart und Wiederherstellung
+- Speicherverbrauch
+- Sicherheitsprüfung
+
+Abnahme:
+
+- Definierte Fehlerszenarien werden kontrolliert
+  behandelt.
+- Originalprojekte bleiben geschützt.
+
+--------------------------------------------------
+
+AP40 – Gesamtabnahme
+
+Aufgaben:
+
+- Vollständige End-to-End-Tests
+- Überprüfung aller Arbeitspakete
+- Prüfung aller Oberflächen
+- Prüfung aller Schnittstellen
+- Prüfung der Dokumentation
+- Offene Einschränkungen dokumentieren
+- Abschlussbericht erstellen
+
+Abnahme:
+
+- Sämtliche als fertig definierten Funktionen
+  besitzen nachvollziehbare technische
+  Prüfnachweise.
+- Keine offenen kritischen Fehler.
+- Keine vorgetäuschten Funktionen.
+
+--------------------------------------------------
+F08 GESAMTABNAHME
+--------------------------------------------------
+
+NEXUS kann ein Musikprojekt vom ersten deutschen
+Prompt bis zur bearbeitbaren Projektdatei und
+zum fertigen Audioexport zuverlässig vorbereiten.
+
+
+==================================================
+34. BAUREIHENFOLGE UND PRIORITÄTEN
+==================================================
+
+Der Plan ist modular aufgebaut.
+
+Die wichtigsten direkt nutzbaren Funktionen sollen
+nicht erst am Ende aller Bauphasen erscheinen.
+
+--------------------------------------------------
+34.1 Erste nutzbare Ausbaustufe
+--------------------------------------------------
+
+1. Technische Bestandsaufnahme
+2. Gemeinsamer Projektzustand
+3. Grundlegende Plugin-Registry
+4. Beat-Editor
+5. Interaktive Tickfelder
+6. Instrumentenauswahl
+7. Audiovorschau
+8. Sichere Projektspeicherung
+
+Ziel:
+
+Beats sofort innerhalb von OpenWebUI erstellen
+und gezielt bearbeiten können.
+
+--------------------------------------------------
+34.2 Zweite nutzbare Ausbaustufe
+--------------------------------------------------
+
+1. Piano-Roll
+2. Melodiegenerator
+3. Akkordgenerator
+4. Ostinato-Generator
+5. Arpeggiator
+6. Bassline-Generator
+7. Erweiterter Instrumentenbrowser
+
+Ziel:
+
+Eigenständige musikalische Kompositionen
+innerhalb von OpenWebUI erstellen können.
+
+--------------------------------------------------
+34.3 Dritte nutzbare Ausbaustufe
+--------------------------------------------------
+
+1. Triple-Oscillator-Steuerung
+2. Klangdesigner
+3. Riser-Generator
+4. Impact-Generator
+5. Drone-Generator
+6. Eigene Drum-Sounds
+7. Synthesizer-Regler
+8. Eigene Presets
+
+Ziel:
+
+Eigene Klänge statt ausschließlich fertiger
+Samples und Presets erzeugen können.
+
+--------------------------------------------------
+34.4 Vierte nutzbare Ausbaustufe
+--------------------------------------------------
+
+1. Song-Editor
+2. Automation
+3. Mixer
+4. Effekte
+5. Audioanalyse
+6. A/B-Vergleich
+
+--------------------------------------------------
+34.5 Fünfte nutzbare Ausbaustufe
+--------------------------------------------------
+
+1. Musikalischer Ideengeber
+2. Wissensbibliothek
+3. Klangbibliothek
+4. Kontrolliertes Lernen
+5. Dynamische Spielmusik
+6. Export
+7. Weitere Plugin-Integration
+
+
+==================================================
+35. VERPFLICHTENDE ABNAHMETESTS
+==================================================
+
+T01 – Beat-Erstellung
+
+Prompt:
+
+"Erstelle einen bedrohlichen Beat mit 95 BPM."
+
+Erwartung:
+
+- Gültiges Projekt
+- Beat-Pattern
+- Instrumente
+- Hörprobe
+- Sichtbarer Beat-Editor
+
+--------------------------------------------------
+
+T02 – Tickfeldbearbeitung
+
+Aktion:
+
+Einzelnen Kick-Step deaktivieren.
+
+Erwartung:
+
+- Geänderter Projektzustand
+- Korrekte neue Hörprobe
+- Keine Veränderung anderer Steps
+
+--------------------------------------------------
+
+T03 – Kontextbezogener Folgeprompt
+
+Prompt:
+
+"Mach die Hi-Hat etwas unregelmäßiger."
+
+Erwartung:
+
+- Richtige Zielspur
+- Geändertes Timing oder Anschlagstärke
+- Andere Spuren bleiben unverändert
+
+--------------------------------------------------
+
+T04 – Ostinato
+
+Prompt:
+
+"Erstelle ein tiefes Streicher-Ostinato
+in D-Moll über acht Takte."
+
+Erwartung:
+
+- Verfügbares Streicherinstrument
+- Passende Noten
+- Acht Takte
+- Bearbeitbare Piano-Roll
+- Hörprobe
+
+--------------------------------------------------
+
+T05 – Riser
+
+Prompt:
+
+"Erstelle einen bedrohlichen metallischen
+Riser über acht Takte."
+
+Erwartung:
+
+- Eigene Synthese
+- Geeignete Automationen
+- Effektkette
+- Bearbeitbare Instrumentenkonfiguration
+- Hörprobe
+
+--------------------------------------------------
+
+T06 – Synthesizer-Nachbearbeitung
+
+Prompt:
+
+"Etwas weniger Resonanz und einen
+längeren Ausklang."
+
+Erwartung:
+
+- Richtiger vorheriger Klang
+- Geänderte Resonanz
+- Geänderter Release-Wert oder geeignete
+  gleichwertige Umsetzung
+- Andere Parameter bleiben unverändert
+
+--------------------------------------------------
+
+T07 – Instrumentenvorschläge
+
+Prompt:
+
+"Welche Instrumente würden dazu passen?"
+
+Erwartung:
+
+- Analyse des aktuellen Musikprojekts
+- Mehrere verfügbare Instrumentenvorschläge
+- Musikalische Begründungen
+- Keine ungefragte Projektänderung
+
+--------------------------------------------------
+
+T08 – Wolfsgeheul
+
+Prompt:
+
+"Füge nach jedem vierten Takt ein
+unheimliches Wolfsgeheul ein."
+
+Erwartung:
+
+- Korrekte Taktpositionen
+- Geeignete vorhandene oder erzeugte Klangquelle
+- Separate Spur
+- Vorhandener Beat bleibt erhalten
+- Hörprobe
+
+--------------------------------------------------
+
+T09 – Arrangement
+
+Prompt:
+
+"Erstelle einen 32-taktigen Aufbau mit
+Drone, Streichern, Bass, Percussion,
+Riser und Impact."
+
+Erwartung:
+
+- Mehrere Spuren
+- Sinnvolles Arrangement
+- Übergänge
+- Korrekte Songlänge
+- Gültiges Rendering
+
+--------------------------------------------------
+
+T10 – Mixer
+
+Prompt:
+
+"Mach den Bass etwas leiser und gib
+den Streichern mehr Raum."
+
+Erwartung:
+
+- Richtige Mixerkanäle
+- Lautstärkeänderung
+- Geeignete Halländerung
+- A/B-Vergleich
+
+--------------------------------------------------
+
+T11 – Versionsverwaltung
+
+Aktion:
+
+Bearbeitete Version verwerfen.
+
+Erwartung:
+
+- Originalprojekt bleibt unverändert.
+- Vorschauversion wird nicht zur Arbeitsversion.
+
+--------------------------------------------------
+
+T12 – Neustart
+
+Aktion:
+
+NEXUS während einer vorbereiteten
+Projektbearbeitung neu starten.
+
+Erwartung:
+
+- Letzter gültiger Zustand vorhanden
+- Auftrag eindeutig wiederherstellbar oder
+  kontrolliert als unterbrochen markiert
+- Keine beschädigte Originaldatei
+
+--------------------------------------------------
+
+T13 – Gleichzeitige Bearbeitung
+
+Aktion:
+
+Projekt während einer NEXUS-Vorschau
+manuell in LMMS speichern.
+
+Erwartung:
+
+- Versionskonflikt erkannt
+- Kein unkontrolliertes Überschreiben
+
+--------------------------------------------------
+
+T14 – Fehlendes Plugin
+
+Aktion:
+
+Projekt mit nicht verfügbarem Plugin öffnen.
+
+Erwartung:
+
+- Fehlendes Plugin melden
+- Nicht unterstützte Daten erhalten
+- Keine erfundenen Parameter
+- Kein vorgetäuschtes erfolgreiches Rendering
+
+--------------------------------------------------
+
+T15 – Dynamische Spielmusik
+
+Prompt:
+
+"Erstelle eine Kampfmusik mit drei
+Intensitätsstufen und getrennten Stems."
+
+Erwartung:
+
+- Harmonisch abgestimmte Layer
+- Zeitlich synchrone Exporte
+- Gleiche Sample-Rate
+- Dokumentierte Loop-Grenzen
+- Geeignete Metadaten
+
+
+==================================================
+36. DOKUMENTATION UND ABSCHLUSSBERICHTE
+==================================================
+
+Jedes Arbeitspaket erhält eine eigene Dokumentation.
+
+Empfohlener Aufbau:
+
+01 – Zielsetzung
+02 – Voraussetzungen
+03 – Betroffene Komponenten
+04 – Technische Planung
+05 – Datenmodelle
+06 – Schnittstellen
+07 – Sicherheitsregeln
+08 – Implementierung
+09 – Testfälle
+10 – Testergebnisse
+11 – Bekannte Einschränkungen
+12 – Offene Punkte
+13 – Abschlussbericht
+14 – Abnahmestatus
+
+Abnahmestatus:
+
+- OFFEN
+- IN PLANUNG
+- PLANUNG ABGENOMMEN
+- IMPLEMENTIERUNGSBEREIT
+- IN IMPLEMENTIERUNG
+- IMPLEMENTIERT
+- IN PRÜFUNG
+- TECHNISCH ABGENOMMEN
+- ABGESCHLOSSEN
+- BLOCKIERT
+
+Eine abgeschlossene Planung ist nicht automatisch
+eine technisch abgeschlossene Implementierung.
+
+
+==================================================
+37. VORGESCHLAGENE PLANUNGSORDNER
+==================================================
+
+OPENWEBUI TRAINING/
+|
++-- LMMS Steuerung/
+    |
+    +-- MASTERPLAN_LMMS_STEUERUNG_V2.md
+    +-- IST_STAND.md
+    +-- ARCHITEKTUR.md
+    +-- API_WERKZEUGLISTE.md
+    +-- PLUGIN_REGISTRY_PLAN.md
+    +-- UI_KONZEPT.md
+    +-- MUSIKWISSEN_PLAN.md
+    +-- ABNAHMEKRITERIEN.md
+    |
+    +-- F01/
+    |   +-- AP01/
+    |   +-- AP02/
+    |   +-- AP03/
+    |   +-- AP04/
+    |   +-- AP05/
+    |
+    +-- F02/
+    |   +-- AP06/
+    |   +-- AP07/
+    |   +-- AP08/
+    |   +-- AP09/
+    |   +-- AP10/
+    |
+    +-- F03/
+    |   +-- AP11/
+    |   +-- AP12/
+    |   +-- AP13/
+    |   +-- AP14/
+    |   +-- AP15/
+    |
+    +-- F04/
+    |   +-- AP16/
+    |   +-- AP17/
+    |   +-- AP18/
+    |   +-- AP19/
+    |   +-- AP20/
+    |
+    +-- F05/
+    |   +-- AP21/
+    |   +-- AP22/
+    |   +-- AP23/
+    |   +-- AP24/
+    |   +-- AP25/
+    |
+    +-- F06/
+    |   +-- AP26/
+    |   +-- AP27/
+    |   +-- AP28/
+    |   +-- AP29/
+    |   +-- AP30/
+    |
+    +-- F07/
+    |   +-- AP31/
+    |   +-- AP32/
+    |   +-- AP33/
+    |   +-- AP34/
+    |   +-- AP35/
+    |
+    +-- F08/
+        +-- AP36/
+        +-- AP37/
+        +-- AP38/
+        +-- AP39/
+        +-- AP40/
+
+Dies ist die vorgeschlagene Planungsstruktur.
+
+Vorhandene Ordner, Dateien und Implementierungen
+werden vor Änderungen geprüft.
+
+Die tatsächlichen Quellcode-Module verbleiben
+in der bestehenden technischen Projektstruktur,
+sofern keine begründete Umstrukturierung nötig ist.
+
+
+==================================================
+38. ABSCHLIESSENDE DEFINITION OF DONE
+==================================================
+
+Die LMMS-Steuerung gilt erst dann als vollständig
+abgenommen, wenn die definierten Anforderungen
+technisch umgesetzt und nachweislich geprüft
+wurden.
+
+[ ] Automatischer bedarfsgesteuerter Start
+[ ] Automatisches geordnetes Beenden
+[ ] Deutsche Prompt-Steuerung
+[ ] Englische Prompt-Steuerung
+[ ] Gemeinsamer Projektzustand
+[ ] Projektübersicht
+[ ] Interaktiver Beat-Editor
+[ ] Tickfelder
+[ ] Piano-Roll
+[ ] Instrumentenbrowser
+[ ] SoundFont-Integration
+[ ] Sample-Editor
+[ ] Eigene Synthesizer-Klänge
+[ ] Riser-Generator
+[ ] Impact-Generator
+[ ] Drone-Generator
+[ ] Ostinato-Generator
+[ ] Arpeggio-Generator
+[ ] Akkordgenerator
+[ ] Melodiegenerator
+[ ] Bassline-Generator
+[ ] Song-Editor
+[ ] Automations-Editor
+[ ] Mixer
+[ ] Effektsteuerung
+[ ] Generische Plugin-Registry
+[ ] Musikalischer Ideengeber
+[ ] Wissensbibliothek
+[ ] Klangbibliothek
+[ ] Audiovorschau
+[ ] A/B-Vergleich
+[ ] Audioanalyse
+[ ] Projektversionen
+[ ] Undo und Redo
+[ ] Backup
+[ ] Recovery
+[ ] Konflikterkennung
+[ ] Kontrolliertes Lernen
+[ ] Audioexport
+[ ] MIDI-Export
+[ ] Stem-Export
+[ ] Loop-Export
+[ ] Dynamische Spielmusik
+[ ] Integration in NEXUS
+[ ] Technische Dokumentation
+[ ] Vollständige Gesamtabnahme
+
+Technisch nicht erschließbare Funktionen werden
+als Einschränkungen dokumentiert und nicht als
+fertig markiert.
+
+
+==================================================
+39. ERSTER KONKRETER IMPLEMENTIERUNGSAUFTRAG
+==================================================
+
+Beginne mit F01/AP01.
+
+Untersuche die vorhandene LMMS-Steuerung im
+Projekt OPENWEBUI TRAINING und die bestehende
+Musik-Pipeline.
+
+Ermittle:
+
+- Was bereits funktioniert
+- Welche Schnittstellen existieren
+- Welche Funktionen fehlen
+- Welche Fehler vorhanden sind
+- Welche Module wiederverwendet werden können
+- Welche Plugins verfügbar sind
+- Welche OpenWebUI-Oberflächen technisch
+  umgesetzt werden können
+- Welche LMMS-Funktionen direkt steuerbar sind
+- Welche Funktionen Adapter benötigen
+- Welche Funktionen eine spätere Bridge benötigen
+
+Erstelle anschließend einen vollständigen
+Ist-Stand mit Funktionsmatrix und technischen
+Prüfnachweisen.
+
+Arbeite danach die Detailplanung für AP02 bis
+AP05 aus.
+
+Die erste praktisch nutzbare Erweiterung nach
+der technischen Grundlage ist der Beat-Editor
+mit interaktiven Tickfeldern, Instrumentenauswahl
+und Audiovorschau.
+
+Keine unnötige Neuinstallation.
+Keine parallele Musik-API.
+Keine Beschädigung vorhandener Funktionen.
+Keine erfundenen Erfolgsmeldungen.
+Keine vorzeitige technische Abnahme.
+
+
+==================================================
+40. LANGFRISTIGES GESAMTZIEL
+==================================================
+
+NEXUS Music Studio soll eine eigenständige,
+intelligente Musikproduktionsoberfläche innerhalb
+von OpenWebUI werden.
+
+Der Benutzer beschreibt eine musikalische Idee.
+
+NEXUS unterstützt ihn bei:
+
+- Auswahl geeigneter Instrumente
+- Rhythmusgestaltung
+- Beat-Erstellung
+- Komposition
+- Harmonisierung
+- Klangdesign
+- Synthese
+- Arrangement
+- Modulation
+- Automation
+- Mixing
+- Audioanalyse
+- Verbesserung
+- Speicherung
+- Export
+
+Die KI übernimmt die technische Übersetzung.
+
+Der Benutzer behält die kreative Kontrolle.
+
+LMMS bildet gemeinsam mit den bereits vorhandenen
+Audiowerkzeugen die technische Produktionsbasis.
+
+Das langfristige Ziel ist nicht lediglich eine
+Fernsteuerung von LMMS, sondern ein vollständiger,
+modularer und erweiterbarer musikalischer
+Arbeitsbereich innerhalb von NEXUS.
+
+
+==================================================
+ENDE DES MASTERPLANS
+==================================================
+
+
+---
+
+# TEIL VI – MASTERPLAN SPRACHERKENNUNG UND GEDANKENREKORDER 1.0
+
+*Quelle: `Master_Plan_BAUen/01_Teilplaene/Spracherkennung/Deustchespracherkennungplan.md` · SHA-256 `f74a06471c0d66fca4dc4383a10687f6336c7879a21850ec390a228193d5f9ca` · unverändert übernommen*
+
+---
+
+# NEXUS – MASTERPLAN SPRACHERKENNUNG UND GEDANKENREKORDER
+
+**Version:** 1.0  
+**Stand:** 08.12.2026  
+**Projekt:** OPENWEBUI TRAINING  
+**Zielplattform:** Windows 11  
+**Projektsprache:** Deutsch  
+**Status:** Technischer Planungsentwurf zur Implementierung
+
+---
+
+# 01. Übergeordnetes Ziel
+
+NEXUS erhält ein zentrales, lokal betriebenes Sprachsystem, das sämtliche sprachbezogenen Aufgaben innerhalb der bestehenden Infrastruktur übernimmt.
+
+Es werden keine voneinander unabhängigen Spracherkennungssysteme für einzelne Programme aufgebaut.
+
+Das Sprachsystem soll durch NEXUS verwaltet, bedarfsgesteuert gestartet, überwacht und beendet werden.
+
+## 01.01 Hauptfunktionen
+
+- Deutsche Spracherkennung mit hoher Genauigkeit.
+- Unterstützung englischer Sprache.
+- Automatische Aufnahme gesprochener Gedanken.
+- Speicherung einzelner Ideen ohne durchgehende Audioaufzeichnung.
+- Persönliches Gedankenarchiv.
+- Automatische und manuelle Kategorisierung.
+- Durchsuchbare Sprachaufzeichnungen.
+- Persönliches Projektwörterbuch.
+- Lernfähiges Korrekturwörterbuch.
+- Sprachsteuerung angeschlossener Programme.
+- Diktierfunktion innerhalb von OpenWebUI.
+- Interaktiver Sprachchat.
+- Verbindung mit vorhandener Sprachausgabe.
+- Ressourcenorientierte Modellverwaltung.
+- Wiederherstellung nach Programm- oder Systemabstürzen.
+- Unterstützung späterer NEXUS-Agenten.
+
+## 01.02 Grundregeln
+
+1. Deutsch besitzt höchste Priorität.
+2. Keine verpflichtenden kostenpflichtigen Dienste.
+3. Keine zusätzlichen Abonnements.
+4. Lokale Verarbeitung als Standard.
+5. Vorhandene Installationen werden wiederverwendet.
+6. Ein zentraler NEXUS-Starter verwaltet sämtliche Dienste.
+7. Keine unnötigen dauerhaft geladenen KI-Modelle.
+8. Keine automatische Ausführung diktierter Gedanken.
+9. Originaldaten dürfen nicht unbemerkt verändert werden.
+10. Sämtliche wichtigen Einstellungen müssen ohne Programmcode bedienbar sein.
+11. Keine ungefragte Übertragung von Sprachaufnahmen an externe Anbieter.
+12. Keine Veröffentlichung persönlicher Aufnahmen oder Wörterbücher auf GitHub.
+
+---
+
+# 02. Technischer Bestand und Vorprüfung
+
+## 02.01 Bekannte Projektverzeichnisse
+
+NEXUS-Entwicklungsprojekt:
+
+`E:\AI Programms\VSCODE PLANUNG\OPENWEBUI TRAINING`
+
+Bestehende Musik- und Audiopipeline:
+
+`E:\AI Programms\Musik_Pipeline`
+
+Bekannte Python-Werkzeugumgebung:
+
+`E:\AI Programms\Musik_Pipeline\03_Umgebungen\werkzeuge\Scripts\python.exe`
+
+Diese Pfade sind vor der Umsetzung zu überprüfen.
+
+## 02.02 Bekannte vorhandene Komponenten
+
+- OpenWebUI
+- Ollama
+- Whisper beziehungsweise bestehende STT-Anbindung
+- Piper
+- FFmpeg
+- Sounddevice
+- SoundFile
+- NumPy
+- FastAPI
+- Uvicorn
+- Audacity
+- Applio
+- Qwen3TTS
+- Bestehender zentraler NEXUS-Starter
+
+Der tatsächliche Installations- und Funktionsstand ist noch zu ermitteln.
+
+## 02.03 Verpflichtende Systemanalyse
+
+Vor jeder Installation sind folgende Punkte zu prüfen:
+
+- Vorhandene Python-Versionen.
+- Virtuelle Python-Umgebungen.
+- Installierte Pakete und Paketversionen.
+- Vorhandene Whisper-Modelle.
+- Modellcache und Speicherorte.
+- CUDA-Kompatibilität.
+- GPU-Modell und verfügbarer VRAM.
+- Arbeitsspeicher.
+- Prozessor und verfügbare CPU-Kerne.
+- Vorhandene Mikrofone.
+- Unterstützte Audio-Abtastraten.
+- OpenWebUI-Version.
+- Native Installation oder Containerbetrieb.
+- Vorhandene NEXUS-APIs.
+- Bereits belegte Ports.
+- Bestehende Start- und Stoppskripte.
+- Vorhandene Protokollierung.
+- Bestehende Wissensbank-Schnittstellen.
+
+Ergebnisdatei:
+
+`IST_ANALYSE_SPEECH_CORE.md`
+
+Keine bestehende funktionierende Installation darf ohne nachvollziehbaren Grund ersetzt werden.
+
+---
+
+# 03. Auswahl der Spracherkennungsmodelle
+
+## 03.01 Primäres deutsches Modell
+
+Modell:
+
+`primeline/whisper-large-v3-turbo-german`
+
+Quelle:
+
+https://huggingface.co/primeline/whisper-large-v3-turbo-german
+
+Eigenschaften:
+
+- Speziell auf deutsche Spracherkennung nachtrainiert.
+- 809 Millionen Parameter.
+- Originalmodell mit Apache-2.0-Lizenz laut Modellkarte.
+- Geeignet für lokale Inferenz.
+- Unterstützung durch Transformers.
+- Konvertierung für CTranslate2 zu prüfen.
+- Quantisierte Ausführung zu testen.
+
+Das Modell ist der bevorzugte Kandidat, wird jedoch erst nach einem eigenen Qualitäts- und Leistungstest als Standard freigegeben.
+
+## 03.02 Vergleichs- und Rückfallmodelle
+
+- Whisper Large V3 Turbo.
+- Whisper Large V3 German.
+- Distil Whisper Large V3 German.
+- Whisper Small.
+- Whisper Base.
+
+Für englische Sprache ist bei Bedarf ein allgemeines mehrsprachiges Whisper-Modell vorzusehen.
+
+Es dürfen nicht gleichzeitig mehrere große STT-Modelle ohne tatsächlichen Bedarf geladen werden.
+
+## 03.03 Modellprofile
+
+**Qualitätsmodus**
+
+- Höchstmögliche deutsche Erkennungsqualität.
+- Geeignet für Storys, Dialoge und komplexe Projektbeschreibungen.
+
+**Standardmodus**
+
+- Ausgewogenes Verhältnis zwischen Geschwindigkeit, Genauigkeit und Ressourcenverbrauch.
+
+**Performancemodus**
+
+- Kleineres oder stärker quantisiertes Modell.
+- Geeignet bei hoher Auslastung durch Blender, Unreal Engine oder ComfyUI.
+
+**CPU-Modus**
+
+- Verarbeitung ohne GPU.
+- Geeignet bei belegtem Grafikspeicher.
+- CPU-Threads konfigurierbar.
+
+## 03.04 Modellverwaltung
+
+- Modelle nur einmal herunterladen.
+- Zentraler Modellcache.
+- Modellrevisionen dokumentieren.
+- Lizenz und Herkunft dokumentieren.
+- Prüfsummen hinterlegen, soweit verfügbar.
+- Modellwechsel über die Oberfläche ermöglichen.
+- Modelle bei Bedarf laden.
+- Modelle nach Leerlauf entladen.
+- Unvollständige Downloads erkennen.
+- Offlinebetrieb nach Installation ermöglichen.
+- Keine automatische Ausführung nicht vertrauenswürdigen Modellcodes.
+
+Die kommerzielle Nutzbarkeit aller Modellgewichte und Konvertierungen muss vor ihrer produktiven Verwendung geprüft werden.
+
+---
+
+# 04. NEXUS Speech Core
+
+Der Speech Core ist der zentrale Sprachdienst.
+
+Er stellt eine gemeinsame Infrastruktur für alle angeschlossenen Anwendungen bereit.
+
+## 04.01 Verantwortlichkeiten
+
+- Mikrofonverwaltung.
+- Audioeingabe.
+- Audioformatkonvertierung.
+- Sprachaktivierung.
+- Segmentierung von Sprachaufnahmen.
+- Aufnahmezustände.
+- Modellverwaltung.
+- Spracherkennung.
+- Zeitstempel.
+- Wörterbuchverwaltung.
+- Korrekturen.
+- Weiterleitung an Zielmodule.
+- Fehlerbehandlung.
+- Warteschlangenverwaltung.
+- Ressourcenüberwachung.
+- Bereitstellung der lokalen API.
+
+## 04.02 Modulaufteilung
+
+- AudioCapture
+- AudioDeviceManager
+- VoiceActivityDetector
+- RecordingSessionManager
+- AudioSegmenter
+- TranscriptionEngine
+- ModelManager
+- DictionaryManager
+- CorrectionEngine
+- TranscriptRouter
+- ThoughtArchive
+- SpeechAPI
+- ResourceManager
+- RecoveryManager
+- SpeechSettings
+- Diagnostics
+
+Diese Namen sind Architekturvorschläge und an vorhandene NEXUS-Konventionen anzupassen.
+
+## 04.03 Zentrale Verarbeitungskette
+
+Mikrofon → AudioCapture → VAD → Sprachsegment → Auftragswarteschlange → STT-Modell → Rohtranskript → Wörterbuchkorrektur → Zielmodul → Speicherung.
+
+Ein Sprachsegment darf nicht durch mehrere unabhängige Systeme unkoordiniert verarbeitet werden.
+
+Alle Sprachmodule verwenden eindeutige Segment-, Sitzungs- und Auftrags-IDs.
+
+---
+
+# 05. Mikrofon- und Audioverwaltung
+
+## 05.01 Mikrofonzugriff
+
+- Automatische Erkennung verfügbarer Eingabegeräte.
+- Manuelle Auswahl eines Standardmikrofons.
+- Speicherung der Geräteauswahl.
+- Erkennung angeschlossener und entfernter Geräte.
+- Wiederverbindung nach Geräteverlust.
+- Anzeige des aktuellen Eingabepegels.
+- Anzeige von Übersteuerungen.
+- Mikrofontest.
+- Konfigurierbare Eingangsverstärkung.
+- Unterstützung mehrerer Audioquellen als spätere Erweiterung.
+
+## 05.02 Audioformate
+
+Das Mikrofon soll mit einer tatsächlich unterstützten Abtastrate geöffnet werden.
+
+Internes STT-Format:
+
+- Mono.
+- 16.000 Hz.
+- PCM beziehungsweise normalisierte Float32-Daten.
+- Resampling, falls das Mikrofon beispielsweise mit 48.000 Hz arbeitet.
+
+Optionale Archivierung:
+
+- FLAC zur platzsparenden verlustfreien Speicherung.
+- WAV für Export und Weiterverarbeitung.
+
+## 05.03 Ringpuffer
+
+Ein kurzer Ringpuffer im Arbeitsspeicher verhindert das Abschneiden erster Wörter.
+
+Standardwert:
+
+- 500 Millisekunden Vorlauf.
+
+Einstellbereich:
+
+- 200 bis 2.000 Millisekunden.
+
+Inaktive Audiodaten werden überschrieben und nicht dauerhaft gespeichert.
+
+Die Mikrofonüberwachung darf keine unbeschränkte Speicherbelegung verursachen.
+
+---
+
+# 06. Automatische Sprachaktivierung
+
+## 06.01 Technologie
+
+Silero VAD dient zur Erkennung von Sprachabschnitten.
+
+Bevorzugt wird eine ressourcenschonende ONNX-Ausführung geprüft.
+
+Die Sprachaktivierung muss ohne dauerhaft geladenes großes Whisper-Modell funktionieren.
+
+## 06.02 Aufnahmemodi
+
+### Modus A – Gedanken automatisch aufnehmen
+
+- Mikrofon wird überwacht.
+- Erkennung von Sprache startet eine Aufnahmesitzung.
+- Kurze Sprechpausen unterbrechen den Gedanken nicht.
+- Nach längerer Stille wird die Aufnahme abgeschlossen.
+- Das Sprachsegment wird transkribiert und archiviert.
+- Es erfolgt keine automatische Befehlsausführung.
+
+### Modus B – Aktivierungswort
+
+Beispiel:
+
+„NEXUS, neue Idee.“
+
+Erst nach erkanntem Aktivierungswort wird der folgende Sprachabschnitt als gewünschte Aufnahme verarbeitet.
+
+Ein eigener Wake-Word-Mechanismus ist hierfür erforderlich. VAD allein kann das Aktivierungswort nicht erkennen.
+
+### Modus C – Push-to-Talk
+
+- Aufnahme startet über eine Tastenkombination.
+- Aufnahme endet durch Loslassen oder erneutes Drücken.
+- Systemweite Tastenkombination unter Windows.
+- Anpassbare Tastenbelegung.
+
+### Modus D – Sprachchat
+
+- Aufnahme wird gezielt an das Chatmodul weitergeleitet.
+- Rückfragen und Antworten über die vorhandene NEXUS-Sprachausgabe.
+- Keine Vermischung mit dem Gedankenarchiv, sofern nicht ausdrücklich gewünscht.
+
+### Modus E – Programmsteuerung
+
+- Sprachbefehle werden einem ausgewählten Programm zugeordnet.
+- Ausführung ausschließlich über definierte Berechtigungen.
+- Kritische Aktionen erfordern eine Freigabe.
+
+### Modus F – Datenschutzpause
+
+- Mikrofonüberwachung vollständig deaktivieren.
+- Keine VAD-Verarbeitung.
+- Keine Audioaufnahme.
+- Keine Transkription.
+- Eindeutige Statusanzeige.
+
+## 06.03 Ausgangseinstellungen
+
+- VAD-Schwellenwert: 0,5.
+- Mindestsprachdauer: 300 ms.
+- Sprachvorlauf: 500 ms.
+- Nachlauf: 300 ms.
+- Gedankensitzung abschließen nach 2,5 Sekunden Stille.
+- Maximale technische Segmentlänge: zunächst 30 Sekunden.
+- Längere Gedanken als zusammengehörige Sitzung weiterführen.
+
+Diese Werte sind Ausgangswerte und müssen praktisch kalibriert werden.
+
+## 06.04 Schutz vor Fehlauslösungen
+
+- Tastaturgeräusche.
+- Lüfter.
+- Mausklicks.
+- Hintergrundgeräusche.
+- Kurze Störgeräusche.
+- Wiedergabe von Videos.
+- Eigene TTS-Ausgabe von NEXUS.
+
+VAD erkennt Sprache, aber nicht zuverlässig die Absicht des Sprechers.
+
+Für die Vermeidung von Aufnahmeschleifen muss NEXUS während seiner eigenen Sprachausgabe die Aufnahme entsprechend dem gewählten Modus pausieren oder filtern.
+
+Ein späteres Sprecherprofil kann zusätzliche Filterung ermöglichen. Es ist nicht als sicherer Identitätsnachweis zu behandeln.
+
+---
+
+# 07. Deutsche Spracherkennung
+
+## 07.01 Standardparameter
+
+Ausgangskonfiguration:
+
+- Sprache: de.
+- Aufgabe: transcribe.
+- Übersetzung: deaktiviert.
+- Temperatur: zunächst 0.
+- Beam Size: zunächst 5.
+- Vorheriger Textkontext: kontrolliert und konfigurierbar.
+- Wortzeitstempel: nach Bedarf.
+- Externe VAD-Segmentierung: aktiv.
+- Zusätzliche interne VAD-Filterung: optional.
+
+Doppelte VAD-Filterung darf nicht unbemerkt Wörter oder Satzanfänge entfernen.
+
+## 07.02 Sprachprofile
+
+- Deutsch fest.
+- Englisch fest.
+- Automatische Spracherkennung.
+- Deutsch mit englischen Fachbegriffen.
+
+Deutsch fest ist das Standardprofil des Gedankenrekorders.
+
+## 07.03 Qualitätssicherung
+
+Erkennen und kennzeichnen von:
+
+- Leeren Transkripten.
+- Wiederholungsschleifen.
+- Unplausiblen Transkripten.
+- Erkannten Texten ohne ausreichendes Sprachsignal.
+- Ungewöhnlichen Schriftzeichen.
+- Niedrigen modellabhängigen Erkennungswerten.
+- Unvollständigen Sprachsegmenten.
+
+Fragwürdige Aufnahmen werden als überprüfungsbedürftig markiert und nicht automatisch verworfen.
+
+Modellwerte sind nicht als kalibrierte Wahrscheinlichkeiten für die Richtigkeit eines Wortes darzustellen.
+
+## 07.04 Original und Korrektur
+
+Für jede Aufnahme sind getrennt zu verwalten:
+
+1. Ursprüngliches Audiomaterial, sofern Speicherung aktiviert.
+2. Rohtranskript.
+3. Wörterbuchkorrigiertes Transkript.
+4. Optional sprachlich überarbeiteter Text.
+5. Optional zusammengefasste Fassung.
+
+Keine nachträgliche Bearbeitung darf das Rohtranskript unbemerkt überschreiben.
+
+---
+
+# 08. Persönliches Projektwörterbuch
+
+## 08.01 Zielsetzung
+
+NEXUS muss häufig verwendete Eigennamen, technische Ausdrücke und projektspezifische Begriffe zunehmend zuverlässiger erkennen.
+
+## 08.02 Wörterbuchbereiche
+
+### Allgemeine Sprache
+
+- Häufige deutsche Ausdrücke.
+- Persönliche Schreibweisen.
+- Wiederkehrende Formulierungen.
+
+### APORIA
+
+- APORIA.
+- Unter fremden Kronen.
+- Speziesnamen.
+- Planetennamen.
+- Fraktionen.
+- Sternensysteme.
+- Charaktere.
+- Spielmechaniken.
+- Eigene Technologien.
+
+### Unreal Engine
+
+- Blueprint.
+- Substrate.
+- Nanite.
+- Lumen.
+- Mover.
+- Gameplay.
+- World Partition.
+- HISM.
+- ISM.
+- Matroschka Framework.
+- Traversal.
+
+### Blender
+
+- Outliner.
+- Asset Browser.
+- UV Mapping.
+- Trimsheet.
+- Instancing.
+- Geometry Nodes.
+- Material Slots.
+
+### Audio und Medien
+
+- LMMS.
+- DaVinci Resolve.
+- Applio.
+- Qwen3TTS.
+- Synthesizer.
+- Ostinato.
+- Riser.
+- MIDI.
+
+## 08.03 Wörterbuchfunktionen
+
+- Begriffe manuell hinzufügen.
+- Begriffe aus vorhandener Wissensbank importieren.
+- Falsch erkannte Begriffe korrigieren.
+- Synonyme hinterlegen.
+- Alternative Schreibweisen verwalten.
+- Projektspezifische Wörterbücher auswählen.
+- Begriffe exportieren und importieren.
+- Änderungen rückgängig machen.
+- Wörterbuchversionen verwalten.
+
+## 08.04 Lernmechanismus
+
+Beispiel:
+
+Erkannter Begriff: „D4-Pore“
+
+Korrigierter Begriff: „APORIA“
+
+NEXUS bietet an, diese Korrektur als Wörterbuchregel zu speichern.
+
+Eine gespeicherte Regel kann anschließend:
+
+- Als STT-Kontexthinweis verwendet werden.
+- Über unterstützte Hotword-Parameter berücksichtigt werden.
+- Kontextabhängige Nachkorrekturen durchführen.
+- Bei zukünftigen Aufnahmen vorgeschlagen werden.
+
+Die Lernfunktion darf keine unkontrollierten globalen Textersetzungen durchführen.
+
+Eine Wörterbuchkorrektur ist kein automatisches Nachtrainieren des neuronalen Modells.
+
+Ein späteres tatsächliches Modelltraining ist als separates Arbeitspaket zu behandeln.
+
+---
+
+# 09. Gedankenrekorder
+
+## 09.01 Hauptfunktion
+
+Der Gedankenrekorder ermöglicht das spontane Aussprechen von Ideen während anderer Arbeiten.
+
+Er darf nicht voraussetzen, dass OpenWebUI dauerhaft im Vordergrund geöffnet bleibt.
+
+Der lokale Windows-Aufnahmedienst arbeitet unabhängig vom Browserfenster.
+
+## 09.02 Gespeicherte Informationen
+
+- Eindeutige Aufnahme-ID.
+- Sitzungs-ID.
+- Datum.
+- Uhrzeit.
+- Aufnahmedauer.
+- Rohtranskript.
+- Korrigierter Text.
+- Optionaler Audiodateipfad.
+- Verwendetes Sprachmodell.
+- Sprachprofil.
+- Projektzuordnung.
+- Kategorie.
+- Schlagwörter.
+- Bearbeitungsstatus.
+- Freigabestatus.
+- Erkennungsdiagnostik.
+- Änderungsverlauf.
+
+## 09.03 Kategorien
+
+- Allgemeine Gedanken.
+- APORIA.
+- Story.
+- Spezies.
+- Planeten.
+- Gameplay.
+- Unreal Engine.
+- Blender.
+- Asset-Produktion.
+- Musik.
+- Sounddesign.
+- Video.
+- Website.
+- NEXUS.
+- Programmierung.
+- Fehlerberichte.
+- Offene Aufgaben.
+- Persönliche Notizen.
+- Nicht zugeordnet.
+
+Kategorien müssen erweiterbar sein.
+
+## 09.04 Status eines Gedankens
+
+- Neu.
+- Ungeprüft.
+- Geprüft.
+- Korrigiert.
+- Kategorisiert.
+- Als Aufgabe vorgemerkt.
+- Für Wissensbank freigegeben.
+- Übernommen.
+- Archiviert.
+- Gelöscht.
+
+## 09.05 Bedienfunktionen
+
+- Aufnahmen nach Datum anzeigen.
+- Volltextsuche.
+- Kategorien filtern.
+- Favoriten markieren.
+- Text bearbeiten.
+- Originalaufnahme anhören.
+- Gedanken zusammenführen.
+- Gedanken teilen.
+- Kategorien ändern.
+- Einzelne Gedanken exportieren.
+- Tagesexport.
+- Wochenexport.
+- Mehrfachauswahl.
+- Freigabe für Wissensbank.
+- Umwandlung in einen Entwurf für einen Arbeitsauftrag.
+- Löschen einzelner Aufnahmen.
+
+---
+
+# 10. Datenbank und dauerhafte Speicherung
+
+## 10.01 Datenbanktechnologie
+
+SQLite mit überprüfter WAL-Unterstützung.
+
+Volltextsuche über FTS5.
+
+Audiodateien werden vorzugsweise getrennt von der Datenbank gespeichert.
+
+## 10.02 Vorgeschlagene Tabellen
+
+- recording_sessions
+- audio_segments
+- transcripts
+- transcript_revisions
+- thoughts
+- projects
+- categories
+- tags
+- thought_tags
+- dictionary_entries
+- correction_rules
+- processing_jobs
+- model_profiles
+- settings
+- schema_migrations
+
+Vorhandene NEXUS-Datenbankstrukturen sind zu berücksichtigen.
+
+## 10.03 Speicherstruktur
+
+NEXUS_DATA/SPEECH/
+
+- recordings/
+- models/
+- archive/
+- exports/
+- dictionaries/
+- database/
+- backups/
+- logs/
+- temp/
+
+Die tatsächlichen Pfade werden über die NEXUS-Konfiguration festgelegt.
+
+Aufnahmen und Datenbanken dürfen nicht versehentlich im öffentlichen Git-Repository landen.
+
+## 10.04 Ausfallsicherheit
+
+- Transaktionen.
+- Atomare Dateifertigstellung.
+- Wiederherstellung nicht abgeschlossener Aufträge.
+- Persistente Verarbeitungswarteschlange.
+- Eindeutige Auftrags-IDs.
+- Vermeidung doppelter Verarbeitung.
+- Integritätsprüfung.
+- Versionierte Datenbankschemata.
+- Datenbankmigrationen.
+- Kontrollierte Backups über SQLite-kompatible Verfahren.
+- Speicherplatzüberwachung.
+
+## 10.05 Aufbewahrung
+
+Einstellbare Optionen:
+
+- Audio dauerhaft speichern.
+- Audio nach einer definierten Zeit löschen.
+- Nur Transkripte speichern.
+- Persönliche Aufnahmen separat verwalten.
+- Speicherlimit.
+- Manuelle Archivierung.
+- Vollständige Löschung einzelner Einträge einschließlich zugehöriger Dateien und Suchindexeinträge.
+
+Das Löschen muss vorhandene Sicherungskopien und deren Aufbewahrungsregeln berücksichtigen.
+
+---
+
+# 11. Integration in OpenWebUI
+
+## 11.01 Standard-Spracherkennung
+
+NEXUS stellt einen OpenAI-kompatiblen Transkriptionsendpunkt bereit.
+
+Vorgesehener Endpunkt:
+
+`POST /v1/audio/transcriptions`
+
+Unterstützung:
+
+- Multipart-Dateiupload.
+- Modellkennung.
+- Sprachparameter.
+- JSON-Antwort mit Textfeld.
+- Browserübliche Audioformate.
+- Sinnvolle Fehlercodes.
+- Authentifizierung.
+- Konfigurierbare Dateigrößenlimits.
+
+Die tatsächlich installierte OpenWebUI-Version bestimmt den benötigten API-Vertrag.
+
+## 11.02 Beispielkonfiguration
+
+- Speech-to-Text Engine: OpenAI.
+- API Base URL: http://127.0.0.1:8765/v1
+- STT Model: nexus-stt-de
+- Request Format: Multipart Upload.
+- API Key: lokal konfigurierter Schlüssel.
+
+Port 8765 ist ein Vorschlag und vor Verwendung auf Konflikte zu prüfen.
+
+Die Einstellung OpenAI bezeichnet hier das API-Protokoll. Die Verarbeitung erfolgt weiterhin lokal.
+
+Bei Containerbetrieb müssen Netzwerkadresse, Bind-Adresse und Firewall entsprechend angepasst werden.
+
+## 11.03 Zusätzliche NEXUS-Endpunkte
+
+Vorgeschlagene Schnittstellen:
+
+- GET /health
+- GET /ready
+- GET /api/speech/status
+- GET /api/speech/devices
+- GET /api/speech/models
+- GET /api/speech/settings
+- PATCH /api/speech/settings
+- POST /api/speech/recorder/start
+- POST /api/speech/recorder/stop
+- POST /api/speech/recorder/pause
+- GET /api/speech/thoughts
+- GET /api/speech/thoughts/{id}
+- PATCH /api/speech/thoughts/{id}
+- DELETE /api/speech/thoughts/{id}
+- POST /api/speech/thoughts/{id}/approve
+- POST /api/speech/thoughts/{id}/export
+- GET /api/speech/dictionary
+- POST /api/speech/dictionary
+- GET /api/speech/jobs
+- POST /api/speech/jobs/{id}/retry
+
+Alle Endpunkte sind zu dokumentieren, zu authentifizieren und durch Integrationstests abzusichern.
+
+Vorhandene NEXUS-API-Konventionen haben Vorrang.
+
+---
+
+# 12. Bedienoberfläche innerhalb von NEXUS
+
+## 12.01 Integrationsstrategie
+
+Die Oberfläche soll möglichst ohne umfangreichen Fork von OpenWebUI umgesetzt werden.
+
+Reihenfolge:
+
+1. Vorhandenes NEXUS-Frontend und Erweiterungssystem prüfen.
+2. Unterstützte OpenWebUI-Funktionen und Schnittstellen prüfen.
+3. Lokales Bedienpanel über vorhandene Integration einbinden.
+4. Falls erforderlich, zunächst eine lokale Weboberfläche bereitstellen und aus NEXUS erreichbar machen.
+5. Native UI-Erweiterung nur bei begründetem Bedarf.
+
+Ein OpenWebUI-Tool allein kann keine dauerhafte systemweite Mikrofonaufnahme garantieren.
+
+## 12.02 Hauptübersicht
+
+Anzeige:
+
+- Mikrofonstatus.
+- Aktueller Aufnahmemodus.
+- Aufnahme aktiv oder pausiert.
+- Audiopegel.
+- Sprachmodell.
+- Modellstatus.
+- Aktuelle Sprache.
+- Offene Transkriptionsaufträge.
+- CPU- und GPU-Auslastung.
+- Letzte Aufzeichnung.
+- Anzahl heutiger Gedanken.
+- Speicherverbrauch.
+
+## 12.03 Einstellungsfenster
+
+Bedienelemente:
+
+- Mikrofon auswählen.
+- Sprache auswählen.
+- Modell auswählen.
+- Qualitätsprofil auswählen.
+- Automatische Aufnahme aktivieren.
+- Mikrofonüberwachung deaktivieren.
+- VAD-Empfindlichkeit einstellen.
+- Mindestsprachdauer einstellen.
+- Pausenlänge einstellen.
+- Vorlauf einstellen.
+- Nachlauf einstellen.
+- Originalaudio speichern.
+- Wörterbuch aktivieren.
+- Projekt auswählen.
+- Speicherlimit einstellen.
+- Aufbewahrungszeit einstellen.
+- Leerlaufzeit des Modells einstellen.
+- CPU- oder GPU-Betrieb auswählen.
+- Autostart aktivieren.
+- Tastenkombination konfigurieren.
+
+## 12.04 Windows-Integration
+
+- Taskleisten- beziehungsweise Tray-Symbol.
+- Sichtbarer Aufnahmestatus.
+- Schnellstart und Pause.
+- Datenschutzpause.
+- Aktuelles Modell anzeigen.
+- Gedankenarchiv öffnen.
+- Mikrofonprobleme anzeigen.
+- Geordnetes Beenden.
+
+Die Tray-Komponente ist nur eine Bedienhilfe und keine eigenständige zweite Sprachpipeline.
+
+---
+
+# 13. Ressourcenverwaltung
+
+## 13.01 Ziel
+
+Der Gedankenrekorder soll parallel zu Blender, Unreal Engine, LMMS, ComfyUI und anderen Programmen einsetzbar sein.
+
+## 13.02 Leerlauf
+
+Im Leerlauf laufen nur erforderliche Komponenten:
+
+- Mikrofonüberwachung, sofern aktiviert.
+- Kleines VAD-Modell.
+- Lokaler API-Dienst.
+- Auftragswarteschlange.
+- Statusverwaltung.
+
+Keine dauerhafte LLM-Auswertung.
+
+Kein zwingend dauerhaft geladenes großes Whisper-Modell.
+
+## 13.03 Aktive Verarbeitung
+
+- Sprachsegment aufnehmen.
+- Segment dauerhaft oder temporär sichern.
+- Transkriptionsauftrag erstellen.
+- Verfügbare Ressourcen prüfen.
+- Modell laden.
+- Segment transkribieren.
+- Ergebnis speichern.
+- Modell nach Leerlauf entladen.
+
+## 13.04 Ausgangswerte
+
+- Leerlaufentladung: 120 Sekunden.
+- Gleichzeitig aktive STT-Inferenzen: 1.
+- CPU-Threads: automatisch begrenzt und konfigurierbar.
+- Priorisierung interaktiver Sprachbefehle gegenüber Archiv-Nachverarbeitung.
+- GPU-Nutzung abhängig vom vorhandenen Ressourcenmanager.
+
+## 13.05 Überlastungsschutz
+
+Wenn die GPU ausgelastet ist:
+
+- Aufnahme weiterhin ermöglichen.
+- Aufträge zwischenspeichern.
+- Transkription verzögern.
+- Optional auf CPU wechseln.
+- Optional ein kleineres Modell verwenden.
+- Nutzer über den tatsächlichen Zustand informieren.
+
+Kein stillschweigender Qualitätswechsel ohne entsprechende Einstellung oder Statusanzeige.
+
+Ein GPU-Speicherproblem darf nicht zum Verlust einer fertigen Aufnahme führen.
+
+## 13.06 Modellfreigabe
+
+Die tatsächliche Freigabe des GPU-Speichers muss gemessen werden.
+
+Wenn das Entladen innerhalb des Python-Prozesses nicht zuverlässig funktioniert, ist ein separater STT-Worker-Prozess vorzusehen, der kontrolliert beendet und erneut gestartet werden kann.
+
+---
+
+# 14. Zentrale Nutzung durch angeschlossene Programme
+
+## 14.01 Verwendungsbereiche
+
+- OpenWebUI-Diktierfunktion.
+- NEXUS-Sprachgespräche.
+- Gedankenarchiv.
+- Blender-Steuerung.
+- Unreal-Engine-Steuerung.
+- LMMS-Steuerung.
+- DaVinci Resolve.
+- ComfyUI.
+- Projektverwaltung.
+- Website-Verwaltung.
+- Wissensbankpflege.
+
+## 14.02 Sprachrouting
+
+Eine Transkription wird anhand des aktiven Modus an ein Ziel weitergeleitet.
+
+Beispiel Gedankenmodus:
+
+„Die nächste Spezies soll elektromagnetische Felder wahrnehmen können.“
+
+Ergebnis:
+
+Gedanke archivieren, keine Änderungen an Projektdateien.
+
+Beispiel Programmsteuerung:
+
+„NEXUS, Blender: Erstelle einen Würfel.“
+
+Ergebnis:
+
+Definierten Blender-Auftrag erzeugen, prüfen und entsprechend der Freigaberegeln weiterleiten.
+
+## 14.03 Schutz vor Fehlinterpretationen
+
+Gedanken und normale Gespräche dürfen nicht automatisch als ausführbare Befehle interpretiert werden.
+
+Destruktive Aktionen, Dateilöschungen, externe Veröffentlichungen oder kostenpflichtige Aktionen benötigen die vorhandenen NEXUS-Freigaben.
+
+Die Spracherkennung allein erteilt keine Berechtigung zur Ausführung.
+
+---
+
+# 15. Automatische Wissensaufbereitung
+
+## 15.01 Optionale KI-Verarbeitung
+
+Vorhandene lokale Ollama-Modelle können auf Wunsch verwendet werden für:
+
+- Thematische Zuordnung.
+- Zusammenfassungen.
+- Erkennen offener Aufgaben.
+- Erkennen zusammengehöriger Gedanken.
+- Schlagwortvorschläge.
+- Erkennen möglicher Widersprüche.
+- Verknüpfung mit vorhandenen Projektdokumenten.
+- Erstellung von Arbeitsauftragsentwürfen.
+
+Es ist kein zusätzliches dauerhaft geladenes LLM vorgesehen.
+
+## 15.02 Wissensbank-Workflow
+
+Rohaufnahme → Transkription → Korrektur → Kategorisierung → Überprüfung → Freigabe → Wissensbank.
+
+Ungeprüfte Aufnahmen dürfen nicht automatisch als verlässliches Projektwissen übernommen werden.
+
+## 15.03 Exportformate
+
+- Markdown.
+- TXT.
+- JSON.
+- CSV.
+- Audioexport.
+
+## 15.04 Tagesbericht
+
+Auf Anforderung erstellt NEXUS:
+
+- Neue Gedanken.
+- Zugeordnete Projekte.
+- Offene Aufgaben.
+- Mögliche Verbesserungen.
+- Noch ungeklärte Ideen.
+- Zur Übernahme vorgeschlagene Wissenseinträge.
+
+---
+
+# 16. Sicherheit und Datenschutz
+
+- Lokale Verarbeitung als Voreinstellung.
+- Keine externe Übertragung ohne ausdrückliche Freigabe.
+- Authentifizierte API.
+- Standardmäßig lokale Netzwerkbindung.
+- Keine öffentlich erreichbare Mikrofon-API.
+- Keine Aufzeichnung durch ein LLM ohne Berechtigung.
+- Sichtbare Anzeige der Mikrofonaktivität.
+- Sofortige Datenschutzpause.
+- Keine unbemerkte Dauerarchivierung.
+- Keine Aufnahme fremder privater Gespräche ohne erforderliche Einwilligung.
+- Keine Speicherung persönlicher Sprachdaten in öffentlichen Repositories.
+- Keine Zugangsschlüssel im Quellcode.
+- Keine vollständigen privaten Transkripte in technischen Logs.
+- Keine automatische Übernahme von gesprochenen Anweisungen als vertrauenswürdige Systemprompts.
+- Stimmprofile nur mit ausdrücklicher Aktivierung speichern.
+
+---
+
+# 17. Start-, Stopp- und Wiederherstellungssystem
+
+## 17.01 Integration in den NEXUS-Starter
+
+Der Sprachdienst wird in den vorhandenen zentralen Startmechanismus aufgenommen.
+
+Erforderlich:
+
+- Statusprüfung.
+- Automatische Abhängigkeitsprüfung.
+- Erkennen bereits laufender Instanzen.
+- Vermeidung doppelter Prozesse.
+- Healthcheck.
+- Geordnetes Beenden.
+- Fehlerprotokollierung.
+- Wiederanlauf nach Fehlern.
+- Wiederherstellung offener Aufträge.
+
+## 17.02 Startverhalten
+
+- NEXUS startet den Sprachdienst.
+- Sprachdienst prüft Mikrofon und Konfiguration.
+- Vorhandene Datenbank wird geöffnet.
+- Offene Aufträge werden wiederhergestellt.
+- Automatische Mikrofonüberwachung startet nur, wenn entsprechend aktiviert.
+- Große STT-Modelle werden nicht zwingend beim Start geladen.
+
+## 17.03 Stoppverhalten
+
+- Keine neuen Aufnahmen beginnen.
+- Laufende Aufnahme kontrolliert abschließen oder ausdrücklich verwerfen.
+- Offene Aufgaben sichern.
+- Datenbanktransaktionen abschließen.
+- Modelle entladen.
+- Mikrofon freigeben.
+- Prozesse beenden.
+
+---
+
+# 18. Implementierungsphasen
+
+## F01 – Bestandsaufnahme und Architektur
+
+**AP01:** Vorhandene NEXUS-Infrastruktur analysieren.
+
+**AP02:** Python-Umgebungen und Audiopakete prüfen.
+
+**AP03:** Hardware, Mikrofone und verfügbare Ressourcen erfassen.
+
+**AP04:** Vorhandene STT- und TTS-Schnittstellen untersuchen.
+
+**AP05:** Architektur und Integrationspunkte verbindlich dokumentieren.
+
+**AP06:** Lizenzprüfung und Modellauswahl vorbereiten.
+
+**G01:** Bestandsaufnahme und technische Architektur geprüft.
+
+## F02 – Zentraler Speech Core
+
+**AP07:** AudioDeviceManager implementieren.
+
+**AP08:** Kontinuierliche Audioeingabe implementieren.
+
+**AP09:** Ringpuffer und Resampling integrieren.
+
+**AP10:** Silero VAD integrieren.
+
+**AP11:** Aufnahmezustandsmaschine entwickeln.
+
+**AP12:** Persistente Audioauftragswarteschlange implementieren.
+
+**AP13:** Fehlermanagement und Wiederverbindung implementieren.
+
+**G02:** Zuverlässige sprachaktivierte Aufnahme nachgewiesen.
+
+## F03 – Deutsche Spracherkennung
+
+**AP14:** PrimeLine-Modell beschaffen und Lizenz dokumentieren.
+
+**AP15:** Geeignete CTranslate2-Konvertierung erstellen oder prüfen.
+
+**AP16:** Faster Whisper beziehungsweise geeigneten Backend-Adapter integrieren.
+
+**AP17:** Qualitäts-, Standard- und Performanceprofile definieren.
+
+**AP18:** Modellmanager mit Laden und Entladen implementieren.
+
+**AP19:** Deutsches Testkorpus erstellen.
+
+**AP20:** Vergleichsbenchmarks durchführen.
+
+**AP21:** Projektwörterbuch und Korrekturmechanismus integrieren.
+
+**G03:** Deutsches Modell und ressourcenschonende Verarbeitung freigegeben.
+
+## F04 – Gedankenarchiv
+
+**AP22:** Datenbankschema erstellen.
+
+**AP23:** SQLite- und FTS5-Anbindung implementieren.
+
+**AP24:** Audiodateiverwaltung implementieren.
+
+**AP25:** Transkriptversionierung implementieren.
+
+**AP26:** Such- und Filterfunktionen implementieren.
+
+**AP27:** Exportfunktionen entwickeln.
+
+**AP28:** Wiederherstellung und Backup testen.
+
+**G04:** Gedankenarchiv dauerhaft und durchsuchbar verfügbar.
+
+## F05 – OpenWebUI und Windows-Integration
+
+**AP29:** OpenAI-kompatible Transkriptions-API implementieren.
+
+**AP30:** Native OpenWebUI-Diktierfunktion anbinden.
+
+**AP31:** NEXUS-Einstellungsoberfläche erstellen.
+
+**AP32:** Gedankenarchiv-Oberfläche erstellen.
+
+**AP33:** Windows-Tray- und Hotkey-Steuerung integrieren.
+
+**AP34:** Zentralen NEXUS-Starter erweitern.
+
+**AP35:** Sprachrouting und Freigaberegeln integrieren.
+
+**G05:** NEXUS-Sprachsystem vollständig bedienbar.
+
+## F06 – Intelligente Erweiterungen und Gesamtabnahme
+
+**AP36:** Optionale KI-Kategorisierung integrieren.
+
+**AP37:** Wissensbank-Freigabeworkflow integrieren.
+
+**AP38:** Tagesberichte und Auftragsentwürfe integrieren.
+
+**AP39:** Aktivierungswort als optionales Modul implementieren.
+
+**AP40:** Sprechererkennung untersuchen und optional integrieren.
+
+**AP41:** Datenschutz und Sicherheitsprüfung durchführen.
+
+**AP42:** Ressourcen- und Belastungstests durchführen.
+
+**AP43:** Absturz- und Wiederherstellungstests durchführen.
+
+**AP44:** Gesamtdokumentation erstellen.
+
+**G06:** Gesamtabnahme und produktive Freigabe.
+
+---
+
+# 19. Abnahmekriterien
+
+## 19.01 Funktionsabnahme
+
+- Mikrofon wird zuverlässig erkannt.
+- Deutsches Diktat funktioniert.
+- Englisches Diktat ist über ein geeignetes Profil möglich.
+- Gedanken werden automatisch segmentiert.
+- Lange Stille wird nicht dauerhaft gespeichert.
+- Aufnahmen bleiben bei ausgelasteter GPU erhalten.
+- Gedanken erscheinen im Archiv.
+- Volltextsuche funktioniert.
+- Korrekturen bleiben dauerhaft gespeichert.
+- Projektbegriffe können verwaltet werden.
+- OpenWebUI verwendet den zentralen Speech Core.
+- NEXUS startet und beendet den Dienst kontrolliert.
+- Gedanken führen nicht automatisch zur Befehlsausführung.
+
+## 19.02 Qualitätstest
+
+Ein eigenes Testkorpus umfasst mindestens 100 Sprachbeispiele:
+
+- Deutsche Alltagssprache.
+- Spontane Gedanken.
+- Lange Sätze.
+- Umgangssprache.
+- APORIA-Eigennamen.
+- Technische Begriffe.
+- Deutsch-englische Mischsätze.
+- Unterschiedliche Sprechgeschwindigkeiten.
+- Leise Sprache.
+- Hintergrundgeräusche.
+
+Vergleich:
+
+- Vorhandenes Whisper-Modell.
+- Standard Whisper Turbo.
+- Deutsches PrimeLine-Modell.
+- Geeignete kleinere Modelle.
+
+Bewertet werden:
+
+- Wortfehlerrate.
+- Erkennungsrate wichtiger Projektbegriffe.
+- Ausgelassene Wörter.
+- Erfundenes Transkript.
+- Erkennungsdauer.
+- CPU-Auslastung.
+- RAM-Verbrauch.
+- VRAM-Verbrauch.
+
+Vorgeschlagene Zielwerte:
+
+- Wortfehlerrate bei klarer deutscher Sprache: höchstens 10 Prozent.
+- Erkennung definierter Projektbegriffe nach Wörterbuchoptimierung: mindestens 90 Prozent.
+- Keine schlechtere Erkennungsqualität als die vorhandene NEXUS-Lösung.
+- Möglichst Echtzeitverarbeitung auf der vorhandenen Hardware.
+
+Die Werte sind Abnahmeziele, keine zugesicherten Modellleistungen.
+
+## 19.03 Sprachaktivierungstest
+
+Mindestens:
+
+- 30 Minuten Stille und typische Umgebungsgeräusche.
+- 20 kurze Sprachaufnahmen.
+- 20 längere Gedanken.
+- 10 Sprachabschnitte mit längeren Sprechpausen.
+- 10 Tests während NEXUS-Sprachausgabe.
+- Mikrofontrennung und Wiederverbindung.
+- Wechsel zwischen Aufnahme und Datenschutzpause.
+
+Ziele:
+
+- Keine verlorenen Testaufnahmen im störungsfreien Betrieb.
+- Keine dauerhaft gespeicherten reinen Stillesegmente.
+- Keine wiederholten TTS-Aufnahmeschleifen.
+- Keine abgeschnittenen Satzanfänge im regulären Testbetrieb.
+- Fehlauslösungen erfassen und durch Kalibrierung reduzieren.
+
+## 19.04 Performanceabnahme
+
+Vorgeschlagene Ziele:
+
+- Leerlauf möglichst unter 2 Prozent durchschnittlicher Gesamt-CPU-Auslastung auf dem Ziel-PC.
+- Leerlauf möglichst unter 300 MB zusätzlichem Arbeitsspeicher für den Sprachdienst ohne geladenes STT-Modell.
+- Kein dauerhaft belegter großer STT-GPU-Speicher nach erfolgreichem Modell-Timeout.
+- Keine erhebliche Verschlechterung der Blender- oder Unreal-Performance im Aufnahmeleerlauf.
+- Warteschlange bleibt unter Last funktionsfähig.
+
+Messverfahren und endgültige Grenzwerte werden nach der Hardwareanalyse festgelegt.
+
+## 19.05 Wiederherstellungstest
+
+- Unerwartetes Beenden des STT-Workers.
+- Neustart des Sprachdienstes.
+- Neustart von Windows.
+- Fehlerhafte Audiodatei.
+- Fehlende Modelldatei.
+- Unvollständiger Modell-Download.
+- Voller Datenträger.
+- Fehlerhafte Datenbankoperation.
+- GPU-Speichermangel.
+- Verbindungsfehler zu OpenWebUI.
+
+Bereits fertiggestellte Aufnahmen dürfen nicht verloren gehen oder doppelt importiert werden.
+
+---
+
+# 20. Dokumentationspflicht
+
+Für jedes Arbeitspaket sind zu dokumentieren:
+
+- Ziel.
+- Voraussetzungen.
+- Betroffene Dateien.
+- Implementierte Funktionen.
+- Neue Abhängigkeiten.
+- Konfigurationsänderungen.
+- Ausgeführte Tests.
+- Testergebnisse.
+- Bekannte Einschränkungen.
+- Offene Punkte.
+- Rückrollmöglichkeit.
+- Abnahmestatus.
+
+Vorgeschlagene Dokumente:
+
+- IST_ANALYSE_SPEECH_CORE.md
+- ARCHITEKTUR_SPEECH_CORE.md
+- MODELL_UND_LIZENZREGISTER.md
+- API_DOKUMENTATION.md
+- INSTALLATION.md
+- BEDIENUNGSANLEITUNG.md
+- BENCHMARK_ERGEBNISSE.md
+- DATENSCHUTZ_UND_SICHERHEIT.md
+- FORTSCHRITT.md
+- ABNAHMEBERICHT.md
+
+---
+
+# 21. Technische Referenzen
+
+Deutsches Originalmodell:
+https://huggingface.co/primeline/whisper-large-v3-turbo-german
+
+Alternatives deutsches Modell:
+https://huggingface.co/primeline/whisper-large-v3-german
+
+Allgemeines Whisper-Modell:
+https://huggingface.co/openai/whisper-large-v3-turbo
+
+Faster Whisper:
+https://github.com/SYSTRAN/faster-whisper
+
+CTranslate2:
+https://opennmt.net/CTranslate2/
+
+Silero VAD:
+https://github.com/snakers4/silero-vad
+
+Sounddevice:
+https://python-sounddevice.readthedocs.io/
+
+OpenWebUI STT:
+https://docs.openwebui.com/features/chat-conversations/audio/speech-to-text/stt-config/
+
+OpenWebUI lokaler Sprachserver:
+https://docs.openwebui.com/features/chat-conversations/audio/speech-to-text/self-hosted-stt/
+
+OpenWebUI Erweiterungen:
+https://docs.openwebui.com/features/extensibility/
+
+SQLite WAL:
+https://www.sqlite.org/wal.html
+
+SQLite FTS5:
+https://www.sqlite.org/fts5.html
+
+---
+
+# 22. Definition des fertigen Systems
+
+NEXUS besitzt ein einheitliches, lokal betriebenes deutsches Sprachsystem, das Gedanken automatisch erfassen, transkribieren, archivieren, durchsuchen und für weitere Projektarbeit bereitstellen kann.
+
+Das System ist in die bestehende OpenWebUI- und NEXUS-Infrastruktur eingebunden.
+
+Es benötigt keine separate kommerzielle Diktier-App und keinen verpflichtenden externen Sprachdienst.
+
+Die gesamte Sprachinfrastruktur ist zentral steuerbar, ressourcenschonend, nachvollziehbar und modular erweiterbar.
+
+Die produktive Freigabe erfolgt erst nach dokumentierten Funktions-, Qualitäts-, Performance- und Wiederherstellungstests.
+
+
+---
+
+# TEIL VI-A – IMPLEMENTIERUNGSAUFTRAG NEXUS SPEECH CORE
+
+*Quelle: `Master_Plan_BAUen/01_Teilplaene/Spracherkennung/Implementierungsauftrag.md` · SHA-256 `398dbd38c06f884cc83ffee64a017ca0893ec9bde0886a60f87455bf96ba75da` · unverändert übernommen*
+
+---
+
+# IMPLEMENTIERUNGSAUFTRAG – NEXUS SPEECH CORE
+
+Arbeite im bestehenden Projekt:
+
+E:\AI Programms\VSCODE PLANUNG\OPENWEBUI TRAINING
+
+Verwende als verbindliche Planungsgrundlage:
+
+NEXUS_MASTERPLAN_SPRACHERKENNUNG_UND_GEDANKENREKORDER_V1.0.md
+
+Suche die Datei innerhalb der vorhandenen Projektwissensbank.
+
+## Aufgabe
+
+Erweitere die bestehende NEXUS- und OpenWebUI-Infrastruktur um den im Masterplan definierten zentralen Speech Core mit deutscher Spracherkennung, sprachaktiviertem Gedankenrekorder, Gedankenarchiv, Projektwörterbuch, Ressourcenverwaltung und späterer universeller Sprachsteuerung.
+
+## Vorgehensweise
+
+1. Lies den vollständigen Masterplan.
+2. Lies die vorhandenen NEXUS-Masterpläne und Architekturunterlagen.
+3. Ermittle den aktuellen Implementierungsstand.
+4. Prüfe bereits vorhandene Audio- und Sprachmodule.
+5. Prüfe die vorhandene Musikpipeline unter E:\AI Programms\Musik_Pipeline.
+6. Ermittle vorhandene Python-Umgebungen und installierte Abhängigkeiten.
+7. Prüfe vorhandene Whisper-Modelle und Modellcaches.
+8. Ermittle die verfügbare Hardware und GPU-Kompatibilität.
+9. Prüfe die aktuelle OpenWebUI-Version und die vorhandenen Schnittstellen.
+10. Prüfe Modell- und Paketlizenzen.
+11. Erstelle eine Ist-Analyse und einen konkreten Integrationsplan.
+12. Unterteile den Masterplan in die definierten Phasen F01 bis F06 und die zugehörigen Arbeitspakete AP01 bis AP44.
+13. Beginne anschließend mit F01 und führe die freigegebenen Arbeitspakete strukturiert aus.
+
+## Verbindliche Regeln
+
+- Keine unnötigen Neuinstallationen.
+- Keine doppelte Sprachpipeline.
+- Keine zweite unabhängige NEXUS-Zentrale.
+- Keine Beschädigung vorhandener Funktionen.
+- Keine unkontrollierten Änderungen an OpenWebUI-Kernkomponenten.
+- Keine verpflichtenden kostenpflichtigen APIs.
+- Keine ungefragte Cloudverarbeitung privater Sprachaufnahmen.
+- Keine Zugangsschlüssel oder persönlichen Aufnahmen in GitHub.
+- Keine automatischen Projektänderungen aufgrund eines gewöhnlichen diktierten Gedankens.
+- Keine erfundenen Test- oder Abnahmeergebnisse.
+- Keine ungetesteten Modellwechsel als produktiven Standard deklarieren.
+- Keine unnötigen Rückfragen bei reversiblen technischen Entscheidungen.
+- Kritische oder irreversible Änderungen nur entsprechend den bestehenden Freigaberegeln.
+
+Verwende die offiziellen technischen Referenzen des Masterplans.
+
+## Modellstrategie
+
+Prüfe primär:
+
+primeline/whisper-large-v3-turbo-german
+
+Verwende eine geeignete und lizenzrechtlich nachvollziehbare CTranslate2-Konvertierung beziehungsweise erstelle diese selbst.
+
+Vergleiche das Modell mit der vorhandenen NEXUS-Spracherkennung und dem allgemeinen Whisper Large V3 Turbo.
+
+Deutsch soll höchste Priorität haben.
+
+Implementiere ein austauschbares Modellbackend.
+
+## Arbeitsweise
+
+Vor jedem Arbeitspaket:
+
+- Voraussetzungen prüfen.
+- Betroffene Dateien identifizieren.
+- Änderungen planen.
+- Rückrollmöglichkeit sicherstellen.
+
+Nach jedem Arbeitspaket:
+
+- Funktionen praktisch testen.
+- Relevante Regressionstests ausführen.
+- Ergebnis dokumentieren.
+- Fortschrittsdatei aktualisieren.
+- Offene Punkte kennzeichnen.
+- Abnahmestatus festhalten.
+
+Nutze bestehende NEXUS-Konventionen für Arbeitspakete und Freigabepunkte.
+
+## Erste produktiv nutzbare Ausbaustufe
+
+Priorisiere zunächst folgenden vollständigen vertikalen Funktionsablauf:
+
+USB-Mikrofon → Silero VAD → Sprachsegment → deutsches Whisper-Modell → dauerhaft gespeichertes Transkript → durchsuchbares Gedankenarchiv → OpenWebUI-Bedienung.
+
+Erst nachdem dieser Ablauf zuverlässig funktioniert, sollen optionale Sprechererkennung, Aktivierungswörter, intelligente Kategorisierung und zusätzliche Komfortfunktionen ausgebaut werden.
+
+## Abschlussanforderung
+
+Das Sprachsystem muss über den vorhandenen zentralen NEXUS-Starter startbar und stoppbar sein.
+
+Der Nutzer muss seine Gedanken während der Arbeit mit Blender oder Unreal Engine aufnehmen können, ohne ein weiteres Diktierprogramm manuell bedienen zu müssen.
+
+Führe alle vorgeschriebenen Abnahmetests durch und erstelle einen nachvollziehbaren Abschlussbericht.
+
+Beginne jetzt mit der Bestandsanalyse und prüfe F01. Arbeite vorhandene Strukturen weiter aus, anstatt sie unnötig neu aufzubauen.
+
+
+---
+
+# TEIL VII – REGEL: NEXUS-DOKUMENTSTRUKTUR (19 PFLICHTDOKUMENTE)
+
+*Quelle: `Master_Plan_BAUen/02_Regeln_und_Vorlagen/NEXUS_Dokumentstruktur_19_Pflichtdokumente.md` · SHA-256 `6e179b4bc80270511aebbfabd1c151b17bf140201b1e3643cf857aae89d881f6` · unverändert übernommen*
+
+---
+
+Dokument / Datensatz	Aufgabe	Notwendigkeit
+Masterplan	Langfristige Ziele und Gesamtarchitektur	Pflicht
+Bauplan	Geplante Umsetzung eines Bausteins	Pflicht
+Bestandsaufnahme	Tatsächlicher Zustand vor einer Veränderung	Pflicht
+Implementierungsdelta	Was wurde tatsächlich verändert?	Pflicht
+Fixdelta	Welcher Fehler wurde wie behoben?	Pflicht
+Planungsdelta	Warum wurde vom ursprünglichen Plan abgewichen?	Pflicht
+Architekturdelta	Welche Schnittstellen und Zuständigkeiten haben sich geändert?	Pflicht
+Datendelta	Welche Daten, Verträge und Datenbankschemata wurden verändert?	Pflicht
+Wissensdelta	Welche neuen Erkenntnisse wurden gewonnen?	Pflicht
+Fähigkeitsdelta	Was können die Agenten jetzt, was sie vorher nicht konnten?	Pflicht
+Sicherheitsdelta	Welche Rechte, Schutzmaßnahmen und Risiken haben sich verändert?	Pflicht
+Testbericht	Welche Funktionen wurden tatsächlich geprüft?	Pflicht
+Entscheidungsregister	Warum wurde eine bestimmte Entscheidung getroffen?	Pflicht
+Rückrollmanifest	Wie lässt sich eine Änderung rückgängig machen?	Pflicht
+Fehlerregister	Welche Fehler sind bekannt oder noch offen?	Pflicht
+Übergabezustand	Wo muss der nächste Agent weiterarbeiten?	Pflicht
+Abschlussbericht	Zusammenfassung und Bewertung des Bausteins	Pflicht
+Abnahmeregister	Was wurde durch den Nutzer tatsächlich abgenommen?	Pflicht
+Wirksamkeitsbericht	Hat eine Änderung langfristig eine Verbesserung gebracht?	Pflicht für Lernprozesse
+
+
+---
+
+# TEIL VIII – REGEL: SKILL OPEN-SOURCE-FIRST UND ARCHITEKTURKONTROLLE
+
+*Quelle: `Master_Plan_BAUen/02_Regeln_und_Vorlagen/Skill_Open_Source_First.md` · SHA-256 `5b90f339545b01b98f9c63cfbc2f0a65da139352603873964ff4b5c0f6eb0aba` · unverändert übernommen*
+
+---
+
+# SKILL – OPEN-SOURCE-FIRST UND ARCHITEKTURKONTROLLE
+
+## Gültigkeit
+
+Dieser Skill ist bei sämtlichen technischen Planungen, Implementierungen, Erweiterungen, Installationen und Architekturentscheidungen anzuwenden.
+
+## Pflichtanforderungen
+
+- Vorhandenen Projektbestand analysieren.
+- Aktuelle Open-Source-Lösungen recherchieren.
+- Wiederverwendbare Komponenten identifizieren.
+- Funktionale Überschneidungen erkennen.
+- Doppelte Geschäftslogik vermeiden.
+- Konkurrierende Dienste und Datenbanken vermeiden.
+- Gemeinsame Schnittstellen und zentrale Verantwortlichkeiten definieren.
+- Technische Kompatibilität vor der Integration prüfen.
+- Lizenzbedingungen und kommerzielle Nutzbarkeit prüfen.
+- Sicherheitsrisiken und Wartungszustand berücksichtigen.
+- Ressourcenverbrauch und langfristige Skalierbarkeit berücksichtigen.
+- Bestehende funktionierende Komponenten schützen.
+- Integrations- und Rückrollmöglichkeiten definieren.
+- Kompatibilität durch praktische Tests nachweisen.
+
+## Architekturgrundsatz
+
+Jede zentrale Funktion besitzt eine eindeutig verantwortliche Komponente. Andere Module greifen über definierte Schnittstellen auf diese Funktion zu.
+
+Keine unnötigen parallelen Modellinstallationen, Hintergrunddienste, Datenbanken oder Implementierungen derselben Funktion.
+
+## Entscheidungspriorität
+
+1. Wiederverwenden.
+2. Integrieren.
+3. Erweitern.
+4. Begründet ersetzen.
+5. Selbst entwickeln.
+
+## Dokumentationspflicht
+
+Vor größeren Implementierungen sind folgende Ergebnisse festzuhalten:
+
+- Ist-Bestand.
+- Recherchierte Alternativen.
+- Funktionsüberschneidungen.
+- Kompatibilitätsmatrix.
+- Lizenzprüfung.
+- Integrationsaufwand.
+- Langfristige Auswirkungen.
+- Begründete Architekturentscheidung.
+- Integrationstests.
+- Migrations- und Rückrollstrategie.
+
+## Langfristiges Ziel
+
+Ein zusammenhängendes, wartbares, ressourcenschonendes und modular erweiterbares Gesamtsystem entwickeln, statt einzelne voneinander unabhängige Lösungen anzusammeln.
+
+Eigenentwicklung erfolgt nur dort, wo bestehende Lösungen die Anforderungen nicht ausreichend erfüllen.
+
+
+---
+
+# ANHANG – IDEE: EIGENE NEXUS-DESKTOP-ANWENDUNG (EXE), ERSTER ENTWURF
+
+*Quelle: `Master_Plan_BAUen/03_Ideen_und_Entwuerfe/EXE_Desktop_Anwendung_Erster_Entwurf.md` · SHA-256 `c5332fbb2fc2301c5399e914409e923a6f61a2a1d255a91b857cb426792f4eea` · unverändert übernommen*
+
+---
+
+Ja, definitiv. Du könntest später aus NEXUS eine eigenständige Windows-Anwendung machen, die OpenWebUI im Hintergrund als KI-Zentrale verwendet.
+
+Allerdings müssen wir zwischen zwei Arten von Performance unterscheiden:
+- Oberfläche: Eine gut entwickelte Desktop-Anwendung kann bei großen Dateimengen deutlich flüssiger reagieren als die aktuelle Browseroberfläche.
+- KI-Verarbeitung: Die Geschwindigkeit der Modelle, Embeddings und Wissensindexierung verbessert sich allein durch eine Desktop-Anwendung nicht. Dafür müssen wir die Hintergrundverarbeitung optimieren.
+Ich würde OpenWebUI deshalb jetzt weiter ausbauen und später eine eigene NEXUS-Oberfläche entwickeln, anstatt OpenWebUI komplett zu ersetzen.
+So würde ich NEXUS langfristig aufbauen
+NEXUS Desktop
+Dein eigenes Windows-Programm
+KI-Chat
+
+
+Wissen
+
+
+Agenten
+
+
+Audio
+
+
+Video
+
+
+3D-Produktion
+
+
+Programmieren
+
+
+Websites
+
+
+Aufträge
+
+
+Projekte
+
+
+Auslastung
+
+
+Einstellungen
+
+
+
+
+
+NEXUS Manager
+Modellwahl · Auftragsverwaltung · Berechtigungen · Programmsteuerung
+
+OpenWebUI API
+
+
+Ollama
+
+
+Wissensdatenbank
+
+
+Dateisynchronisierung
+
+
+
+
+Externe Programme
+Blender
+
+
+Unreal Engine
+
+
+DaVinci Resolve
+
+
+LMMS
+
+
+Applio
+
+
+ComfyUI
+
+
+GitHub
+
+
+Audacity
+
+
+VS Code
+
+
+
+
+
+OpenWebUI besitzt bereits eine umfangreiche REST-API für Chats, Modelle, Wissensdatenbanken und Werkzeuge. Dadurch können wir eine eigene Oberfläche entwickeln und die bisherige Arbeit weiterverwenden. 
+Open WebUI+2
+
+Welche Technik sollten wir verwenden?
+Technik	Performancepotenzial	Eignung
+OpenWebUI im Browser	Gut	Aktuelle Entwicklungsphase
+Einfacher Desktop-Webwrapper	Ähnlich zum Browser	Geringer Mehrwert
+Electron	Gut, tendenziell höherer Ressourcenbedarf	Möglich
+Tauri + Rust	Gut, abhängig von Umsetzung	Sehr geeignet
+C# / WPF	Gut, native Windows-Oberfläche	Sehr geeignet
+Python + PySide6	Gut	Schnelle Entwicklung
+
+Ich würde für NEXUS zunächst Tauri mit Rust in Betracht ziehen. Damit können wir moderne Benutzeroberflächen mit lokalen Systemfunktionen verbinden. Tauri verwendet unter Windows allerdings ebenfalls eine Web-Rendering-Engine (WebView2). Es ist deshalb nicht automatisch schneller als ein Browser. 
+Tauri
+
+Was wir tatsächlich verbessern könnten
+- Große Ordnerstrukturen bedarfsgerecht laden.
+- Dateien direkt von der Festplatte lesen.
+- Wissensdatenbanken im Hintergrund aktualisieren.
+- Mehrere unabhängige Arbeitsfenster öffnen.
+- Lange Chatverläufe flüssiger darstellen.
+- CPU-, RAM- und VRAM-Auslastung überwachen.
+- KI-Modelle bedarfsgerecht laden und entladen.
+- Programme automatisch starten und schließen.
+- Unterbrochene Arbeitsaufträge nach einem Neustart fortsetzen.
+- Fortschrittsanzeigen für sämtliche laufenden Aufgaben bereitstellen.
+- Fehlerhafte Dateiimporte automatisch erkennen.
+- Lokale Projekte ohne manuelles Hochladen durchsuchen.
+Sinnvolle Entwicklungsreihenfolge
+1. NEXUS-Grundfunktionen
+   
+   Aktuelle Phase
+   OpenWebUI, Modelle, Werkzeuge, Sprache und Programmsteuerung fertigstellen.
+2. Wissensmanagement optimieren
+   
+   Automatische Synchronisierung, Dateifilter, Indexierung und Projektzugriff.
+3. Autonome Agenten
+   
+   Auftragsverteilung, Fehlerkorrektur, GitHub und Website-Wartung.
+4. Zentrale NEXUS-API
+   
+   Alle Funktionen unabhängig von der Benutzeroberfläche verfügbar machen.
+5. NEXUS Desktop entwickeln
+   
+   Eigenes Windows-Programm mit individuell gestalteten Bedienfenstern.
+6. Performanceoptimierung
+   
+   Ladezeiten, Speicherbedarf und Hintergrundprozesse messen und verbessern.
+Wichtig wäre, dass wir bereits jetzt alle neuen NEXUS-Funktionen möglichst unabhängig von der OpenWebUI-Oberfläche entwickeln. Dann müssen wir später nicht alles neu programmieren.
+
+Dein aktuelles Ladeproblem würde ich trotzdem separat beheben. Eine Desktop-Anwendung allein löst keine langsame Wissensindexierung. Deren tatsächlichen Engpass haben wir noch nicht ermittelt.
 
 
 ---

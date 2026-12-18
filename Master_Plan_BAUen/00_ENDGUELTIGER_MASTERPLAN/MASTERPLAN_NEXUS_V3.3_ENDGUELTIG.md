@@ -12071,3 +12071,7 @@ Dein aktuelles Ladeproblem würde ich trotzdem separat beheben. Eine Desktop-Anw
 ---
 
 ENDE DES ENDGÜLTIGEN MASTERPLANS V3.3
+
+## Fortschreibung 18.12.2026 – R1.1 V2.4
+
+Maßgeblich für R1.1 ist jetzt V2.4 (MusikPipeline_bauplan/stabilisierungspläne). Planner: 97 von 100 zurückgehaltenen Fällen richtig, alle 26 kritischen, in Open WebUI eingebunden. Blockierender GPU-Platz behoben. Neu: Lernen mit Freigabe, Spuren und Sänger austauschen, Live-Hinweise, Auftragverzeichnis ohne gelöschte Einträge. Nachweis: SONGEDITOR/R1_1_V24_Stabilisierung_2026-12-18. Offen: echter Song aus dem Chat, 2-Stunden-Lauf, Abnahme.
